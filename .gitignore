@@ -1,0 +1,31 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python tooling
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local datasets, model weights, predictions, and run outputs
+/data/
+/checkpoints/
+/runs/
+/outputs/
+/predictions/
+/artifacts/
+
+# Operating system
+.DS_Store

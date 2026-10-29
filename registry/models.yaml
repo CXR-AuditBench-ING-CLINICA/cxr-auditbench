@@ -1,0 +1,47 @@
+schema_version: 0.1.0-draft
+status: candidate_registry
+models:
+  - model_id: chexzero
+    status: candidate
+    primary_publication_doi: 10.1038/s41551-022-00936-9
+    task: zero-shot chest-radiograph classification
+    checkpoint_id: pending-checkpoint-selection
+    checkpoint_sha256: pending
+    code_repository: pending-verification
+    code_commit: pending
+    license: pending-verification
+    auditability_grade: pending
+    known_training_or_pretraining_sources:
+      - dataset_id: mimic_cxr_jpg_v2_1_0
+        relation: PRETRAIN_DEVELOPMENT
+        evidence: Project specification reports pretraining on MIMIC-CXR; exact release/checkpoint mapping must be verified.
+    notes:
+      - Candidate model family only; select and register an exact checkpoint before use.
+
+  - model_id: medclip
+    status: candidate
+    primary_publication_doi: 10.18653/v1/2022.emnlp-main.256
+    task: prompt-based or zero-shot chest-radiograph classification
+    checkpoint_id: pending-checkpoint-selection
+    checkpoint_sha256: pending
+    code_repository: pending-verification
+    code_commit: pending
+    license: pending-verification
+    auditability_grade: pending
+    known_training_or_pretraining_sources: pending-reconstruction
+    notes:
+      - Reconstruct checkpoint-specific training and validation lineage before eligibility decisions.
+
+  - model_id: cxr_clip
+    status: candidate
+    primary_publication_doi: 10.1007/978-3-031-43895-0_10
+    task: vision-language classification or representation
+    checkpoint_id: pending-checkpoint-selection
+    checkpoint_sha256: pending
+    code_repository: pending-verification
+    code_commit: pending
+    license: pending-verification
+    auditability_grade: pending
+    known_training_or_pretraining_sources: pending-checkpoint-specific-review
+    notes:
+      - Different checkpoints may use different dataset combinations; do not treat the family as one lineage.

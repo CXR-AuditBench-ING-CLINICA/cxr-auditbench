@@ -1,0 +1,215 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cxr-auditbench.example/schemas/run-manifest.schema.json",
+  "title": "CXR-AuditBench run manifest",
+  "description": "Draft contract for the immutable configuration and provenance of one benchmark run.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "created_at_utc",
+    "benchmark_version",
+    "protocol_sha256",
+    "model",
+    "dataset",
+    "task",
+    "preprocessing",
+    "evaluation",
+    "execution"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0-draft"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "created_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "benchmark_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "protocol_sha256": {
+      "type": "string",
+      "pattern": "^[a-fA-F0-9]{64}$"
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model_id",
+        "checkpoint_id",
+        "code_commit"
+      ],
+      "properties": {
+        "model_id": {
+          "type": "string"
+        },
+        "checkpoint_id": {
+          "type": "string"
+        },
+        "checkpoint_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "code_commit": {
+          "type": "string"
+        },
+        "auditability_grade": {
+          "enum": [
+            "A",
+            "B",
+            "C",
+            "UNDETERMINED"
+          ]
+        }
+      }
+    },
+    "dataset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dataset_id",
+        "version",
+        "split",
+        "lineage_state"
+      ],
+      "properties": {
+        "dataset_id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "split": {
+          "type": "string"
+        },
+        "cohort_filter_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "lineage_state": {
+          "enum": [
+            "TRAIN",
+            "PRETRAIN_DEVELOPMENT",
+            "REPORTED_TEST",
+            "EXTERNAL_ELIGIBLE",
+            "UNKNOWN"
+          ]
+        }
+      }
+    },
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "task_id",
+        "label_map_version",
+        "uncertainty_policy"
+      ],
+      "properties": {
+        "task_id": {
+          "type": "string"
+        },
+        "label_map_version": {
+          "type": "string"
+        },
+        "uncertainty_policy": {
+          "type": "string"
+        }
+      }
+    },
+    "preprocessing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version",
+        "parameters_sha256"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "parameters_sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        }
+      }
+    },
+    "evaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "suite_id",
+        "suite_version",
+        "configuration_sha256"
+      ],
+      "properties": {
+        "suite_id": {
+          "type": "string"
+        },
+        "suite_version": {
+          "type": "string"
+        },
+        "configuration_sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "seed": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "device",
+        "software_versions"
+      ],
+      "properties": {
+        "device": {
+          "type": "string"
+        },
+        "software_versions": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "runtime_seconds": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    },
+    "artifact_references": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    }
+  }
+}

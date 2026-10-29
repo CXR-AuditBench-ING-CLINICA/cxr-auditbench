@@ -1,0 +1,55 @@
+benchmark:
+  id: cxr-auditbench-mvp
+  version: 0.1.0-draft
+  status: draft
+  task:
+    id: cxr-multilabel-classification
+    modality: chest-radiograph
+    output_type: multilabel-probabilities
+    label_map: registry/labels.yaml
+    uncertainty_policy: pending-ontology-review
+
+  candidate_models:
+    - chexzero
+    - medclip
+    - cxr_clip
+
+  candidate_datasets:
+    classification:
+      - mimic_cxr_jpg_v2_1_0
+      - chexpert
+      - padchest
+    localization_extension:
+      - vindr_cxr
+
+  evaluation_suites:
+    - external_generalization
+    - calibration
+    - selective_prediction
+    - shortcuts_counterfactuals
+    - subgroup
+    - acquisition_robustness
+
+  reproducibility:
+    controlled_repeats: 3
+    status: proposed
+
+  reporting:
+    dimensions:
+      - PASS
+      - WARN
+      - FAIL
+      - INSUFFICIENT_EVIDENCE
+      - NOT_APPLICABLE
+    composite_safety_score: false
+
+  execution:
+    eligible_pairs_only: true
+    require_lineage_evidence: true
+    require_frozen_protocol: true
+    cache_predictions: true
+
+notes:
+  - This configuration is a draft and must be reviewed before confirmatory runs.
+  - Candidate lists do not imply task compatibility or external eligibility.
+  - Thresholds and statistical procedures remain to be prespecified.

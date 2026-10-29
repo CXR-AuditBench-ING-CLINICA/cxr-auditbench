@@ -1,0 +1,54 @@
+schema_version: 0.1.0-draft
+status: candidate_registry
+datasets:
+  - dataset_id: mimic_cxr_jpg_v2_1_0
+    status: candidate
+    doi: 10.13026/jsn5-t979
+    role: classification cohort and lineage anchor
+    version: 2.1.0
+    access_policy: credentialed
+    institution_country: pending-record-completion
+    acquisition_period: pending-record-completion
+    patient_split: pending-record-completion
+    reference_standard: structured labels; exact label construction to document
+    native_labels: pending-ontology-review
+    limitations: pending-record-completion
+
+  - dataset_id: chexpert
+    status: candidate
+    doi: 10.1609/aaai.v33i01.3301590
+    role: classification cohort and external testing candidate
+    version: pending-release-selection
+    access_policy: pending-verification
+    institution_country: pending-record-completion
+    acquisition_period: pending-record-completion
+    patient_split: pending-record-completion
+    reference_standard: uncertainty labels and expert test set; exact protocol to document
+    native_labels: pending-ontology-review
+    limitations: pending-record-completion
+
+  - dataset_id: padchest
+    status: candidate
+    doi: 10.1016/j.media.2020.101797
+    role: geographic and labeling shift candidate
+    version: pending-release-selection
+    access_policy: pending-verification
+    institution_country: pending-record-completion
+    acquisition_period: pending-record-completion
+    patient_split: pending-record-completion
+    reference_standard: report-derived multilabel annotations; exact construction to document
+    native_labels: pending-ontology-review
+    limitations: pending-record-completion
+
+  - dataset_id: vindr_cxr
+    status: candidate
+    doi: 10.1038/s41597-022-01498-w
+    role: localization/detection extension
+    version: pending-release-selection
+    access_policy: pending-verification
+    institution_country: pending-record-completion
+    acquisition_period: pending-record-completion
+    patient_split: pending-record-completion
+    reference_standard: radiologist-generated local boxes and global labels; exact protocol to document
+    native_labels: pending-ontology-review
+    limitations: pending-record-completion

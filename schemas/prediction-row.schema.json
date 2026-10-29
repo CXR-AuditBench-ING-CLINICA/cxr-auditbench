@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cxr-auditbench.example/schemas/prediction-row.schema.json",
+  "title": "CXR-AuditBench normalized prediction row",
+  "description": "Draft record for one case and its multilabel model outputs. case_id must be pseudonymous and contain no direct identifier.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "case_id",
+    "image_sha256",
+    "model_id",
+    "dataset_id",
+    "outputs"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0-draft"
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "image_sha256": {
+      "type": "string",
+      "pattern": "^[a-fA-F0-9]{64}$"
+    },
+    "model_id": {
+      "type": "string"
+    },
+    "dataset_id": {
+      "type": "string"
+    },
+    "patient_group_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Pseudonymous grouping key when permitted and needed for patient-level statistical resampling."
+    },
+    "view": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "outputs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "label_id",
+          "score"
+        ],
+        "properties": {
+          "label_id": {
+            "type": "string"
+          },
+          "score": {
+            "type": "number"
+          },
+          "probability": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "reference_label": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "enum": [
+              0,
+              1,
+              null
+            ]
+          }
+        }
+      }
+    }
+  }
+}

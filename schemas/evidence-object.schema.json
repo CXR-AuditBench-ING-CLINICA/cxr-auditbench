@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cxr-auditbench.example/schemas/evidence-object.schema.json",
+  "title": "CXR-AuditBench evidence object",
+  "description": "Draft record linking an interpretation state to a metric, uncertainty, sample support, threshold and artifacts.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "evidence_id",
+    "run_id",
+    "test_id",
+    "metric",
+    "sample_support",
+    "status",
+    "rationale",
+    "artifact_references"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0-draft"
+    },
+    "evidence_id": {
+      "type": "string"
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "test_id": {
+      "type": "string"
+    },
+    "metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "metric_id",
+        "estimate",
+        "direction"
+      ],
+      "properties": {
+        "metric_id": {
+          "type": "string"
+        },
+        "estimate": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "lower_95_ci": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "upper_95_ci": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "direction": {
+          "enum": [
+            "higher_is_better",
+            "lower_is_better",
+            "descriptive"
+          ]
+        }
+      }
+    },
+    "sample_support": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "n_cases"
+      ],
+      "properties": {
+        "n_cases": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "n_positive": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "n_negative": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "n_patients": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    },
+    "threshold": {
+      "type": [
+        "number",
+        "string",
+        "null"
+      ]
+    },
+    "status": {
+      "enum": [
+        "PASS",
+        "WARN",
+        "FAIL",
+        "INSUFFICIENT_EVIDENCE",
+        "NOT_APPLICABLE"
+      ]
+    },
+    "rationale": {
+      "type": "string",
+      "minLength": 1
+    },
+    "artifact_references": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
