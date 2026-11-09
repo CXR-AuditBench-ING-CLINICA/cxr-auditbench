@@ -54,3 +54,7 @@ Los registros actuales no están ready y el protocolo sigue en borrador; el resu
     uv run --no-sync python -m unittest discover -s tests -v
 
 Las pruebas usan registros temporales y sintéticos. Cubren contaminación conocida, linaje desconocido, discrepancias de checkpoint/release, estados pendientes, metadatos malformados, labels ambiguas y contratos de salida.
+
+## Inspección de CheXpert
+
+El subcomando data inspect-chexpert usa --csv, --image-root y --split. Las opciones --path-prefix, --check-images, --expected-studies y --expected-csv-sha256 controlan la selección y las comprobaciones explícitas. El contrato y ejemplos están en docs/CHEXPERT_ADAPTER.md. Esta inspección es independiente de una ejecución de inferencia y no autoriza por sí sola claims de rendimiento.

@@ -1,4 +1,4 @@
-"""Command-line entry point for the Phase I registry gate."""
+"""Command-line entry point for registries and local dataset inspection."""
 
 from __future__ import annotations
 
@@ -9,6 +9,32 @@ from typing import Sequence
 
 from . import __version__
 from .registry import external_eligibility, load_registry
+from .adapters.chexpert import CheXpertError, inspect_chexpert
+
+
+def _inspect(args: argparse.Namespace) -> int:
+    try:
+        result = inspect_chexpert(
+            args.csv_path, args.image_root, args.split,
+            path_prefix=args.path_prefix, check_images=args.check_images,
+            expected_studies=args.expected_studies,
+            expected_csv_sha256=args.expected_csv_sha256,
+        )
+    except CheXpertError as error:
+        if args.format == "json":
+            print(json.dumps({"ok": False, "error": str(error)}, ensure_ascii=False))
+        else:
+            print(f"Invalid cohort: {error}")
+        return 2
+    if args.format == "json":
+        print(json.dumps(result, indent=2, ensure_ascii=False))
+    else:
+        print(f"CheXpert {result['split']}: image selections={result['n_images']}, studies={result['n_studies']}, patients={result['n_patients']}")
+        print(f"CSV SHA-256: {result['label_csv_sha256']}")
+        print(f"Image file presence checked: {result['images_checked']}; decoding checked: False")
+        print("Label states preserved; label counts use studies as the denominator.")
+        print(result["claim_scope"])
+    return 0
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -26,7 +52,20 @@ def main(argv: Sequence[str] | None = None) -> int:
     selection.add_argument("--all", action="store_true", help="Assess every registered pair.")
     selection.add_argument("--model")
     eligibility.add_argument("--dataset")
+    data = commands.add_parser("data", help="Inspect authorized local datasets.")
+    data_actions = data.add_subparsers(dest="action", required=True)
+    inspect = data_actions.add_parser("inspect-chexpert", help="Inspect original CSV schemas, study labels and optional image presence.")
+    inspect.add_argument("--csv", dest="csv_path", type=Path, required=True)
+    inspect.add_argument("--image-root", type=Path, required=True)
+    inspect.add_argument("--split", choices=("train", "valid", "test"), required=True)
+    inspect.add_argument("--path-prefix", help="Exact leading CSV directory to remove; no automatic guessing.")
+    inspect.add_argument("--check-images", action="store_true", help="Check selected JPEG file presence without decoding.")
+    inspect.add_argument("--expected-studies", type=int)
+    inspect.add_argument("--expected-csv-sha256")
+    inspect.add_argument("--format", choices=("text", "json"), default="text")
     args = parser.parse_args(argv)
+    if args.command == "data":
+        return _inspect(args)
     if args.action == "eligibility" and (
         (args.model and not args.dataset) or (args.all and args.dataset)
     ):

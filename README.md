@@ -24,6 +24,8 @@ El proyecto informa evidencia por dimensión. No combina los resultados en una p
 
 El repositorio incluye revisión documental de modelos y datasets, registros con fuentes y una CLI ejecutable de validación y elegibilidad. Los registros conservan barreras explícitas para versiones físicas, licencias, acceso, contratos de etiquetas y linaje del checkpoint exacto. El estado completo está en **docs/STATUS.md**.
 
+El primer adaptador de datos inspecciona los CSV originales de CheXpert y su selección de imágenes. Preserva estados de etiqueta, agrupa por estudio y emite resúmenes sin identificadores. Uso y límites en **docs/CHEXPERT_ADAPTER.md**.
+
 ## Uso de la CLI
 
 Requiere Python 3.11 o superior y uv. Desde la raíz:

@@ -46,9 +46,14 @@ datasets:
   image_format: JPEG expected by official evaluation workflow; full/small variant
     pending
   doi_verified: true
-  access_status: not_confirmed
+  access_status: granted
   evidence_file: registry/sources/datasets.json
   checked_on: '2026-11-09'
+  access_evidence:
+    type: user_statement
+    recorded_on: '2026-11-09'
+    scope: CheXpert original
+    local_copy_verified: false
 - dataset_id: padchest
   status: metadata_reviewed
   doi: 10.1016/j.media.2020.101797
