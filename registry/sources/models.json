@@ -1,0 +1,149 @@
+{
+  "schema_version": "0.1.0",
+  "checked_on": "2026-11-09",
+  "scope": "documentation_review_only",
+  "weights_downloaded": false,
+  "inference_executed": false,
+  "sources": [
+    {"source_id": "cz-paper", "url": "https://www.nature.com/articles/s41551-022-00936-9", "type": "primary_publication", "checked_on": "2026-11-09", "access_note": "Publisher-indexed methods retrieved; direct open redirected to unavailable identity endpoint."},
+    {"source_id": "cz-readme", "url": "https://github.com/rajpurkarlab/CheXzero/blob/5c341db0fe0db2f663a2c136c7120a8b303f1d11/README.md", "type": "official_repository_file", "checked_on": "2026-11-09", "blob_sha": "e48ce1a94d35ff54c69eae14054459bafc07330f"},
+    {"source_id": "cz-inference", "url": "https://github.com/rajpurkarlab/CheXzero/blob/5c341db0fe0db2f663a2c136c7120a8b303f1d11/zero_shot.py", "type": "official_repository_file", "checked_on": "2026-11-09"},
+    {"source_id": "cz-license", "url": "https://github.com/rajpurkarlab/CheXzero/blob/5c341db0fe0db2f663a2c136c7120a8b303f1d11/LICENSE", "type": "official_repository_license", "checked_on": "2026-11-09"},
+    {"source_id": "mc-publication", "url": "https://aclanthology.org/2022.emnlp-main.256/", "type": "publisher_record", "checked_on": "2026-11-09"},
+    {"source_id": "mc-paper", "url": "https://aclanthology.org/2022.emnlp-main.256.pdf", "type": "primary_publication", "checked_on": "2026-11-09"},
+    {"source_id": "mc-readme", "url": "https://github.com/RyanWangZf/MedCLIP/blob/9c3396f20d5d54e4fae241b8cb06ca45848e98c9/README.md", "type": "official_repository_file", "checked_on": "2026-11-09", "blob_sha": "e884f0533a42c4ee1d0d75eee0452db77bacc61c"},
+    {"source_id": "mc-model", "url": "https://github.com/RyanWangZf/MedCLIP/blob/9c3396f20d5d54e4fae241b8cb06ca45848e98c9/medclip/modeling_medclip.py", "type": "official_repository_file", "checked_on": "2026-11-09"},
+    {"source_id": "mc-constants", "url": "https://github.com/RyanWangZf/MedCLIP/blob/9c3396f20d5d54e4fae241b8cb06ca45848e98c9/medclip/constants.py", "type": "official_repository_file", "checked_on": "2026-11-09"},
+    {"source_id": "mc-processor", "url": "https://github.com/RyanWangZf/MedCLIP/blob/9c3396f20d5d54e4fae241b8cb06ca45848e98c9/medclip/dataset.py", "type": "official_repository_file", "checked_on": "2026-11-09"},
+    {"source_id": "mc-resnet-reference", "url": "https://github.com/RyanWangZf/MedCLIP/blob/9c3396f20d5d54e4fae241b8cb06ca45848e98c9/medclip/medclip_resnet_weight.txt", "type": "official_weight_reference", "checked_on": "2026-11-09"},
+    {"source_id": "mc-vit-reference", "url": "https://github.com/RyanWangZf/MedCLIP/blob/9c3396f20d5d54e4fae241b8cb06ca45848e98c9/medclip/medclip_vit_weight.txt", "type": "official_weight_reference", "checked_on": "2026-11-09"},
+    {"source_id": "mc-setup", "url": "https://github.com/RyanWangZf/MedCLIP/blob/9c3396f20d5d54e4fae241b8cb06ca45848e98c9/setup.py", "type": "official_repository_file", "checked_on": "2026-11-09"},
+    {"source_id": "cxr-publication", "url": "https://crossmark.crossref.org/dialog/?doi=10.1007/978-3-031-43895-0_10", "type": "publisher_crossmark_record", "checked_on": "2026-11-09"},
+    {"source_id": "cxr-paper", "url": "https://arxiv.org/html/2310.13292", "type": "author_preprint", "checked_on": "2026-11-09"},
+    {"source_id": "cxr-readme", "url": "https://github.com/Soombit-ai/cxr-clip/blob/31188857cc5e892c22c731b176080eb5d4484cf2/README.md", "type": "official_repository_file", "checked_on": "2026-11-09", "blob_sha": "8c420b7c714b1a2aac743b9fcbdee0d92d8dbcde"},
+    {"source_id": "cxr-license", "url": "https://github.com/Soombit-ai/cxr-clip/blob/31188857cc5e892c22c731b176080eb5d4484cf2/LICENSE", "type": "official_repository_license", "checked_on": "2026-11-09", "blob_sha": "d495e7fe778147f34a7974d2aae8b408d80d62c5"},
+    {"source_id": "cxr-evaluator", "url": "https://github.com/Soombit-ai/cxr-clip/blob/31188857cc5e892c22c731b176080eb5d4484cf2/cxrclip/evaluator.py", "type": "official_repository_file", "checked_on": "2026-11-09"},
+    {"source_id": "cxr-transform", "url": "https://github.com/Soombit-ai/cxr-clip/blob/31188857cc5e892c22c731b176080eb5d4484cf2/configs/transform/default.yaml", "type": "official_repository_file", "checked_on": "2026-11-09"},
+    {"source_id": "cxr-eval-config", "url": "https://github.com/Soombit-ai/cxr-clip/blob/31188857cc5e892c22c731b176080eb5d4484cf2/configs/eval_clip.yaml", "type": "official_repository_file", "checked_on": "2026-11-09"}
+  ],
+  "models": [
+    {
+      "model_id": "chexzero",
+      "review_status": "documentation_reviewed_not_executable",
+      "publication_doi": "10.1038/s41551-022-00936-9",
+      "official_repository": "https://github.com/rajpurkarlab/CheXzero",
+      "reviewed_code_commit": "5c341db0fe0db2f663a2c136c7120a8b303f1d11",
+      "checkpoint_candidates": [
+        {"artifact_name": null, "advertised_location": "https://drive.google.com/drive/folders/1makFLiEMbSleYltaRxw81aBhEDMpVwno", "artifact_sha256": null, "binary_access_verified": false, "source_ids": ["cz-readme"]}
+      ],
+      "claims": [
+        {"claim_id": "cz-mimic-development", "claim": "MIMIC-CXR is the medical pretraining corpus; official README references version 2.0.0.", "source_ids": ["cz-paper", "cz-readme"]},
+        {"claim_id": "cz-chexpert-selection", "claim": "CheXpert validation was used for hyperparameter and checkpoint/ensemble selection; CheXpert test was also reported.", "source_ids": ["cz-paper"]},
+        {"claim_id": "cz-padchest-reported", "claim": "PadChest was used for published evaluation.", "source_ids": ["cz-paper", "cz-readme"]},
+        {"claim_id": "cz-scores", "claim": "Inference computes a positive-versus-negative prompt softmax per finding and can average checkpoint outputs. Calibration is not established by that transformation.", "source_ids": ["cz-inference"]},
+        {"claim_id": "cz-input", "claim": "Ensemble path defaults to CLIP ViT-B/32 with HDF5 cxr images, repeated grayscale channels, mean 101.48761, standard deviation 83.43944 and resize 224; an alternate architecture path uses resolution 320.", "source_ids": ["cz-inference"]},
+        {"claim_id": "cz-license-code", "claim": "Repository code is MIT; no separate definitive external-weight license was identified in reviewed files.", "source_ids": ["cz-readme", "cz-license"]}
+      ],
+      "lineage_evidence": [
+        {"dataset_family": "MIMIC-CXR", "roles": ["PRETRAIN_DEVELOPMENT"], "source_ids": ["cz-paper", "cz-readme"], "release_match_to_benchmark": "2.0.0 used by source; relation to 2.1.0 must preserve corpus overlap"},
+        {"dataset_family": "CheXpert", "roles": ["PRETRAIN_DEVELOPMENT", "REPORTED_TEST"], "source_ids": ["cz-paper"], "note": "Development role concerns validation/model selection; reported evaluation concerns held-out test."},
+        {"dataset_family": "PadChest", "roles": ["REPORTED_TEST"], "source_ids": ["cz-paper", "cz-readme"]}
+      ],
+      "limitations": [
+        "No exact checkpoint file or SHA-256 frozen.",
+        "Model-initialization CLIP data provenance must be recorded.",
+        "No binary or environment compatibility check performed.",
+        "New datasets not documented here remain UNKNOWN rather than automatically eligible."
+      ]
+    },
+    {
+      "model_id": "medclip",
+      "review_status": "documentation_reviewed_not_executable",
+      "publication_doi": "10.18653/v1/2022.emnlp-main.256",
+      "official_repository": "https://github.com/RyanWangZf/MedCLIP",
+      "reviewed_code_commit": "9c3396f20d5d54e4fae241b8cb06ca45848e98c9",
+      "checkpoint_candidates": [
+        {"artifact_name": "medclip-pretrained.zip", "expected_internal_filename": "pytorch_model.bin", "backbone": "ResNet50", "advertised_location": "https://storage.googleapis.com/pytrial/medclip-pretrained.zip", "artifact_sha256": null, "binary_access_verified": false, "source_ids": ["mc-resnet-reference", "mc-model"]},
+        {"artifact_name": "medclip-vit-pretrained.zip", "expected_internal_filename": "pytorch_model.bin", "backbone": "Swin-Tiny", "advertised_location": "https://storage.googleapis.com/pytrial/medclip-vit-pretrained.zip", "artifact_sha256": null, "binary_access_verified": false, "source_ids": ["mc-vit-reference", "mc-model", "mc-constants"]}
+      ],
+      "claims": [
+        {"claim_id": "mc-doi", "claim": "ACL publisher record identifies the official publication DOI and repository.", "source_ids": ["mc-publication"]},
+        {"claim_id": "mc-development", "claim": "Paper sections 4.1-4.3 use training splits of MIMIC-CXR and CheXpert for pretraining with 5,000 examples held aside for evaluation.", "source_ids": ["mc-paper"]},
+        {"claim_id": "mc-reported-tests", "claim": "Reported tasks include CheXpert-5x200, MIMIC-5x200, COVID and RSNA.", "source_ids": ["mc-paper"]},
+        {"claim_id": "mc-output", "claim": "PromptClassifier returns scaled image/text similarity logits pooled by mean or maximum, with explicit CUDA calls; these are not directly probabilities.", "source_ids": ["mc-model"]},
+        {"claim_id": "mc-input", "claim": "Official processor pads to square, resizes/crops to 224 and uses mean 0.5862785803043838 and standard deviation 0.27950088968644304.", "source_ids": ["mc-processor", "mc-constants"]},
+        {"claim_id": "mc-base-models", "claim": "Code initializes a pretrained torchvision ResNet50 or microsoft/swin-tiny-patch4-window7-224 and uses emilyalsentzer/Bio_ClinicalBERT; base-model revisions remain to be frozen.", "source_ids": ["mc-model", "mc-constants"]},
+        {"claim_id": "mc-license-gap", "claim": "setup.py advertises a generic BSD classifier; root LICENSE request at the pinned commit returned 404. Complete code/weight terms were not resolved.", "source_ids": ["mc-setup"]}
+      ],
+      "lineage_evidence": [
+        {"dataset_family": "MIMIC-CXR", "roles": ["PRETRAIN_DEVELOPMENT", "REPORTED_TEST"], "source_ids": ["mc-paper"]},
+        {"dataset_family": "CheXpert", "roles": ["PRETRAIN_DEVELOPMENT", "REPORTED_TEST"], "source_ids": ["mc-paper"]},
+        {"dataset_family": "COVID", "roles": ["REPORTED_TEST"], "source_ids": ["mc-paper"], "note": "Exact cohort release requires a separate dataset record."},
+        {"dataset_family": "RSNA pneumonia", "roles": ["REPORTED_TEST"], "source_ids": ["mc-paper"]}
+      ],
+      "limitations": [
+        "Published family lineage does not prove which training run produced each downloadable binary.",
+        "No artifact SHA-256 or base-encoder revision frozen.",
+        "License evidence incomplete.",
+        "Score-to-probability conversion and prompt generation must be prespecified.",
+        "CUDA assumptions require an explicit portability decision for CPU/MPS."
+      ]
+    },
+    {
+      "model_id": "cxr_clip",
+      "review_status": "documentation_reviewed_not_executable",
+      "publication_doi": "10.1007/978-3-031-43895-0_10",
+      "official_repository": "https://github.com/Soombit-ai/cxr-clip",
+      "original_repository_url": "https://github.com/kakaobrain/cxr-clip",
+      "reviewed_code_commit": "31188857cc5e892c22c731b176080eb5d4484cf2",
+      "checkpoint_candidates": [
+        {"artifact_name": "r50_m.tar", "backbone": "ResNet50", "medical_pretraining_datasets": ["MIMIC-CXR"], "advertised_location": "https://twg.kakaocdn.net/brainrepo/models/cxr-clip/f982386ef38aa3ecd6ce1f8f928e8aa8/r50_m.tar", "artifact_sha256": null, "binary_access_verified": false, "source_ids": ["cxr-readme"]},
+        {"artifact_name": "r50_mc.tar", "backbone": "ResNet50", "medical_pretraining_datasets": ["MIMIC-CXR", "CheXpert"], "advertised_location": "https://twg.kakaocdn.net/brainrepo/models/cxr-clip/f7ebbe4ad815868905d0820dbbde3662/r50_mc.tar", "artifact_sha256": null, "binary_access_verified": false, "source_ids": ["cxr-readme"]},
+        {"artifact_name": "r50_mcc.tar", "backbone": "ResNet50", "medical_pretraining_datasets": ["MIMIC-CXR", "CheXpert", "ChestX-ray14"], "advertised_location": "https://twg.kakaocdn.net/brainrepo/models/cxr-clip/de4b5e4ae2047c1fb7960ddcd8d861cb/r50_mcc.tar", "artifact_sha256": null, "binary_access_verified": false, "source_ids": ["cxr-readme"]},
+        {"artifact_name": "swint_m.tar", "backbone": "Swin-Tiny", "medical_pretraining_datasets": ["MIMIC-CXR"], "advertised_location": "https://twg.kakaocdn.net/brainrepo/models/cxr-clip/a21ef120894e072ae77434daf6b98b72/swint_m.tar", "artifact_sha256": null, "binary_access_verified": false, "source_ids": ["cxr-readme"]},
+        {"artifact_name": "swint_mc.tar", "backbone": "Swin-Tiny", "medical_pretraining_datasets": ["MIMIC-CXR", "CheXpert"], "advertised_location": "https://twg.kakaocdn.net/brainrepo/models/cxr-clip/97cbbdfb347d22ea44e95a70c7b0520a/swint_mc.tar", "artifact_sha256": null, "binary_access_verified": false, "source_ids": ["cxr-readme"]},
+        {"artifact_name": "swint_mcc.tar", "backbone": "Swin-Tiny", "medical_pretraining_datasets": ["MIMIC-CXR", "CheXpert", "ChestX-ray14"], "advertised_location": "https://twg.kakaocdn.net/brainrepo/models/cxr-clip/a25ce760064591c899f67c97ed7790de/swint_mcc.tar", "artifact_sha256": null, "binary_access_verified": false, "source_ids": ["cxr-readme"]}
+      ],
+      "claims": [
+        {"claim_id": "cxr-doi", "claim": "Publisher Crossmark matches title and DOI; original repository redirects to Soombit-ai.", "source_ids": ["cxr-publication", "cxr-readme"]},
+        {"claim_id": "cxr-training", "claim": "Six checkpoint compositions are explicitly mapped to M, M+C or M+C+C14. Paper reports validation-loss early stopping.", "source_ids": ["cxr-readme", "cxr-paper"]},
+        {"claim_id": "cxr-reported-tests", "claim": "Reported zero-shot or retrieval tests include VinDr-CXR, RSNA, SIIM, CheXpert5x200, MIMIC-CXR and Open-I; downstream fine-tuned models are distinct artifacts.", "source_ids": ["cxr-readme"]},
+        {"claim_id": "cxr-output", "claim": "Evaluator uses normalized embeddings, binary positive/negative softmax for some cohorts and a multiclass similarity route for CheXpert5x200; outputs do not establish calibration or native localization.", "source_ids": ["cxr-evaluator"]},
+        {"claim_id": "cxr-input", "claim": "Evaluation image_size is 224 with Resize and CenterCrop. ResNet path overrides normalization to imagenet and tokenizer/config are read from the checkpoint.", "source_ids": ["cxr-eval-config", "cxr-transform", "cxr-evaluator"]},
+        {"claim_id": "cxr-license-conflict", "claim": "README declares CC BY-NC 4.0 while LICENSE contains CC BY-NC-SA 4.0. Both declarations are retained pending resolution.", "source_ids": ["cxr-readme", "cxr-license"]}
+      ],
+      "lineage_evidence": [
+        {"dataset_family": "MIMIC-CXR", "roles": ["PRETRAIN_DEVELOPMENT", "REPORTED_TEST"], "source_ids": ["cxr-readme", "cxr-paper"], "applies_to": "all six published pretraining checkpoints"},
+        {"dataset_family": "CheXpert", "roles": ["PRETRAIN_DEVELOPMENT", "REPORTED_TEST"], "source_ids": ["cxr-readme", "cxr-paper"], "applies_to": "training role only for mc/mcc checkpoints; reported test is CheXpert5x200"},
+        {"dataset_family": "ChestX-ray14", "roles": ["PRETRAIN_DEVELOPMENT"], "source_ids": ["cxr-readme", "cxr-paper"], "applies_to": "mcc checkpoints"},
+        {"dataset_family": "VinDr-CXR", "roles": ["REPORTED_TEST"], "source_ids": ["cxr-readme"], "note": "Do not confuse pretraining checkpoints with classifiers fine-tuned on VinDr."}
+      ],
+      "limitations": [
+        "No downloaded binary, SHA-256, embedded config or base-encoder revision checked.",
+        "License declarations conflict.",
+        "r50_m does not prove independent CheXpert development status without checking selection and evaluation provenance.",
+        "PadChest is not listed in reviewed training/evaluation sources; absence alone is not positive independence evidence."
+      ]
+    }
+  ],
+  "first_checkpoint_candidate": {
+    "model_id": "cxr_clip_r50_m",
+    "artifact_name": "r50_m.tar",
+    "status": "candidate_not_execution_ready",
+    "rationale": "Named checkpoint with explicit MIMIC-only medical pretraining composition, useful to develop a single deterministic adapter.",
+    "required_before_execution": [
+      "Complete license review including the README/LICENSE discrepancy",
+      "Download authorized artifact and record SHA-256",
+      "Inspect embedded configuration and freeze dependencies/base encoders",
+      "Choose an authorized cohort, review label semantics, and resolve pair-specific lineage",
+      "Freeze prompts and output probability semantics"
+    ]
+  },
+  "retrieval_limitations": [
+    "Crossref REST curl could not resolve api.crossref.org; no REST metadata was obtained.",
+    "Direct Nature article open failed at identity redirect; publisher-indexed methods supplied relevant content.",
+    "Springer chapter open timed out; publisher Crossmark confirmed metadata.",
+    "CheXzero Google Drive listing could not be read; artifact filenames remain unresolved.",
+    "No advertised checkpoint URL was tested by downloading binary content."
+  ]
+}

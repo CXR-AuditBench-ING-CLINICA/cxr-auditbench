@@ -11,7 +11,10 @@ requires-python = ">=3.11"
 authors = [
   { name = "CXR-AuditBench project team" }
 ]
-dependencies = []
+dependencies = ["PyYAML>=6.0.2,<7"]
+
+[project.scripts]
+cxr-auditbench = "cxr_auditbench.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

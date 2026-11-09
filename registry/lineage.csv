@@ -1,13 +1,13 @@
-model_id,dataset_id,lineage_state,evidence_source,evidence_note
-chexzero,mimic_cxr_jpg_v2_1_0,PRETRAIN_DEVELOPMENT,Contexto/CXR_AuditBench_Technical_SpecificatioN.pdf,Specification reports MIMIC-CXR pretraining; exact release and checkpoint relationship pending verification
-chexzero,chexpert,UNKNOWN,,Checkpoint-specific lineage review pending
-chexzero,padchest,UNKNOWN,,Checkpoint-specific lineage review pending
-chexzero,vindr_cxr,UNKNOWN,,Checkpoint-specific lineage review pending
-medclip,mimic_cxr_jpg_v2_1_0,UNKNOWN,,Checkpoint-specific training and pretraining sources pending reconstruction
-medclip,chexpert,UNKNOWN,,Checkpoint-specific training and pretraining sources pending reconstruction
-medclip,padchest,UNKNOWN,,Checkpoint-specific training and pretraining sources pending reconstruction
-medclip,vindr_cxr,UNKNOWN,,Checkpoint-specific training and pretraining sources pending reconstruction
-cxr_clip,mimic_cxr_jpg_v2_1_0,UNKNOWN,,Exact CXR-CLIP checkpoint and training composition pending verification
-cxr_clip,chexpert,UNKNOWN,,Exact CXR-CLIP checkpoint and training composition pending verification
-cxr_clip,padchest,UNKNOWN,,Exact CXR-CLIP checkpoint and training composition pending verification
-cxr_clip,vindr_cxr,UNKNOWN,,Exact CXR-CLIP checkpoint and training composition pending verification
+model_id,dataset_id,checkpoint_id,dataset_version,lineage_state,evidence_source,evidence_note
+chexzero,mimic_cxr_jpg_v2_1_0,pending-checkpoint-file-selection,2.1.0,PRETRAIN_DEVELOPMENT,https://www.nature.com/articles/s41551-022-00936-9,MIMIC-CXR pretraining; v2.0.0 and v2.1.0 share source corpus.
+chexzero,chexpert,pending-checkpoint-file-selection,pending-original-v1.0-archive,PRETRAIN_DEVELOPMENT,https://www.nature.com/articles/s41551-022-00936-9,CheXpert validation used for hyperparameter/checkpoint/ensemble selection; test evaluation also reported. Dominant development role retained.
+chexzero,padchest,pending-checkpoint-file-selection,pending-physical-release-and-label-hashes,REPORTED_TEST,https://www.nature.com/articles/s41551-022-00936-9,PadChest evaluation already reported; no new external independence asserted.
+chexzero,vindr_cxr,pending-checkpoint-file-selection,1.0.0,UNKNOWN,,No sufficient checkpoint-specific lineage evidence reviewed; do not infer independence.
+medclip,mimic_cxr_jpg_v2_1_0,medclip-pretrained.zip/pytorch_model.bin,2.1.0,PRETRAIN_DEVELOPMENT,https://aclanthology.org/2022.emnlp-main.256/,MIMIC-CXR pretraining; exact binary-to-run and release mapping pending.
+medclip,chexpert,medclip-pretrained.zip/pytorch_model.bin,pending-original-v1.0-archive,PRETRAIN_DEVELOPMENT,https://aclanthology.org/2022.emnlp-main.256/,CheXpert pretraining; reported subset evaluation does not erase development overlap.
+medclip,padchest,medclip-pretrained.zip/pytorch_model.bin,pending-physical-release-and-label-hashes,UNKNOWN,,No sufficient checkpoint-specific lineage evidence reviewed; do not infer independence.
+medclip,vindr_cxr,medclip-pretrained.zip/pytorch_model.bin,1.0.0,UNKNOWN,,No sufficient checkpoint-specific lineage evidence reviewed; do not infer independence.
+cxr_clip,mimic_cxr_jpg_v2_1_0,r50_m.tar,2.1.0,PRETRAIN_DEVELOPMENT,https://github.com/Soombit-ai/cxr-clip/blob/31188857cc5e892c22c731b176080eb5d4484cf2/README.md,Selected advertised r50_m.tar candidate pretrained on MIMIC-CXR; binary not inspected.
+cxr_clip,chexpert,r50_m.tar,pending-original-v1.0-archive,REPORTED_TEST,https://arxiv.org/html/2310.13292,M-only candidate: CheXpert5x200 evaluation reported; other CXR-CLIP checkpoint compositions can include CheXpert pretraining.
+cxr_clip,padchest,r50_m.tar,pending-physical-release-and-label-hashes,UNKNOWN,,No sufficient checkpoint-specific lineage evidence reviewed; do not infer independence.
+cxr_clip,vindr_cxr,r50_m.tar,1.0.0,REPORTED_TEST,https://arxiv.org/html/2310.13292,VinDr evaluation reported by authors; exact binary/config mapping requires inspection.

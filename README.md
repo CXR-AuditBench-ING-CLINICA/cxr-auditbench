@@ -17,12 +17,22 @@ El proyecto informa evidencia por dimensión. No combina los resultados en una p
 - **src/cxr_auditbench/evidence/**: manifiestos, predicciones y evidencia trazable.
 - **src/cxr_auditbench/reporting/**: tarjetas de auditoría y exportaciones.
 - **schemas/**: contratos iniciales para manifiestos, predicciones y evidencia.
-- **tests/**: verificaciones del software; no contiene todavía pruebas implementadas.
+- **tests/**: pruebas de los registros y la elegibilidad con datos sintéticos.
 - **docs/**: arquitectura, protocolo y guía de implementación.
 
 ## Estado
 
-El repositorio contiene el esqueleto inicial. Los registros de modelos y datasets son candidatos provenientes de la especificación del proyecto; no habilitan ejecuciones hasta verificar versiones, licencias, acceso, contrato de etiquetas y linaje del checkpoint exacto.
+El repositorio incluye revisión documental de modelos y datasets, registros con fuentes y una CLI ejecutable de validación y elegibilidad. Los registros conservan barreras explícitas para versiones físicas, licencias, acceso, contratos de etiquetas y linaje del checkpoint exacto. El estado completo está en **docs/STATUS.md**.
+
+## Uso de la CLI
+
+Requiere Python 3.11 o superior y uv. Desde la raíz:
+
+    uv sync --frozen
+    uv run --no-sync cxr-auditbench registry validate
+    uv run --no-sync cxr-auditbench registry eligibility --all
+
+La validación estructural puede pasar aunque ninguna comparación esté lista. La consulta de elegibilidad devuelve código 3 cuando encuentra barreras; es el resultado esperado para los registros actuales. Instrucciones, requisitos y códigos de salida en **docs/CLI.md**.
 
 ## Empezar
 
@@ -35,7 +45,7 @@ La guía no asume que todos los modelos puedan ejecutarse en todos los datasets.
 
 ## Referencia inicial
 
-La especificación técnica entregada al proyecto está en **Contexto/CXR_AuditBench_Technical_SpecificatioN.pdf**. Los DOI y candidaturas iniciales del registro se transcribieron de ese documento y deben verificarse antes de usarlos como evidencia primaria.
+La especificación técnica entregada al proyecto está en **Contexto/CXR_AuditBench_Technical_SpecificatioN.pdf**. La revisión posterior de fuentes primarias y sus limitaciones está en **docs/research/** y **registry/sources/**.
 
 ## Licencia
 
