@@ -1,6 +1,6 @@
 # Adaptador local de CheXpert original
 
-El usuario confirmó acceso autorizado a CheXpert original. La ubicación y el archivo físico siguen pendientes de inspección. El adaptador trabaja con archivos locales y produce resúmenes agregados; no exporta rutas de pacientes, ejecuta modelos ni modifica datos.
+El usuario confirmó acceso autorizado a CheXpert original. Se localizaron train y valid de la variante small en MIT/caché Kaggle, con resultados de inspección en docs/CHEXPERT_DATA_DISCOVERY.md. El adaptador trabaja con archivos locales y produce resúmenes agregados; no exporta rutas de pacientes, ejecuta modelos ni modifica datos.
 
 ## Contratos admitidos
 

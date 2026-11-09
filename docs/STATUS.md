@@ -7,7 +7,8 @@
 - Matriz completa de 12 combinaciones: cinco relaciones de desarrollo, tres de evaluación reportada y cuatro desconocidas. Ninguna sostiene todavía una nueva afirmación de independencia externa.
 - CLI para validación estructural y comprobación de elegibilidad; pruebas con metadatos sintéticos; dependencia fijada en uv.lock.
 - Adaptador local para los CSV originales train/valid/test de CheXpert, con vinculación por Study y resúmenes agregados sin identificadores.
-- Acceso a CheXpert original confirmado por el usuario; copia local e imágenes aún no inspeccionadas.
+- Acceso a CheXpert original confirmado por el usuario. Copia small localizada en ZIP dentro de MIT y en caché Kaggle: valid tiene 234 imágenes presentes para 200 estudios/200 pacientes, sin decodificación todavía.
+- Los CSV del ZIP y caché coinciden por SHA-256. El CSV de train tiene 223,414 filas; 17 proyecciones LL/RL requieren revisión del contrato estricto. Detalle en docs/CHEXPERT_DATA_DISCOVERY.md.
 - Referencia pública del test comprobada por hash: 500 estudios/500 pacientes; no se verificaron sus imágenes.
 
 ## Decisiones científicas conservadas
@@ -18,13 +19,13 @@ El DOI de datos de VinDr-CXR es distinto del DOI de su artículo. Para CheXpert 
 
 ## Siguiente recorrido real
 
-El usuario confirmó CheXpert original como dataset autorizado. Falta la ruta local y la partición disponible. El primer recorrido propuesto es CheXzero–CheXpert original test, condicionado a identificar el checkpoint, revisar términos de pesos y comprobar las imágenes correctas. El adaptador y la configuración de replicación están documentados en docs/CHEXPERT_ADAPTER.md. Sería replicación reportada, no nueva evidencia de externalidad independiente.
+Se localizaron train y valid de CheXpert-v1.0-small; las rutas están guardadas localmente en data/local-chexpert.json. Valid permite preparar una prueba de integración de entradas sobre datos de desarrollo. El test original sigue pendiente de imágenes: la configuración de replicación CheXzero–CheXpert test no se ejecuta con valid como sustituto. El adaptador y la configuración de replicación están documentados en docs/CHEXPERT_ADAPTER.md.
 
 CXR-CLIP r50_m.tar es otro artefacto concreto para desarrollar un adaptador, condicionado a resolver la discrepancia de licencias, obtener el archivo autorizado y calcular su hash. Esta selección de ingeniería no afirma superioridad de rendimiento.
 
 ## Pendientes que bloquean inferencia confirmatoria
 
-- Ubicación y versión física del dataset autorizado; presencia, decodificación e integridad de las imágenes.
+- Fijar la procedencia de la copia small encontrada; decodificación e integridad de imágenes. Para replicación del test original faltan sus imágenes.
 - Identidad y SHA-256 del checkpoint; licencias de pesos y código.
 - Revisión de la discrepancia de licencias de CXR-CLIP y términos incompletos de MedCLIP.
 - Encoders iniciales, prompts y preprocesamiento del checkpoint exacto.
