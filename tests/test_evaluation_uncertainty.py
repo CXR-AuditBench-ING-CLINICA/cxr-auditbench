@@ -1,0 +1,113 @@
+"""Whole-cluster uncertainty tests using only synthetic in-memory inputs."""
+
+from collections import Counter
+import json
+import math
+import random
+import unittest
+from unittest.mock import patch
+
+from cxr_auditbench.evaluation.classification import summarize_binary
+from cxr_auditbench.evaluation.uncertainty import _percentile, bootstrap_binary
+
+
+class ClusterBootstrapTests(unittest.TestCase):
+    def fixture(self):
+        return [0, 1] * 5, [0.1, 0.9, 0.2, 0.8, 0.3, 0.7, 0.4, 0.6, 0.45, 0.55], [f"private-patient-{index}" for index in range(5) for _ in range(2)]
+
+    def test_seeded_results_are_reproducible_and_do_not_change_global_rng(self):
+        inputs = self.fixture()
+        random.seed(17)
+        state = random.getstate()
+        first = bootstrap_binary(*inputs, iterations=50, seed=123, probabilities=True)
+        self.assertEqual(first, bootstrap_binary(*inputs, iterations=50, seed=123, probabilities=True))
+        self.assertEqual(random.getstate(), state)
+        self.assertEqual(first["status"], "estimated")
+        self.assertNotIn("private-patient", json.dumps(first, allow_nan=False))
+
+    def test_perfect_ranking_interval_and_probability_metrics(self):
+        result = bootstrap_binary(*self.fixture(), iterations=40, probabilities=True)
+        for metric in ("auroc", "average_precision"):
+            self.assertEqual(result["intervals"][metric]["lower"], 1)
+            self.assertEqual(result["intervals"][metric]["upper"], 1)
+        for metric in ("brier", "ece"):
+            interval = result["intervals"][metric]
+            self.assertEqual(interval["status"], "estimated")
+            self.assertTrue(0 <= interval["lower"] <= interval["upper"] <= 1)
+
+    def test_entire_unequal_sized_groups_are_resampled_with_multiplicity(self):
+        labels = [0, 1, 0, 1, 0, 1]
+        scores = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6]
+        groups = ["private-A", "private-A", "private-B", "private-B", "private-B", "private-C"]
+        seen = []
+
+        def capture(sampled_labels, sampled_scores, **kwargs):
+            seen.append(tuple(sampled_scores))
+            return summarize_binary(sampled_labels, sampled_scores, **kwargs)
+
+        with patch("cxr_auditbench.evaluation.uncertainty.summarize_binary", side_effect=capture):
+            result = bootstrap_binary(labels, scores, groups, iterations=80, min_groups=3, min_class_groups=1, min_usable_fraction=0.5)
+        self.assertEqual(result["iterations_attempted"], 80)
+        for sampled in seen[1:]:
+            counts = Counter(sampled)
+            self.assertEqual(counts[0.1], counts[0.2])
+            self.assertEqual(counts[0.3], counts[0.4])
+            self.assertEqual(counts[0.3], counts[0.5])
+            self.assertEqual(counts[0.1] + counts[0.3] + counts[0.6], 3)
+        self.assertGreater(len(set(map(len, seen[1:]))), 1)
+
+    def test_group_order_is_canonical_not_first_occurrence(self):
+        labels, scores, groups = self.fixture()
+        order = list(reversed(range(len(labels))))
+        first = bootstrap_binary(labels, scores, groups, iterations=30, seed=8, probabilities=True)
+        second = bootstrap_binary([labels[i] for i in order], [scores[i] for i in order], [groups[i] for i in order], iterations=30, seed=8, probabilities=True)
+        self.assertEqual(first, second)
+
+    def test_single_class_draws_and_unusable_counts_are_reported_per_metric(self):
+        result = bootstrap_binary([0, 1], [0.1, 0.9], ["private-A", "private-B"], iterations=100, seed=1, min_groups=2, min_class_groups=1, min_usable_fraction=0.8, probabilities=True)
+        self.assertGreater(result["single_class_draws"], 0)
+        auc = result["intervals"]["auroc"]
+        self.assertEqual(auc["unusable_draws"], result["single_class_draws"])
+        self.assertEqual(auc["usable_draws"] + auc["unusable_draws"], 100)
+        self.assertEqual(auc["status"], "insufficient_evidence")
+        self.assertIsNone(auc["lower"])
+        self.assertEqual(result["intervals"]["brier"]["usable_draws"], 100)
+
+    def test_probabilities_are_never_inferred(self):
+        result = bootstrap_binary(*self.fixture(), iterations=20)
+        self.assertIsNone(result["intervals"]["brier"]["estimate"])
+        self.assertIsNone(result["intervals"]["ece"]["lower"])
+        self.assertEqual(result["intervals"]["brier"]["usable_draws"], 0)
+
+    def test_empty_single_class_and_small_cluster_support_have_no_intervals(self):
+        cases = [([], [], []), ([1, 1, 1, 1, 1], [0.9] * 5, list(range(5))), ([0, 1], [0.1, 0.9], ["same", "same"])]
+        for inputs in cases:
+            with self.subTest(n=len(inputs[0])):
+                result = bootstrap_binary(*inputs, iterations=20)
+                self.assertEqual(result["status"], "insufficient_evidence")
+                self.assertEqual(result["iterations_attempted"], 0)
+                self.assertTrue(all(item["lower"] is None for item in result["intervals"].values()))
+
+    def test_linear_percentile_has_declared_endpoints_and_interpolation(self):
+        self.assertEqual(_percentile([4, 0, 2, 6], 0), 0)
+        self.assertEqual(_percentile([4, 0, 2, 6], 1), 6)
+        self.assertEqual(_percentile([4, 0, 2, 6], 0.25), 1.5)
+        self.assertEqual(_percentile([1], 0.95), 1)
+
+    def test_invalid_data_and_group_ids_fail_without_disclosing_identifiers(self):
+        cases = [([0, 1], [0.1], ["private-A"]), ([0, 1], [0.1, math.nan], ["private-A", "private-B"]), ([0, 2], [0.1, 0.9], ["private-A", "private-B"]), ([0, 1], [0.1, 0.9], ["private-A"]), ([0, 1], [0.1, 0.9], ["private-A", None]), ([0, 1], [0.1, 0.9], ["private-A", True])]
+        for inputs in cases:
+            with self.subTest(inputs=type(inputs[0]).__name__):
+                with self.assertRaises(ValueError) as caught:
+                    bootstrap_binary(*inputs)
+                self.assertNotIn("private-A", str(caught.exception))
+
+    def test_invalid_bootstrap_configuration_is_rejected(self):
+        for kwargs in ({"iterations": 1}, {"iterations": True}, {"seed": -1}, {"seed": True}, {"min_groups": 1}, {"min_class_groups": 0}, {"confidence_level": 1}, {"confidence_level": math.nan}, {"min_usable_fraction": 0}, {"min_usable_fraction": 1.1}):
+            with self.subTest(kwargs=kwargs):
+                with self.assertRaises(ValueError):
+                    bootstrap_binary(*self.fixture(), **kwargs)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -131,3 +131,21 @@ Una versión pública reproducible del código y de los resultados que puedan co
 7. Generar tarjetas y preparar una liberación revisada.
 
 Las semanas de calendario dependen de los permisos de acceso a datos, disponibilidad de checkpoints y capacidad de cómputo; por eso el plan usa hitos verificables y no fechas asumidas.
+
+## Estado de implementación al 10 de noviembre de 2026
+
+El repositorio ya contiene registros de candidatos, contratos para CheXzero, MedCLIP ResNet50 y CXR-CLIP ResNet50, salida de predicciones trazable, seis dimensiones analíticas, preparación de intervenciones emparejadas, tarjetas de evidencia y perfiles de HPC. La infraestructura se ha ejercitado con pruebas sintéticas y stubs. No se ha demostrado todavía que los checkpoints oficiales de MedCLIP/CXR-CLIP carguen en el servidor ni que las GPU produzcan paridad numérica; esos ensayos pertenecen a la ejecución futura del usuario.
+
+La entrada CheXpert nativa conserva sus estados de etiqueta. También existe un contrato de cohortes preparadas en JSONL con referencias binarias revisadas, huellas e identidades seudónimas. Ese contrato acepta JPEG ya preparados; no sustituye los adaptadores nativos pendientes de MIMIC-CXR, PadChest u otros formatos. La conversión de fuentes como imágenes de 16 bits necesita un protocolo y una revisión separados.
+
+Las seis dimensiones implementadas en código son generalización externa, calibración, predicción selectiva, subgrupos, atajos/contrafactuales y robustez a adquisición. Se acompañan de intervalos por bootstrap agrupado, soporte y repetibilidad. No falta agregar un séptimo indicador por el momento: hay que decidir antes qué pregunta científica debe contestar, qué entrada requiere y qué criterio de interpretación se fijará.
+
+### Qué información cierra la preparación remota
+
+- Sistema de colas disponible (o confirmación de ejecución interactiva), tipo/número de GPU y memoria, versiones de driver/CUDA/PyTorch compatibles y límites de CPU/memoria/tiempo. Estos datos completan un perfil sin adivinar recursos.
+- Rutas del repositorio, intérprete, entorno instalado, protocolo congelado, datos autorizados, checkpoint, fuentes/assets offline y directorio de salida. No incorporar credenciales al repositorio.
+- Por cada fuente de datos: variante y licencia, partición agrupada por paciente, lista de etiquetas nativas, manejo de etiquetas indeterminadas y huella del mapa hacia las cinco etiquetas del modelo. MIMIC/PadChest requieren adaptadores nativos antes de afirmar cobertura de ingesta.
+- Para el análisis confirmatorio: cohortes y linaje elegibles, análisis de subgrupos, intervenciones y pares válidos, umbrales de decisión y mínimos de soporte, todos prespecificados en una versión de protocolo.
+- Para los modelos adicionales: archivos exactos, hashes, configuración efectiva dentro del checkpoint, licencia resuelta y exportación de tensores compatible con carga restringida. Los ejemplos permanecen `draft` mientras falte cualquiera de esos elementos.
+
+Sin esta información el software puede prepararse y sus interfaces probarse, pero no puede declarar una comparación clínica o externa como lista. Consulta [el alcance de la entrega](DELIVERY_SCOPE.md) y [la preparación de HPC](HPC.md) para separar las tareas ya comprobadas de estos bloqueos científicos y operativos.

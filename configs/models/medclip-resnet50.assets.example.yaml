@@ -1,0 +1,44 @@
+# TEMPLATE ONLY: no checkpoint downloaded, loaded or executed.
+# Stage all assets and record their real hashes before status: frozen.
+# Add every file present in text_encoder_dir to files (no unlisted files).
+# Prompts below are explicit engineering examples, not the author ensemble.
+schema_version: model-assets-0.1.0
+status: draft
+family: medclip
+variant: resnet50
+checkpoint_artifact: pytorch_model.bin
+source_commit: 9c3396f20d5d54e4fae241b8cb06ca45848e98c9
+official_source_sha256:
+  medclip/modeling_medclip.py: 53286d5012eb19591b276bf1d0ea68967f4d202b0e61ae53cdef831e18e43475
+  medclip/dataset.py: 9769c7bca5db7ac0cf7b0ecbeffb45ce17e44db65f7c9a30ad188cf9e0793451
+  medclip/constants.py: a17984a1afdeccbc1957772e4d1d29618606245cd0ce65091b71132c28e5b4c3
+source_dir: /REPLACE/staged/sources/medclip
+asset_root: /REPLACE/staged/assets/medclip
+text_encoder_id: emilyalsentzer/Bio_ClinicalBERT
+text_encoder_revision: null
+text_encoder_dir: text_encoder
+files:
+  text_encoder/config.json: REPLACE_WITH_ACTUAL_64_HEX_SHA256
+  text_encoder/tokenizer_config.json: REPLACE_WITH_ACTUAL_64_HEX_SHA256
+  text_encoder/vocab.txt: REPLACE_WITH_ACTUAL_64_HEX_SHA256
+preprocessing_profile: medclip_feature_extractor_pad224_bicubic_gray
+labels:
+- Atelectasis
+- Cardiomegaly
+- Consolidation
+- Edema
+- Pleural Effusion
+probability_method: scaled_similarity_logits
+text_max_length: 77
+prompts:
+  Atelectasis:
+  - Atelectasis
+  Cardiomegaly:
+  - Cardiomegaly
+  Consolidation:
+  - Consolidation
+  Edema:
+  - Edema
+  Pleural Effusion:
+  - Pleural Effusion
+prompt_pooling: max

@@ -63,7 +63,7 @@ flowchart LR
 
 La decisión de devolver average precision null cuando no hay positivos evita presentar una ausencia de soporte como una estimación de rendimiento. Esa convención queda explícita en metric_notes.
 
-Todas las salidas llevan uncertainty.status = not_estimated. Este módulo todavía no estima intervalos de confianza, incertidumbre por paciente o variación entre ejecuciones. Los resultados deben interpretarse como descripciones de las observaciones entregadas, con sus denominadores; los intervalos se implementarán en un procedimiento posterior que respete agrupamiento por paciente.
+Este módulo calcula métricas descriptivas y no estima intervalos por sí solo. El orquestador posterior implementa bootstrap agrupado por paciente para las métricas binarias principales; sus supuestos y límites están en EVALUATION_SUITES.md. Las salidas conservan sus denominadores y se interpretan dentro del soporte declarado.
 
 ## 🧪 Comprobación
 

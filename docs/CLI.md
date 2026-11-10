@@ -1,6 +1,6 @@
-# CLI de Fase I
+# CLI del proyecto
 
-La primera implementación valida registros y comprueba los requisitos declarados para una comparación externa independiente de clasificación multilabel. Lee metadatos locales; no descarga imágenes, pesos ni ejecuta inferencia.
+La CLI separa preparación de metadatos y ejecución explícita. Los comandos registry, protocol, hpc prepare y evaluate prepare no cargan pesos ni procesan radiografías. La ejecución futura queda a cargo del usuario en su supercomputador.
 
 ## Instalación reproducible
 
@@ -58,3 +58,50 @@ Las pruebas usan registros temporales y sintéticos. Cubren contaminación conoc
 ## Inspección de CheXpert
 
 El subcomando data inspect-chexpert usa --csv, --image-root y --split. Las opciones --path-prefix, --check-images, --expected-studies y --expected-csv-sha256 controlan la selección y las comprobaciones explícitas. El contrato y ejemplos están en docs/CHEXPERT_ADAPTER.md. Esta inspección es independiente de una ejecución de inferencia y no autoriza por sí sola claims de rendimiento.
+
+## Preparación sin experimentos
+
+Congelar declaraciones completas y validar su copia:
+
+    cxr-auditbench protocol freeze \
+      --template configs/chexzero-chexpert-hpc.template.yaml \
+      --output outputs/protocols/chexzero-prepared
+    cxr-auditbench protocol validate \
+      --config outputs/protocols/chexzero-prepared/protocol.yaml
+
+Esto comprueba el contrato, no la existencia de los datos, pesos, rutas remotas o GPU. Las huellas del ejemplo corresponden a la copia small del historial documentado; no se transfieren automáticamente a otra variante original. Las plantillas MedCLIP/CXR-CLIP exigen completar hashes y assets antes de congelarlas.
+
+Preparar un plan de análisis solo desde su YAML:
+
+    cxr-auditbench evaluate prepare \
+      --protocol configs/analysis.example.yaml \
+      --output outputs/analysis/prepared
+
+Preparar un bundle Bash, Slurm o PBS después de completar el perfil y cambiar status a ready:
+
+    cxr-auditbench hpc prepare \
+      --profile configs/hpc/site.yaml \
+      --output outputs/hpc/site-prepared
+
+Los perfiles de ejemplo siguen en template y se rechazan mientras tengan placeholders. Ninguno de estos preparadores se conecta al centro ni envía trabajos. Todas las salidas requieren directorios nuevos.
+
+## Ejecución futura y manual en el supercomputador
+
+Estos comandos se documentan para el usuario; no se ejecutan durante la entrega actual:
+
+    cxr-auditbench run engineering --execute \
+      --config /REMOTE/protocol.yaml --location /REMOTE/location.json \
+      --checkpoint /REMOTE/checkpoint.pt --source-dir /REMOTE/pinned-source \
+      --key-file /PRIVATE/pseudonym.key --output /REMOTE/runs/new-run
+
+    cxr-auditbench evaluate run --execute \
+      --run /REMOTE/runs/completed-run --protocol /REMOTE/analysis.yaml \
+      --output /REMOTE/analysis/new-analysis
+
+    cxr-auditbench challenge generate --execute \
+      --protocol /REMOTE/challenge.yaml --manifest /PRIVATE/cohort.jsonl \
+      --image-root /PRIVATE/images --output /REMOTE/challenges/new-pair
+
+Sin --execute los tres comandos se detienen antes de abrir entradas del experimento. La API Python es de bajo nivel: invocar directamente run_engineering, analyze_run o generate_challenge sí realiza el trabajo correspondiente, y se reserva para el lanzamiento futuro o para fixtures sintéticos.
+
+run compare --runs compara artefactos completos sin volver a inferir, pero sí lee y analiza predicciones. data inspect-chexpert lee CSV y, si se solicita, imágenes. Tampoco se invocan ahora sobre datos reales. Las instrucciones científicas están en EVALUATION_SUITES.md y CHALLENGES.md.

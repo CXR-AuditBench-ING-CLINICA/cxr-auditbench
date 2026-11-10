@@ -1,0 +1,47 @@
+dataset:
+  aggregation: mean_score_per_study
+  csv_sha256: aa43403f7bb183a35ae3bb9152896c1fe9a5b297635e0b541e363b776830ec4a
+  expected_image_inventory_sha256: 05476d2d238aba56fdb54bb451e06b5c8b47bcb9a3bd72ecd670df626bdeb8b1
+  expected_images: 234
+  expected_patients: 200
+  expected_selected_images: 202
+  expected_studies: 200
+  lineage_state: PRETRAIN_DEVELOPMENT
+  primary_labels:
+  - Atelectasis
+  - Cardiomegaly
+  - Consolidation
+  - Edema
+  - Pleural Effusion
+  registry_id: chexpert
+  require_complete_study_coverage: true
+  selection: all_frontal
+  split: valid
+evaluation:
+  calibration_bins: 10
+  probability_method: scaled_similarity_logits
+  uncertainty: not_estimated
+execution:
+  allow_tf32: false
+  batch_size: 32
+  deterministic_algorithms: true
+  device: cuda:0
+  seed: 42
+  threads: 8
+independent_external_claim: false
+model:
+  registry_id: medclip
+  checkpoint_id: REQUIRED_CHECKPOINT_BASENAME
+  checkpoint_sha256: REQUIRED_64_HEX_SHA256
+  source_commit: 9c3396f20d5d54e4fae241b8cb06ca45848e98c9
+  asset_config: /REQUIRED/configs/medclip-resnet50.assets.example.yaml
+  asset_config_sha256: REQUIRED_64_HEX_SHA256
+  preprocessing:
+    contract_source: asset_config
+preparation_notes:
+- Template only; real checkpoint and asset-contract fingerprints are required before
+  freezing.
+- No execution or numerical parity with author code has been verified.
+purpose: development_engineering
+schema_version: engineering-protocol-0.2.0
+status: template

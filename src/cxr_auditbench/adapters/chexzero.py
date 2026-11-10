@@ -87,13 +87,18 @@ def _source_module(name: str, payload: bytes, path: Path):
 
 class CheXzeroModel:
     """Load only the pinned source and a fingerprinted tensor state dictionary."""
+    labels = PRIMARY_LABELS
+    probabilities = True
+    score_semantics = "unscaled_positive_negative_prompt_softmax"
 
     def __init__(
         self, source_dir: Path, checkpoint_path: Path, checkpoint_sha256: str,
         device: str = "cpu", threads: int = 4,
     ):
-        if device not in ("cpu", "mps"):
-            raise CheXzeroError("This engineering adapter supports explicit CPU or MPS execution.")
+        if not isinstance(device, str) or not (
+            device in ("cpu", "mps") or re.fullmatch(r"cuda(?::(?:0|[1-9][0-9]*))?", device)
+        ):
+            raise CheXzeroError("Choose an explicit CPU, MPS or CUDA device.")
         if type(threads) is not int or not 1 <= threads <= 64:
             raise CheXzeroError("Thread count must be an integer from 1 to 64.")
         self.source_hashes = dict(SOURCE_HASHES)
@@ -110,6 +115,11 @@ class CheXzeroModel:
             self.device = torch.device(device)
             if device == "mps" and not torch.backends.mps.is_available():
                 raise CheXzeroError("MPS is unavailable; choose CPU explicitly.")
+            if self.device.type == "cuda":
+                if not torch.cuda.is_available():
+                    raise CheXzeroError("The requested CUDA runtime is unavailable; there is no CPU fallback.")
+                if self.device.index is not None and self.device.index >= torch.cuda.device_count():
+                    raise CheXzeroError("The requested CUDA device index is unavailable.")
             model_module = _source_module(
                 "_cxr_chexzero_model", payloads["model.py"], source_dir / "model.py",
             )

@@ -74,7 +74,7 @@ def _hashes(value: Any) -> bool:
 
 def _identity(manifest: dict) -> dict:
     _required(
-        manifest.get("schema_version") == "engineering-run-0.1.0"
+        manifest.get("schema_version") in ("engineering-run-0.1.0", "engineering-run-0.2.0")
         and manifest.get("status") == "complete"
         and manifest.get("purpose") == "development_engineering"
         and manifest.get("independent_external_claim") is False,
@@ -99,7 +99,13 @@ def _identity(manifest: dict) -> dict:
     )
     _required(
         all(_text(dataset.get(name)) for name in ("registry_id", "variant", "split", "lineage_state", "source"))
-        and all(_hash(dataset.get(name)) for name in ("label_csv_sha256", "image_inventory_sha256")),
+        and _hash(dataset.get("image_inventory_sha256"))
+        and (_hash(dataset.get("label_csv_sha256")) or (
+            manifest["schema_version"] == "engineering-run-0.2.0"
+            and _hash(dataset.get("label_manifest_sha256"))
+            and _hash(dataset.get("label_map_sha256"))
+            and dataset.get("label_map_reviewed") is True
+        )),
         "Required dataset identity metadata is missing or invalid.",
     )
     labels = task.get("primary_native_labels")

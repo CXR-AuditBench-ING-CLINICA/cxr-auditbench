@@ -1,4 +1,4 @@
-"""Traceable development-only CheXzero execution on local CheXpert validation."""
+"""Traceable development-only execution; invoked explicitly on the compute host."""
 
 from __future__ import annotations
 
@@ -84,8 +84,9 @@ def _positive_integer(value: Any) -> bool:
 
 
 def _validate_config(config: dict) -> None:
+    version = config.get("schema_version")
     if (
-        config.get("schema_version") != "engineering-protocol-0.1.0"
+        version not in ("engineering-protocol-0.1.0", "engineering-protocol-0.2.0")
         or config.get("status") != "frozen"
         or config.get("purpose") != "development_engineering"
         or config.get("independent_external_claim") is not False
@@ -97,44 +98,96 @@ def _validate_config(config: dict) -> None:
     evaluation = config.get("evaluation")
     if any(not isinstance(item, dict) for item in (dataset, model, execution, evaluation)):
         raise EngineeringRunError("Dataset, model, execution and evaluation contracts are required.")
+    cohort_format = dataset.get("format", "chexpert_csv")
     if (
-        dataset.get("registry_id") != "chexpert" or dataset.get("split") != "valid"
+        cohort_format not in ("chexpert_csv", "prepared_manifest")
         or dataset.get("selection") != "all_frontal"
         or dataset.get("aggregation") != "mean_score_per_study"
         or dataset.get("require_complete_study_coverage") is not True
         or dataset.get("primary_labels") != list(PRIMARY_LABELS)
     ):
         raise EngineeringRunError("Unsupported dataset selection, aggregation or label contract.")
-    for field in ("csv_sha256", "expected_image_inventory_sha256"):
+    if cohort_format == "chexpert_csv":
+        if dataset.get("registry_id") != "chexpert" or dataset.get("split") != "valid":
+            raise EngineeringRunError("The native CSV adapter supports CheXpert validation only.")
+    elif (
+        version != "engineering-protocol-0.2.0"
+        or dataset.get("registry_id") not in ("chexpert", "mimic_cxr_jpg_v2_1_0", "padchest")
+        or any(not isinstance(dataset.get(field), str) or not dataset[field].strip()
+               for field in ("variant", "split", "source"))
+        or dataset.get("label_map_reviewed") is not True
+        or not isinstance(dataset.get("label_map_sha256"), str)
+        or not HASH.fullmatch(dataset["label_map_sha256"])
+    ):
+        raise EngineeringRunError("Prepared cohorts require explicit identity and a reviewed, fingerprinted native-label mapping.")
+    reference_field = "manifest_sha256" if cohort_format == "prepared_manifest" else "csv_sha256"
+    for field in (reference_field, "expected_image_inventory_sha256"):
         if not isinstance(dataset.get(field), str) or not HASH.fullmatch(dataset[field]):
             raise EngineeringRunError("Dataset fingerprints must be fixed before execution.")
     for field in ("expected_images", "expected_selected_images", "expected_studies", "expected_patients"):
         if not _positive_integer(dataset.get(field)):
             raise EngineeringRunError("Positive expected cohort counts are required.")
+    model_id = model.get("registry_id")
+    expected_commits = {
+        "chexzero": SOURCE_COMMIT,
+        "medclip": "9c3396f20d5d54e4fae241b8cb06ca45848e98c9",
+        "cxr_clip": "31188857cc5e892c22c731b176080eb5d4484cf2",
+    }
     if (
-        model.get("registry_id") != "chexzero"
-        or model.get("source_commit") != SOURCE_COMMIT
+        not isinstance(model_id, str) or model_id not in expected_commits
+        or model.get("source_commit") != expected_commits[model_id]
         or not isinstance(model.get("checkpoint_id"), str)
         or not model["checkpoint_id"].strip()
         or model["checkpoint_id"].strip().casefold().startswith(("pending", "unknown", "tbd"))
         or "/" in model["checkpoint_id"] or "\\" in model["checkpoint_id"]
         or not isinstance(model.get("checkpoint_sha256"), str)
         or not HASH.fullmatch(model["checkpoint_sha256"])
-        or model.get("preprocessing") != PREPROCESSING
-        or model.get("prompts") != PROMPTS
     ):
-        raise EngineeringRunError("The exact CheXzero source and checkpoint fingerprint must be fixed.")
+        raise EngineeringRunError("The exact model source and checkpoint fingerprint must be fixed.")
+    if model_id == "chexzero":
+        if model.get("preprocessing") != PREPROCESSING or model.get("prompts") != PROMPTS:
+            raise EngineeringRunError("CheXzero preprocessing and prompts must match its pinned contract.")
+    elif (
+        version != "engineering-protocol-0.2.0"
+        or not isinstance(model.get("asset_config"), str) or not model["asset_config"].strip()
+        or not isinstance(model.get("asset_config_sha256"), str)
+        or not HASH.fullmatch(model["asset_config_sha256"])
+        or model.get("preprocessing") != {"contract_source": "asset_config"}
+    ):
+        raise EngineeringRunError("This model requires a frozen local asset contract and its SHA-256.")
+    if version == "engineering-protocol-0.2.0":
+        expected_lineage = {
+            "chexpert": {"chexzero": "PRETRAIN_DEVELOPMENT", "medclip": "PRETRAIN_DEVELOPMENT", "cxr_clip": "REPORTED_TEST"},
+            "mimic_cxr_jpg_v2_1_0": {name: "PRETRAIN_DEVELOPMENT" for name in expected_commits},
+            "padchest": {"chexzero": "REPORTED_TEST", "medclip": "UNKNOWN", "cxr_clip": "UNKNOWN"},
+        }[dataset["registry_id"]][model_id]
+        if dataset.get("lineage_state") != expected_lineage:
+            raise EngineeringRunError("Declare the reviewed lineage for this engineering model/cohort pair.")
+    device = execution.get("device")
+    device_valid = isinstance(device, str) and (
+        device == "cpu" or re.fullmatch(r"cuda(?::(?:0|[1-9][0-9]*))?", device)
+    )
     if (
-        execution.get("device") != "cpu"
+        not device_valid or (version == "engineering-protocol-0.1.0" and device != "cpu")
         or not _positive_integer(execution.get("batch_size"))
         or not _positive_integer(execution.get("threads"))
         or execution["threads"] > 64
         or type(execution.get("seed")) is not int
         or not 0 <= execution["seed"] < 2**32
     ):
-        raise EngineeringRunError("This protocol requires CPU execution and explicit batch, threads and seed.")
+        raise EngineeringRunError("Choose an explicit supported device, batch, threads and seed.")
+    if version == "engineering-protocol-0.2.0" and (
+        execution.get("deterministic_algorithms") is not True
+        or execution.get("allow_tf32") is not False
+    ):
+        raise EngineeringRunError("GPU-capable profiles require deterministic algorithms and TF32 disabled.")
+    expected_method = {
+        "chexzero": "unscaled_positive_negative_prompt_softmax",
+        "medclip": "scaled_similarity_logits",
+        "cxr_clip": "binary_prompt_softmax",
+    }[model_id]
     if (
-        evaluation.get("probability_method") != "unscaled_positive_negative_prompt_softmax"
+        evaluation.get("probability_method") != expected_method
         or evaluation.get("calibration_bins") != 10
         or evaluation.get("uncertainty") != "not_estimated"
     ):
@@ -171,18 +224,39 @@ def _pseudonym(key: bytes, namespace: str, value: str) -> str:
 
 def _create_model(source_dir: Path, checkpoint_path: Path, config: dict):
     # Optional dependencies remain outside registry/test-only installations.
+    execution = config["execution"]
+    if execution["device"].startswith("cuda"):
+        os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
     import numpy as np
     import torch
-    from .adapters.chexzero import CheXzeroModel
 
     seed = config["execution"]["seed"]
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
     torch.use_deterministic_algorithms(True)
-    return CheXzeroModel(
-        source_dir, checkpoint_path, config["model"]["checkpoint_sha256"],
-        device=config["execution"]["device"], threads=config["execution"]["threads"],
+    if execution["device"].startswith("cuda"):
+        torch.backends.cuda.matmul.allow_tf32 = False
+        torch.backends.cudnn.allow_tf32 = False
+        torch.backends.cudnn.benchmark = False
+        torch.backends.cudnn.deterministic = True
+    model_config = config["model"]
+    if model_config["registry_id"] == "chexzero":
+        from .adapters.chexzero import CheXzeroModel
+        return CheXzeroModel(
+            source_dir, checkpoint_path, model_config["checkpoint_sha256"],
+            device=execution["device"], threads=execution["threads"],
+        )
+    asset = Path(model_config["asset_config"])
+    if _digest(asset) != model_config["asset_config_sha256"].lower():
+        raise EngineeringRunError("The local model asset contract has changed.")
+    if model_config["registry_id"] == "medclip":
+        from .adapters.medclip import MedCLIPModel as Adapter
+    else:
+        from .adapters.cxr_clip import CXRClipModel as Adapter
+    return Adapter(
+        checkpoint_path, model_config["checkpoint_sha256"], asset_config=asset,
+        device=execution["device"], threads=execution["threads"],
     )
 
 
@@ -190,6 +264,29 @@ def _cohort(config: dict, location: dict) -> tuple[list[dict], dict]:
     dataset = config["dataset"]
     if location.get("authorized_access") != "user-reported":
         raise EngineeringRunError("The local dataset access declaration is required.")
+    if dataset.get("format") == "prepared_manifest":
+        from .adapters.cohort_manifest import CohortManifestError, load_prepared_cohort
+        if any(not isinstance(location.get(field), str) or not location[field].strip()
+               for field in ("manifest_path", "image_root")):
+            raise EngineeringRunError("The prepared cohort location is incomplete.")
+        try:
+            all_cases, audit = load_prepared_cohort(
+                Path(location["manifest_path"]), Path(location["image_root"]),
+                expected_manifest_sha256=dataset["manifest_sha256"], labels=PRIMARY_LABELS,
+                expected_studies=dataset["expected_studies"],
+            )
+        except CohortManifestError as error:
+            raise EngineeringRunError(str(error)) from None
+        cases = [case for case in all_cases if case["view"] == "frontal"]
+        if (
+            audit["n_images"] != dataset["expected_images"]
+            or audit["n_patients"] != dataset["expected_patients"]
+            or audit["image_audit"]["inventory_sha256"] != dataset["expected_image_inventory_sha256"].lower()
+            or len(cases) != dataset["expected_selected_images"]
+            or {case["study"] for case in cases} != {case["study"] for case in all_cases}
+        ):
+            raise EngineeringRunError("Prepared cohort identity, counts or complete frontal coverage differ from the frozen protocol.")
+        return sorted(cases, key=lambda case: case["case_id"]), audit
     if location.get("located_variant") != "CheXpert-v1.0-small":
         raise EngineeringRunError("This engineering protocol is scoped to the located small variant.")
     if any(not isinstance(location.get(field), str) for field in ("root", "valid_csv", "path_prefix")):
@@ -256,7 +353,7 @@ def _cohort(config: dict, location: dict) -> tuple[list[dict], dict]:
 
 def _software_versions() -> dict:
     versions = {"python": platform.python_version()}
-    for name in ("cxr-auditbench", "torch", "numpy", "Pillow", "opencv-python-headless", "ftfy", "regex", "PyYAML"):
+    for name in ("cxr-auditbench", "torch", "torchvision", "transformers", "timm", "safetensors", "numpy", "Pillow", "opencv-python-headless", "ftfy", "regex", "PyYAML"):
         try:
             versions[name] = importlib.metadata.version(name)
         except importlib.metadata.PackageNotFoundError:
@@ -266,11 +363,7 @@ def _software_versions() -> dict:
 
 def _implementation_sources() -> dict:
     root = Path(__file__).resolve().parent
-    names = (
-        "inference.py", "adapters/chexzero.py", "adapters/chexpert.py",
-        "adapters/image_audit.py", "evaluation/classification.py", "cli.py",
-    )
-    hashes = {name: _digest(root / name) for name in names if (root / name).is_file()}
+    hashes = {path.relative_to(root).as_posix(): _digest(path) for path in sorted(root.rglob("*.py"))}
     commit = None
     dirty = None
     try:
@@ -296,12 +389,12 @@ def _write_json(path: Path, value: Any) -> None:
         stream.write(_json_bytes(value))
 
 
-def _report(metrics: dict, counts: dict) -> str:
+def _report(metrics: dict, counts: dict, model_id: str, score_semantics: str) -> str:
     lines = [
-        "# CheXzero development-engineering run", "",
+        f"# {model_id} development-engineering run", "",
         f"Selected frontal images: {counts['selected_images']}; studies: {counts['studies']}; patients: {counts['patients']}.",
-        "", "Scores are unscaled positive/negative prompt-softmax estimates, averaged within study.",
-        "This run uses CheXpert validation data previously involved in model development.",
+        "", f"Score contract: {score_semantics}; scores are averaged within study.",
+        "This run uses a development-engineering cohort; no independent externality is established.",
         "Metrics are descriptive; confidence intervals have not been estimated.", "",
         "| Finding | Positive | Negative | AUROC | AP | Brier | ECE |",
         "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
@@ -346,6 +439,14 @@ def run_engineering(
         model = _create_model(Path(source_dir), Path(checkpoint_path), config)
         if model.checkpoint_sha256.lower() != config["model"]["checkpoint_sha256"].lower():
             raise EngineeringRunError("The model reports an unexpected checkpoint fingerprint.")
+        score_probabilities = config["model"]["registry_id"] != "medclip"
+        score_semantics = config["evaluation"]["probability_method"]
+        if (
+            tuple(getattr(model, "labels", PRIMARY_LABELS)) != PRIMARY_LABELS
+            or getattr(model, "probabilities", score_probabilities) is not score_probabilities
+            or getattr(model, "score_semantics", score_semantics) != score_semantics
+        ):
+            raise EngineeringRunError("The adapter output contract does not match the frozen protocol.")
         key = _private_key(Path(key_file))
         output_dir.mkdir(parents=True, exist_ok=False)
     except EngineeringRunError:
@@ -357,8 +458,13 @@ def run_engineering(
     started = datetime.now(timezone.utc).isoformat()
     config_hash = hashlib.sha256(config_bytes).hexdigest()
     canonical_config_hash = hashlib.sha256(canonical_config_bytes).hexdigest()
+    dataset = config["dataset"]
+    prepared = dataset.get("format") == "prepared_manifest"
+    dataset_id = dataset["registry_id"]
+    reference_field = "label_manifest_sha256" if prepared else "label_csv_sha256"
+    reference_hash = dataset["manifest_sha256"] if prepared else dataset["csv_sha256"]
     manifest = {
-        "schema_version": "engineering-run-0.1.0",
+        "schema_version": "engineering-run-0.2.0" if config["schema_version"] == "engineering-protocol-0.2.0" else "engineering-run-0.1.0",
         "run_id": run_id,
         "status": "running",
         "started_at_utc": started,
@@ -368,22 +474,25 @@ def run_engineering(
         "canonical_configuration_sha256": canonical_config_hash,
         "implementation": _implementation_sources(),
         "dataset": {
-            "registry_id": "chexpert", "variant": "CheXpert-v1.0-small",
-            "split": "valid", "lineage_state": "PRETRAIN_DEVELOPMENT",
-            "label_csv_sha256": config["dataset"]["csv_sha256"],
+            "registry_id": dataset_id, "variant": dataset["variant"] if prepared else "CheXpert-v1.0-small",
+            "split": dataset["split"], "lineage_state": dataset.get("lineage_state", "PRETRAIN_DEVELOPMENT"),
+            reference_field: reference_hash,
             "image_inventory_sha256": data_audit["image_audit"]["inventory_sha256"],
-            "source": "Local Kaggle mirror; Stanford archive equivalence is not established.",
+            "source": dataset["source"] if prepared else "Local Kaggle mirror; Stanford archive equivalence is not established.",
+            **({"label_map_sha256": dataset["label_map_sha256"], "label_map_reviewed": True} if prepared else {}),
         },
         "model": {
-            "registry_id": "chexzero", "checkpoint_id": config["model"].get("checkpoint_id"),
+            "registry_id": config["model"]["registry_id"], "checkpoint_id": config["model"].get("checkpoint_id"),
             "checkpoint_sha256": model.checkpoint_sha256,
             "source_commit": config["model"]["source_commit"],
             "source_hashes": model.source_hashes,
+            "score_semantics": score_semantics,
+            "probabilities": score_probabilities,
         },
         "task": {
             "primary_native_labels": list(PRIMARY_LABELS),
             "selection": "all_frontal", "aggregation": "mean_score_per_study",
-            "reference_policy": "Require binary primary labels; preserve original CSV identity.",
+            "reference_policy": "Require binary primary labels; preserve the fingerprinted reference contract.",
         },
         "preprocessing": config["model"].get("preprocessing"),
         "execution": dict(config["execution"], software_versions=_software_versions()),
@@ -412,19 +521,20 @@ def run_engineering(
                 if (
                     len(values) != len(PRIMARY_LABELS)
                     or any(isinstance(value, bool) or not isinstance(value, Real)
-                           or not isfinite(float(value)) or not 0 <= float(value) <= 1 for value in values)
+                           or not isfinite(float(value))
+                           or score_probabilities and not 0 <= float(value) <= 1 for value in values)
                 ):
                     raise EngineeringRunError("Model output violates the declared probability-estimate contract.")
-                study_id = _pseudonym(key, "chexpert-study-v1", case["study"])
+                study_id = _pseudonym(key, dataset_id + "-study-v1", case["study"])
                 record = {
                     "schema_version": "engineering-prediction-0.1.0",
                     "run_id": run_id, "unit": "image",
-                    "case_id": _pseudonym(key, "chexpert-image-v1", case["relative"]),
-                    "patient_group_id": _pseudonym(key, "chexpert-patient-v1", case["patient"]),
+                    "case_id": _pseudonym(key, dataset_id + "-image-v1", case["case_id"] if prepared else case["relative"]),
+                    "patient_group_id": _pseudonym(key, dataset_id + "-patient-v1", case["patient"]),
                     "study_id": study_id, "image_sha256": case["image_sha256"],
-                    "model_id": "chexzero", "dataset_id": "chexpert", "view": "frontal",
+                    "model_id": config["model"]["registry_id"], "dataset_id": dataset_id, "view": "frontal",
                     "outputs": [
-                        {"label_id": label, "score": float(value), "probability": float(value),
+                        {"label_id": label, "score": float(value), "probability": float(value) if score_probabilities else None,
                          "reference_label": reference}
                         for label, value, reference in zip(PRIMARY_LABELS, values, case["references"])
                     ],
@@ -464,7 +574,7 @@ def run_engineering(
             label: summarize_binary(
                 [record["outputs"][index]["reference_label"] for record in study_records],
                 [record["outputs"][index]["score"] for record in study_records],
-                probabilities=True, bins=config["evaluation"]["calibration_bins"],
+                probabilities=score_probabilities, bins=config["evaluation"]["calibration_bins"],
             )
             for index, label in enumerate(PRIMARY_LABELS)
         }
@@ -474,13 +584,13 @@ def run_engineering(
         }
         _write_json(output_dir / "metrics.json", {
             "run_id": run_id, "unit": "study", "counts": counts,
-            "score_semantics": "Unscaled positive/negative prompt-softmax probability estimates, without fitted recalibration.",
+            "score_semantics": score_semantics,
             "uncertainty": {"status": "not_estimated"},
             "claim_scope": "Development-engineering observations; no clinical safety or independent external-validity conclusion.",
             "labels": metrics,
         })
         with (output_dir / "report.md").open("x", encoding="utf-8") as stream:
-            stream.write(_report(metrics, counts))
+            stream.write(_report(metrics, counts, config["model"]["registry_id"], score_semantics))
         manifest.update(
             status="complete", finished_at_utc=datetime.now(timezone.utc).isoformat(),
             runtime_seconds=time.perf_counter() - start_time, counts=counts,
@@ -502,7 +612,7 @@ def run_engineering(
             "run_id": run_id, "status": "complete", "counts": counts,
             "configuration_sha256": config_hash, "manifest_sha256": _digest(output_dir / "run-manifest.json"),
             "artifacts": sorted(manifest["artifacts"]), "metrics": metrics,
-            "claim_scope": "Development engineering on CheXpert valid; no independent external validation.",
+            "claim_scope": "Development engineering on the declared cohort; no independent external validation.",
         }
     except Exception:
         # Preserve the failed run, but never serialize an exception that may

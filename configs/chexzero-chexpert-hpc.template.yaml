@@ -1,0 +1,58 @@
+schema_version: engineering-protocol-0.2.0
+status: template
+purpose: development_engineering
+independent_external_claim: false
+dataset:
+  registry_id: chexpert
+  split: valid
+  csv_sha256: aa43403f7bb183a35ae3bb9152896c1fe9a5b297635e0b541e363b776830ec4a
+  expected_image_inventory_sha256: 05476d2d238aba56fdb54bb451e06b5c8b47bcb9a3bd72ecd670df626bdeb8b1
+  expected_images: 234
+  expected_selected_images: 202
+  expected_studies: 200
+  expected_patients: 200
+  selection: all_frontal
+  aggregation: mean_score_per_study
+  require_complete_study_coverage: true
+  primary_labels:
+  - Atelectasis
+  - Cardiomegaly
+  - Consolidation
+  - Edema
+  - Pleural Effusion
+  lineage_state: PRETRAIN_DEVELOPMENT
+model:
+  registry_id: chexzero
+  checkpoint_id: best_64_0.0001_original_16000_0.861.pt
+  checkpoint_sha256: 8f5f2679d205476b2e8f8c5112d010008b85ee3d17286cf4d301e50857282006
+  source_commit: 5c341db0fe0db2f663a2c136c7120a8b303f1d11
+  selection_basis: Explicit engineering candidate from the authors' public folder;
+    no superiority claim or ensemble reproduction.
+  preprocessing:
+    jpeg_decoder: OpenCV color decode then BGR to RGB
+    long_side_resize: PIL LANCZOS, 320, integer truncation
+    padding: centered grayscale L canvas, 320x320, black
+    channels: repeat grayscale to 3
+    intensity_scale: 0-255 float32
+    normalize_mean: 101.48761
+    normalize_std: 83.43944
+    final_resize: tensor bicubic 224x224, align_corners false, antialias false
+  prompts:
+    positive: '{}'
+    negative: no {}
+    context_length: 77
+    logit_scaling: none
+evaluation:
+  probability_method: unscaled_positive_negative_prompt_softmax
+  calibration_bins: 10
+  uncertainty: not_estimated
+execution:
+  device: cuda:0
+  batch_size: 32
+  threads: 8
+  seed: 42
+  deterministic_algorithms: true
+  allow_tf32: false
+preparation_notes:
+- 'Template only: freeze after staging data/assets and checking the remote runtime.'
+- Not executed. CUDA resources and paths must be configured for the institution.

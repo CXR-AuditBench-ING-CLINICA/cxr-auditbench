@@ -24,6 +24,13 @@ inference = [
   "ftfy>=6.3,<7",
   "regex>=2024.11",
 ]
+additional-models = [
+  "torch>=2.6,<3",
+  "numpy>=1.26,<3",
+  "torchvision>=0.21,<1",
+  "transformers>=4.26,<5",
+  "safetensors>=0.4,<1",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]

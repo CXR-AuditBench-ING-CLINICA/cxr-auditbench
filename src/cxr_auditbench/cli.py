@@ -39,6 +39,11 @@ def _inspect(args: argparse.Namespace) -> int:
 
 
 def _run_engineering(args: argparse.Namespace) -> int:
+    if not args.execute:
+        print(json.dumps({
+            "ok": False, "error": "Execution is disabled by default. Prepare the job, then launch it explicitly on the intended compute host using --execute."
+        }))
+        return 2
     from .inference import EngineeringRunError, run_engineering
     try:
         result = run_engineering(
@@ -71,6 +76,58 @@ def _compare_runs(args: argparse.Namespace) -> int:
     return 0
 
 
+def _prepare_hpc(args: argparse.Namespace) -> int:
+    from .hpc import HPCPreparationError, prepare_hpc_bundle
+    try:
+        result = prepare_hpc_bundle(args.profile, args.output)
+    except HPCPreparationError as error:
+        print(json.dumps({"ok": False, "error": str(error)}, ensure_ascii=False))
+        return 2
+    print(json.dumps(result, indent=2, ensure_ascii=False))
+    return 0
+
+
+def _protocol(args: argparse.Namespace) -> int:
+    from .protocols import ProtocolPreparationError, freeze_protocol, validate_protocol
+    try:
+        result = (freeze_protocol(args.template, args.output) if args.action == "freeze"
+                  else validate_protocol(args.config))
+    except ProtocolPreparationError as error:
+        print(json.dumps({"ok": False, "error": str(error)}))
+        return 2
+    print(json.dumps(result, indent=2))
+    return 0
+
+
+def _evaluation(args: argparse.Namespace) -> int:
+    if args.action == "run" and not args.execute:
+        print(json.dumps({"ok": False, "error": "Prediction analysis requires explicit --execute on the intended compute host."}))
+        return 2
+    from .evaluation.pipeline import AnalysisError, analyze_run, prepare_analysis
+    try:
+        result = (prepare_analysis(args.protocol, args.output) if args.action == "prepare"
+                  else analyze_run(args.run_dir, args.protocol, args.output))
+    except AnalysisError as error:
+        print(json.dumps({"ok": False, "error": str(error)}))
+        return 2
+    print(json.dumps(result, indent=2))
+    return 0
+
+
+def _challenge(args: argparse.Namespace) -> int:
+    if not args.execute:
+        print(json.dumps({"ok": False, "error": "Image transformations require explicit --execute on the intended compute host."}))
+        return 2
+    from .challenges import ChallengeError, generate_challenge
+    try:
+        result = generate_challenge(args.protocol, args.manifest, args.image_root, args.output)
+    except ChallengeError as error:
+        print(json.dumps({"ok": False, "error": str(error)}))
+        return 2
+    print(json.dumps(result, indent=2))
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="cxr-auditbench")
     parser.add_argument("--version", action="version", version=__version__)
@@ -100,7 +157,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     inspect.add_argument("--format", choices=("text", "json"), default="text")
     run = commands.add_parser("run", help="Execute an explicitly scoped engineering protocol.")
     run_actions = run.add_subparsers(dest="action", required=True)
-    engineering = run_actions.add_parser("engineering", help="Run pinned CheXzero on local CheXpert validation.")
+    engineering = run_actions.add_parser("engineering", help="Run a frozen model/cohort contract on the compute host.")
     engineering.add_argument("--config", type=Path, required=True)
     engineering.add_argument("--location", type=Path, default=Path("data/local-chexpert.json"))
     engineering.add_argument("--checkpoint", type=Path, required=True)
@@ -108,9 +165,47 @@ def main(argv: Sequence[str] | None = None) -> int:
     engineering.add_argument("--output", type=Path, required=True)
     engineering.add_argument("--key-file", type=Path, default=Path("data/pseudonym.key"))
     engineering.add_argument("--format", choices=("text", "json"), default="text")
+    engineering.add_argument("--execute", action="store_true", help="Explicitly execute on the intended compute host; omitted by preparation commands.")
     compare = run_actions.add_parser("compare", help="Compare repeatability of completed engineering evidence.")
     compare.add_argument("--runs", type=Path, nargs="+", required=True)
+    hpc = commands.add_parser("hpc", help="Prepare remote job files without connecting or executing.")
+    hpc_actions = hpc.add_subparsers(dest="action", required=True)
+    prepare = hpc_actions.add_parser("prepare", help="Render a manual Bash, Slurm or PBS job bundle.")
+    prepare.add_argument("--profile", type=Path, required=True)
+    prepare.add_argument("--output", type=Path, required=True)
+    protocol = commands.add_parser("protocol", help="Validate or freeze declarations without reading data or loading models.")
+    protocol_actions = protocol.add_subparsers(dest="action", required=True)
+    freeze = protocol_actions.add_parser("freeze")
+    freeze.add_argument("--template", type=Path, required=True)
+    freeze.add_argument("--output", type=Path, required=True)
+    validate_protocol = protocol_actions.add_parser("validate")
+    validate_protocol.add_argument("--config", type=Path, required=True)
+    evaluate = commands.add_parser("evaluate", help="Prepare analysis metadata or explicitly analyze completed prediction runs.")
+    evaluate_actions = evaluate.add_subparsers(dest="action", required=True)
+    for action in ("prepare", "run"):
+        evaluation = evaluate_actions.add_parser(action)
+        evaluation.add_argument("--protocol", type=Path, required=True)
+        evaluation.add_argument("--output", type=Path, required=True)
+        if action == "run":
+            evaluation.add_argument("--run", dest="run_dir", type=Path, required=True)
+            evaluation.add_argument("--execute", action="store_true")
+    challenge = commands.add_parser("challenge", help="Prepare paired image interventions only during explicit remote execution.")
+    challenge_actions = challenge.add_subparsers(dest="action", required=True)
+    generate = challenge_actions.add_parser("generate")
+    generate.add_argument("--protocol", type=Path, required=True)
+    generate.add_argument("--manifest", type=Path, required=True)
+    generate.add_argument("--image-root", type=Path, required=True)
+    generate.add_argument("--output", type=Path, required=True)
+    generate.add_argument("--execute", action="store_true")
     args = parser.parse_args(argv)
+    if args.command == "protocol":
+        return _protocol(args)
+    if args.command == "evaluate":
+        return _evaluation(args)
+    if args.command == "challenge":
+        return _challenge(args)
+    if args.command == "hpc":
+        return _prepare_hpc(args)
     if args.command == "data":
         return _inspect(args)
     if args.command == "run":

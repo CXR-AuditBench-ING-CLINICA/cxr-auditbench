@@ -1,0 +1,28 @@
+schema_version: hpc-profile-0.1.0
+status: template
+scheduler: slurm
+name: cxr-auditbench
+device: REQUIRED_CPU_OR_CUDA_DEVICE
+repeats: 3
+
+paths:
+  project_root: /REQUIRED/project
+  python: /REQUIRED/project/.venv/bin/python
+  config: /REQUIRED/project/configs/frozen-protocol.yaml
+  location: /REQUIRED/project/data/remote-location.json
+  checkpoint: /REQUIRED/checkpoints/model.pt
+  source_dir: /REQUIRED/checkpoints/pinned-sources
+  output_root: /REQUIRED/new-results-directory
+  key_file: /REQUIRED/private/pseudonym.key
+  dataset_root: /REQUIRED/datasets/CheXpert-v1.0-small
+  valid_csv: /REQUIRED/datasets/CheXpert-v1.0-small/valid.csv
+
+resources:
+  cpus: null
+  memory_gb: null
+  walltime: REQUIRED_HH_MM_SS
+  gpus: null
+  partition: null
+  account: null
+  # Optional site GRES label, for example a label supplied by the institution.
+  gpu_type: null

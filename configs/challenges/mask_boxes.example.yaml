@@ -1,0 +1,13 @@
+schema_version: challenge-protocol-0.1.0
+status: template
+labels: [Edema]
+source_manifest_sha256: REQUIRED_REVIEWED_SOURCE_MANIFEST_SHA256
+expected_studies: null
+seed: 0
+transform:
+  kind: mask_boxes
+  fill: 0  # Grayscale intensity, also repeated across RGB channels.
+validation:
+  reviewed: false
+  preserves_target: false
+  rationale: REQUIRED_DOMAIN_REVIEW_OF_EXPLICIT_BOXES_AND_TARGET_PRESERVATION

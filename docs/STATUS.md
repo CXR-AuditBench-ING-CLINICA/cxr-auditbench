@@ -1,6 +1,16 @@
-# Estado del proyecto — 9 de noviembre de 2026
+# Estado del proyecto — 10 de noviembre de 2026
 
-## Hito entregado
+## Alcance actual: software preparado, sin nuevas ejecuciones
+
+El usuario realizará los experimentos en un supercomputador separado y está esperando sus credenciales. La preparación actual no ejecuta inferencias, no vuelve a analizar predicciones reales, no abre radiografías ni carga checkpoints oficiales. El hardware y el entorno remoto siguen pendientes y se expresan como campos configurables, sin inventar recursos de la institución.
+
+El código incorpora tres contratos de adaptadores de modelos (CheXzero, MedCLIP ResNet50 y CXR-CLIP ResNet50), bibliotecas de métricas y comparación para seis dimensiones, bootstrap agrupado, predicción selectiva, preparación HPC y tarjetas de auditoría con copias de agregados y manifiestos de hashes. La integración de los cambios actuales se verifica con datos sintéticos, archivos temporales y stubs. La existencia del código no demuestra paridad con checkpoints oficiales ni operación en el supercomputador.
+
+El detalle de lo implementado, lo probado y lo pendiente está en [DELIVERY_SCOPE.md](DELIVERY_SCOPE.md). Los contratos adicionales permanecen `draft` hasta fijar assets, procedencia y entorno; los perfiles HPC de ejemplo permanecen `template`. Los resultados ausentes se conservan como evidencia insuficiente, sin cifras clínicas ni estados de seguridad inventados.
+
+## Historial preservado — registro del 9 de noviembre
+
+Los puntos siguientes pertenecen al registro previo del proyecto. Se preservan sin volver a inspeccionar datos, checkpoints o artefactos reales durante la preparación actual. El número de pruebas y las ejecuciones mencionadas en este bloque corresponden a aquel hito, no al estado de validación del nuevo software.
 
 - Revisión documental de tres familias de modelos y cuatro datasets, con 40 entradas de fuentes primarias.
 - Registro con repositorios y commits de código, DOI de datos separados de publicaciones cuando existe evidencia, condiciones de acceso y limitaciones.
@@ -21,7 +31,7 @@ CheXpert validation intervino en la selección de CheXzero, por lo que su fila c
 
 El DOI de datos de VinDr-CXR es distinto del DOI de su artículo. Para CheXpert se conserva el DOI del catálogo AIMI y se deja pendiente el archivo original exacto: CheXpert Plus no se sustituye silenciosamente por el original. Para PadChest el DOI disponible aquí es el de la publicación; la release física sigue pendiente.
 
-## Siguiente recorrido real
+## Contexto del recorrido de ingeniería previo
 
 Se localizaron train y valid de CheXpert-v1.0-small; las rutas están guardadas localmente en data/local-chexpert.json. Valid permite preparar una prueba de integración de entradas sobre datos de desarrollo. El test original sigue pendiente de imágenes: la configuración de replicación CheXzero–CheXpert test no se ejecuta con valid como sustituto. El adaptador y la configuración de replicación están documentados en docs/CHEXPERT_ADAPTER.md.
 
@@ -40,9 +50,10 @@ Las primeras ejecuciones usan el código fijado en commit 07795a0 y el protocolo
 
 La Fase I conserva pendientes para el benchmark confirmatorio. El primer recorrido de desarrollo dispone de auditoría de JPEG, adaptador de CheXzero y métricas descriptivas; no se interpreta como evaluación externa independiente.
 
-## Próximos módulos
+## Pendientes científicos del historial y preparación actual
 
-- Añadir intervalos por paciente y curvas de abstención bajo una nueva versión de protocolo.
-- Completar y congelar el contrato de etiquetas para el benchmark entre datasets/modelos.
-- Incorporar otro checkpoint compatible y resolver cohortes externas elegibles.
-- Ampliar a robustez de adquisición, subgrupos y tarjetas de auditoría cuando exista evidencia suficiente.
+- Las bibliotecas de intervalos agrupados, abstención, subgrupos, comparaciones y tarjetas ya cuentan con implementación y pruebas sintéticas; falta su validación sobre evidencia real bajo un nuevo protocolo congelado.
+- Completar y congelar el contrato de etiquetas para el benchmark entre datasets/modelos, sin sustituir CheXpert original por otra edición o partición.
+- Verificar binarios y assets exactos de los adaptadores adicionales, sus licencias y su paridad numérica en una ejecución futura.
+- Resolver cohortes externas elegibles e intervenciones de robustez que preserven el objetivo antes de interpretar sus resultados.
+- Confirmar credenciales, scheduler, GPU/VRAM, CUDA y rutas; congelar un entorno compatible en destino. Esa fase no se ha ejecutado.
