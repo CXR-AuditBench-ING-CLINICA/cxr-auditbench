@@ -26,6 +26,8 @@ El repositorio incluye revisión documental de modelos y datasets, registros con
 
 El primer adaptador de datos inspecciona los CSV originales de CheXpert y su selección de imágenes. Preserva estados de etiqueta, agrupa por estudio y emite resúmenes sin identificadores. Uso y límites en **docs/CHEXPERT_ADAPTER.md**.
 
+El ejecutor de ingeniería conecta el checkpoint fijado de CheXzero con 202 frontales de CheXpert valid, agrega scores por 200 estudios y guarda predicciones, métricas y manifiestos locales con hashes. Su protocolo, instalación opcional y alcance están en **docs/ENGINEERING_RUN.md**. La configuración exige identidad completa del checkpoint antes de ejecutar.
+
 ## Uso de la CLI
 
 Requiere Python 3.11 o superior y uv. Desde la raíz:

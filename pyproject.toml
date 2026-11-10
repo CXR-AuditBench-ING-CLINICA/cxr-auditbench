@@ -11,10 +11,19 @@ requires-python = ">=3.11"
 authors = [
   { name = "CXR-AuditBench project team" }
 ]
-dependencies = ["PyYAML>=6.0.2,<7"]
+dependencies = ["PyYAML>=6.0.2,<7", "Pillow>=11.3,<14"]
 
 [project.scripts]
 cxr-auditbench = "cxr_auditbench.cli:main"
+
+[project.optional-dependencies]
+inference = [
+  "torch>=2.6,<3",
+  "numpy>=1.26,<3",
+  "opencv-python-headless>=4.10,<6",
+  "ftfy>=6.3,<7",
+  "regex>=2024.11",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]

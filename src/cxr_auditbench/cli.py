@@ -17,6 +17,7 @@ def _inspect(args: argparse.Namespace) -> int:
         result = inspect_chexpert(
             args.csv_path, args.image_root, args.split,
             path_prefix=args.path_prefix, check_images=args.check_images,
+            decode_images=args.decode_images,
             expected_studies=args.expected_studies,
             expected_csv_sha256=args.expected_csv_sha256,
         )
@@ -31,9 +32,42 @@ def _inspect(args: argparse.Namespace) -> int:
     else:
         print(f"CheXpert {result['split']}: image selections={result['n_images']}, studies={result['n_studies']}, patients={result['n_patients']}")
         print(f"CSV SHA-256: {result['label_csv_sha256']}")
-        print(f"Image file presence checked: {result['images_checked']}; decoding checked: False")
+        print(f"Image file presence checked: {result['images_checked']}; decoding checked: {result['image_decode_checked']}")
         print("Label states preserved; label counts use studies as the denominator.")
         print(result["claim_scope"])
+    return 0
+
+
+def _run_engineering(args: argparse.Namespace) -> int:
+    from .inference import EngineeringRunError, run_engineering
+    try:
+        result = run_engineering(
+            args.config, args.location, args.checkpoint,
+            args.source_dir, args.output, args.key_file,
+        )
+    except EngineeringRunError as error:
+        if args.format == "json":
+            print(json.dumps({"ok": False, "error": str(error)}, ensure_ascii=False))
+        else:
+            print(f"Engineering run blocked: {error}")
+        return 2
+    if args.format == "json":
+        print(json.dumps(result, indent=2, ensure_ascii=False))
+    else:
+        print("Development engineering run completed.")
+        print(f"Artifacts: {args.output}")
+        print("This run uses development data; no independent external-validity claim.")
+    return 0
+
+
+def _compare_runs(args: argparse.Namespace) -> int:
+    from .evaluation.reproducibility import ReproducibilityError, compare_engineering_runs
+    try:
+        result = compare_engineering_runs(args.runs)
+    except ReproducibilityError as error:
+        print(json.dumps({"ok": False, "error": str(error)}, ensure_ascii=False))
+        return 2
+    print(json.dumps(result, indent=2, ensure_ascii=False))
     return 0
 
 
@@ -60,12 +94,27 @@ def main(argv: Sequence[str] | None = None) -> int:
     inspect.add_argument("--split", choices=("train", "valid", "test"), required=True)
     inspect.add_argument("--path-prefix", help="Exact leading CSV directory to remove; no automatic guessing.")
     inspect.add_argument("--check-images", action="store_true", help="Check selected JPEG file presence without decoding.")
+    inspect.add_argument("--decode-images", action="store_true", help="Verify JPEGs, decode unchanged pixels and fingerprint the cohort; implies --check-images.")
     inspect.add_argument("--expected-studies", type=int)
     inspect.add_argument("--expected-csv-sha256")
     inspect.add_argument("--format", choices=("text", "json"), default="text")
+    run = commands.add_parser("run", help="Execute an explicitly scoped engineering protocol.")
+    run_actions = run.add_subparsers(dest="action", required=True)
+    engineering = run_actions.add_parser("engineering", help="Run pinned CheXzero on local CheXpert validation.")
+    engineering.add_argument("--config", type=Path, required=True)
+    engineering.add_argument("--location", type=Path, default=Path("data/local-chexpert.json"))
+    engineering.add_argument("--checkpoint", type=Path, required=True)
+    engineering.add_argument("--source-dir", type=Path, default=Path("checkpoints/chexzero-source/pinned"))
+    engineering.add_argument("--output", type=Path, required=True)
+    engineering.add_argument("--key-file", type=Path, default=Path("data/pseudonym.key"))
+    engineering.add_argument("--format", choices=("text", "json"), default="text")
+    compare = run_actions.add_parser("compare", help="Compare repeatability of completed engineering evidence.")
+    compare.add_argument("--runs", type=Path, nargs="+", required=True)
     args = parser.parse_args(argv)
     if args.command == "data":
         return _inspect(args)
+    if args.command == "run":
+        return _compare_runs(args) if args.action == "compare" else _run_engineering(args)
     if args.action == "eligibility" and (
         (args.model and not args.dataset) or (args.all and args.dataset)
     ):

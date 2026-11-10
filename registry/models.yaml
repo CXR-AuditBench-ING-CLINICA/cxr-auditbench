@@ -5,8 +5,8 @@ models:
   status: metadata_reviewed
   primary_publication_doi: 10.1038/s41551-022-00936-9
   task: zero-shot chest-radiograph classification
-  checkpoint_id: pending-checkpoint-file-selection
-  checkpoint_sha256: pending
+  checkpoint_id: best_64_0.0001_original_16000_0.861.pt
+  checkpoint_sha256: 8f5f2679d205476b2e8f8c5112d010008b85ee3d17286cf4d301e50857282006
   code_repository: https://github.com/rajpurkarlab/CheXzero
   code_commit: 5c341db0fe0db2f663a2c136c7120a8b303f1d11
   license: MIT for repository code; external weight terms unresolved
@@ -28,16 +28,27 @@ models:
     note: Corpus-level overlap blocks external independence; release/split details
       require checkpoint review.
   notes:
-  - No exact checkpoint file or SHA-256 frozen.
   - Model-initialization CLIP data provenance must be recorded.
-  - No binary or environment compatibility check performed.
   - New datasets not documented here remain UNKNOWN rather than automatically eligible.
-  - Advertised artifact identity is not verified until authorized retrieval and SHA-256
-    hashing.
+  - One official public checkpoint retrieved and fingerprinted; engineering execution
+    does not establish external validity or ensemble replication.
+  - Fingerprint is locally computed after official retrieval; no separate author-published
+    checksum was identified.
   doi_verified: true
   evidence_file: registry/sources/models.json
   checked_on: '2026-11-09'
   license_review_status: pending-weight-or-code-terms
+  engineering_protocol: configs/chexzero-chexpert-valid-engineering.yaml
+  architecture: CLIP ViT-B/32; vision width 768, text width 512, context 77
+  engineering_verification:
+    state_type: OrderedDict
+    tensor_keys: 302
+    loading_policy: torch.load weights_only=True, map_location=cpu
+    architecture_source: Local restricted tensor inspection; shapes match ViT-B/32
+      profile
+    source_commit: 5c341db0fe0db2f663a2c136c7120a8b303f1d11
+    probability_method: unscaled_positive_negative_prompt_softmax
+    preprocessing_contract: configs/chexzero-chexpert-valid-engineering.yaml
 - model_id: medclip
   status: metadata_reviewed
   primary_publication_doi: 10.18653/v1/2022.emnlp-main.256

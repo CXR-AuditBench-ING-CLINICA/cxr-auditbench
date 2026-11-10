@@ -1,8 +1,8 @@
 model_id,dataset_id,checkpoint_id,dataset_version,lineage_state,evidence_source,evidence_note
-chexzero,mimic_cxr_jpg_v2_1_0,pending-checkpoint-file-selection,2.1.0,PRETRAIN_DEVELOPMENT,https://www.nature.com/articles/s41551-022-00936-9,MIMIC-CXR pretraining; v2.0.0 and v2.1.0 share source corpus.
-chexzero,chexpert,pending-checkpoint-file-selection,pending-original-v1.0-archive,PRETRAIN_DEVELOPMENT,https://www.nature.com/articles/s41551-022-00936-9,CheXpert validation used for hyperparameter/checkpoint/ensemble selection; test evaluation also reported. Dominant development role retained.
-chexzero,padchest,pending-checkpoint-file-selection,pending-physical-release-and-label-hashes,REPORTED_TEST,https://www.nature.com/articles/s41551-022-00936-9,PadChest evaluation already reported; no new external independence asserted.
-chexzero,vindr_cxr,pending-checkpoint-file-selection,1.0.0,UNKNOWN,,No sufficient checkpoint-specific lineage evidence reviewed; do not infer independence.
+chexzero,mimic_cxr_jpg_v2_1_0,best_64_0.0001_original_16000_0.861.pt,2.1.0,PRETRAIN_DEVELOPMENT,https://www.nature.com/articles/s41551-022-00936-9,MIMIC-CXR pretraining; v2.0.0 and v2.1.0 share source corpus.
+chexzero,chexpert,best_64_0.0001_original_16000_0.861.pt,pending-original-v1.0-archive,PRETRAIN_DEVELOPMENT,https://www.nature.com/articles/s41551-022-00936-9,CheXpert validation used for hyperparameter/checkpoint/ensemble selection; test evaluation also reported. Dominant development role retained.
+chexzero,padchest,best_64_0.0001_original_16000_0.861.pt,pending-physical-release-and-label-hashes,REPORTED_TEST,https://www.nature.com/articles/s41551-022-00936-9,PadChest evaluation already reported; no new external independence asserted.
+chexzero,vindr_cxr,best_64_0.0001_original_16000_0.861.pt,1.0.0,UNKNOWN,,No sufficient checkpoint-specific lineage evidence reviewed; do not infer independence.
 medclip,mimic_cxr_jpg_v2_1_0,medclip-pretrained.zip/pytorch_model.bin,2.1.0,PRETRAIN_DEVELOPMENT,https://aclanthology.org/2022.emnlp-main.256/,MIMIC-CXR pretraining; exact binary-to-run and release mapping pending.
 medclip,chexpert,medclip-pretrained.zip/pytorch_model.bin,pending-original-v1.0-archive,PRETRAIN_DEVELOPMENT,https://aclanthology.org/2022.emnlp-main.256/,CheXpert pretraining; reported subset evaluation does not erase development overlap.
 medclip,padchest,medclip-pretrained.zip/pytorch_model.bin,pending-physical-release-and-label-hashes,UNKNOWN,,No sufficient checkpoint-specific lineage evidence reviewed; do not infer independence.

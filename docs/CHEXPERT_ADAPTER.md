@@ -27,6 +27,10 @@ Para valid se usa --split valid y el CSV original correspondiente. No se deben i
 
 La opción --check-images comprueba presencia de archivos JPEG y aliases por identidad de archivo (dispositivo/inodo), incluidos hardlinks. La deduplicación de copias con contenido idéntico requerirá hashes de imágenes; esta etapa no verifica decodificación ni píxeles. Sin esa opción el resumen indica expresamente que las imágenes no se comprobaron. El código de salida es 0 para inspección consistente y 2 para entradas inválidas.
 
+La opción --decode-images implica --check-images y añade verificación de JPEG, carga completa de píxeles sin tolerar truncados, límites de bytes/píxeles, dimensiones, modos, fingerprints de bytes y píxeles e inventario agregado vinculado a las rutas. No redimensiona ni modifica imágenes. Los duplicados exactos se informan por conteos; el ejecutor de ingeniería los bloquea antes de inferencia. El resumen solo contiene agregados y hashes, sin rutas de pacientes.
+
+La copia local de valid pasó esta comprobación: sus 234 JPEG son modo L y no tienen duplicados exactos detectados por bytes o píxeles. El informe local está en outputs/local-chexpert/valid-decoded.json.
+
 ## Identidad de la referencia del test
 
 La referencia pública fijada al commit a03eb3438ca55c28eb4379dd0dd09e3b38c0c414 tiene SHA-256:

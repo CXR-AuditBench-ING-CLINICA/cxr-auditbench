@@ -1,7 +1,7 @@
-"""Inspect original CheXpert CSVs without exporting patient identifiers.
+"""Inspect original CheXpert CSVs and optionally decode JPEGs without identifiers.
 
-The adapter preserves uncertain and unmentioned states. It performs no image
-decoding or inference and does not infer clinical reference quality from headers.
+The adapter preserves uncertain and unmentioned states, fingerprints unchanged
+pixels when requested and does not infer reference quality from headers.
 """
 
 from __future__ import annotations
@@ -10,6 +10,7 @@ from collections import Counter
 import csv
 import hashlib
 import io
+import json
 from pathlib import Path, PurePosixPath
 import re
 
@@ -91,6 +92,7 @@ def inspect_chexpert(
     *,
     path_prefix: str | None = None,
     check_images: bool = False,
+    decode_images: bool = False,
     expected_studies: int | None = None,
     expected_csv_sha256: str | None = None,
 ) -> dict:
@@ -104,6 +106,12 @@ def inspect_chexpert(
         raise _error("Declare train, valid or test explicitly.")
     if type(check_images) is not bool:
         raise _error("Image-presence checking must be explicitly enabled or disabled.")
+    if type(decode_images) is not bool:
+        raise _error("Image decoding must be explicitly enabled or disabled.")
+    if decode_images:
+        check_images = True
+        from PIL import __version__ as pillow_version
+        from .image_audit import ImageAuditError, audit_jpeg
     if expected_studies is not None and (
         type(expected_studies) is not int or expected_studies <= 0
     ):
@@ -144,6 +152,11 @@ def inspect_chexpert(
         image_paths = set()
         resolved_paths = set()
         file_identities = set()
+        image_inventory = []
+        image_modes: Counter = Counter()
+        image_resolutions: Counter = Counter()
+        encoded_hashes: Counter = Counter()
+        decoded_hashes: Counter = Counter()
         source_layout = None
         label_counts = {label: Counter({state: 0 for state in LABEL_STATES}) for label in LABELS}
         views: Counter = Counter({"frontal": 0, "lateral": 0, "unknown": 0})
@@ -180,6 +193,18 @@ def inspect_chexpert(
                     file_identities.add(identity)
             except (OSError, RuntimeError):
                 raise _error("Unable to resolve the selected image safely.", row_number) from None
+            if decode_images:
+                try:
+                    metadata = audit_jpeg(image)
+                except ImageAuditError as error:
+                    raise _error(str(error), row_number) from None
+                image_inventory.append([
+                    relative.as_posix(), metadata["encoded_sha256"], metadata["decoded_sha256"],
+                ])
+                image_modes[metadata["mode"]] += 1
+                image_resolutions[f"{metadata['width']}x{metadata['height']}"] += 1
+                encoded_hashes[metadata["encoded_sha256"]] += 1
+                decoded_hashes[metadata["decoded_sha256"]] += 1
             if split != "test":
                 declared_view = row["Frontal/Lateral"].strip().lower()
                 if declared_view not in ("frontal", "lateral") or declared_view != view:
@@ -210,7 +235,7 @@ def inspect_chexpert(
         raise _error("Observed study count does not match the explicitly expected count.")
     return {
         "adapter": "chexpert-original-csv",
-        "adapter_version": "0.1.0",
+        "adapter_version": "0.2.0",
         "dataset_id": "chexpert",
         "split": split,
         "source_row_unit": "study" if split == "test" else "image",
@@ -229,6 +254,18 @@ def inspect_chexpert(
         "images_checked": check_images,
         "image_files_present": len(image_paths) if check_images else None,
         "file_identity_checked": check_images,
-        "image_decode_checked": False,
+        "image_decode_checked": decode_images,
+        "image_audit": {
+            "decoded_images": len(image_inventory),
+            "modes": dict(image_modes),
+            "resolutions": dict(image_resolutions),
+            "duplicate_encoded_images": sum(n - 1 for n in encoded_hashes.values()),
+            "duplicate_decoded_images": sum(n - 1 for n in decoded_hashes.values()),
+            "inventory_sha256": hashlib.sha256(json.dumps(
+                sorted(image_inventory), separators=(",", ":"), ensure_ascii=True,
+            ).encode()).hexdigest(),
+            "decoder": f"Pillow {pillow_version}",
+            "pixel_hash_scope": "JSON dimensions/mode, NUL, unchanged decoded pixel bytes",
+        } if decode_images else None,
         "claim_scope": "Dataset inspection only; no performance, calibration or externality claim.",
     }
