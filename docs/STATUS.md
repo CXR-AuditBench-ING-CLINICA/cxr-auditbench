@@ -11,7 +11,9 @@
 - Los CSV del ZIP y caché coinciden por SHA-256. El CSV de train tiene 223,414 filas; 17 proyecciones LL/RL requieren revisión del contrato estricto. Detalle en docs/CHEXPERT_DATA_DISCOVERY.md.
 - Referencia pública del test comprobada por hash: 500 estudios/500 pacientes; no se verificaron sus imágenes.
 - Checkpoint oficial de CheXzero recuperado y fijado por SHA-256; código/tokenizer/BPE oficial fijado a commit y fingerprints. Protocolo de ingeniería definido para 202 frontales y media por 200 estudios.
-- Ejecutor con predicciones pseudonimizadas, métricas por hallazgo, manifiestos y comparador de repetibilidad implementados. Las observaciones reales se registrarán en los informes locales de ejecución.
+- Primera inferencia real completada tres veces sobre 202 frontales y 200 estudios. El comparador confirmó 1,000 scores por estudio idénticos en cada repetición frente a la primera; deriva mediana y máxima cero.
+- Siete artefactos por ejecución verificados por hashes y tamaños. Informes y predicciones pseudonimizadas guardados localmente; resumen en outputs/chexzero-first-run-summary.md.
+- 211 pruebas del software aprobadas con las dependencias de inferencia, sin omisiones. La instalación base de CI omite explícitamente las pruebas numéricas opcionales que requieren PyTorch.
 
 ## Decisiones científicas conservadas
 
@@ -25,6 +27,8 @@ Se localizaron train y valid de CheXpert-v1.0-small; las rutas están guardadas 
 
 El primer checkpoint elegido es best_64_0.0001_original_16000_0.861.pt, de la carpeta pública enlazada por CheXzero. Se fija su identidad en configs/chexzero-chexpert-valid-engineering.yaml; el adaptador reproduce la ruta específica de píxeles y prompts, sin CLIP estándar ni ensemble. El procedimiento y sus límites se describen en docs/ENGINEERING_RUN.md.
 
+Las primeras ejecuciones usan el código fijado en commit 07795a0 y el protocolo congelado antes de generar predicciones. Se completaron en CPU con seed 42 y cuatro threads. Los resultados locales son observaciones de ingeniería sobre valid, con intervalos de confianza no estimados y sin asignación de estados clínicos.
+
 ## Pendientes que bloquean inferencia confirmatoria
 
 - Fijar la equivalencia de la copia small con la fuente Stanford. Valid está decodificado y fingerprinted; para replicación del test original faltan sus imágenes.
@@ -35,3 +39,10 @@ El primer checkpoint elegido es best_64_0.0001_original_16000_0.861.pt, de la ca
 - Protocolo y procedimientos estadísticos congelados.
 
 La Fase I conserva pendientes para el benchmark confirmatorio. El primer recorrido de desarrollo dispone de auditoría de JPEG, adaptador de CheXzero y métricas descriptivas; no se interpreta como evaluación externa independiente.
+
+## Próximos módulos
+
+- Añadir intervalos por paciente y curvas de abstención bajo una nueva versión de protocolo.
+- Completar y congelar el contrato de etiquetas para el benchmark entre datasets/modelos.
+- Incorporar otro checkpoint compatible y resolver cohortes externas elegibles.
+- Ampliar a robustez de adquisición, subgrupos y tarjetas de auditoría cuando exista evidencia suficiente.
