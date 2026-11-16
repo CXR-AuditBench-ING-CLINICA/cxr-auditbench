@@ -1,11 +1,12 @@
-"""Seeded, nonparametric whole-cluster percentile bootstrap for one label."""
+"""Seeded, nonparametric whole-cluster percentile bootstrap procedures."""
 
 from __future__ import annotations
 
-from math import ceil, floor
+from collections.abc import Mapping
+from math import ceil, floor, fsum
 import random
 
-from ._validation import binary_inputs, finite_number, positive_integer
+from ._validation import binary_inputs, declared_name, finite_number, positive_integer
 from .classification import _ordered_values, summarize_binary
 
 
@@ -36,6 +37,41 @@ def _clusters(group_ids, labels):
         # Type tags prevent integer/string identifiers from being merged.
         groups.setdefault((type(identifier).__name__, identifier), []).append(index)
     return [groups[key] for key in sorted(groups)]
+
+
+def _score_index_groups(scores):
+    """Pre-sort row indices into tied score groups for weighted AUC draws."""
+    ordered = sorted(range(len(scores)), key=scores.__getitem__)
+    groups = []
+    start = 0
+    while start < len(ordered):
+        end = start + 1
+        while end < len(ordered) and scores[ordered[end]] == scores[ordered[start]]:
+            end += 1
+        groups.append(ordered[start:end])
+        start = end
+    return groups
+
+
+def _weighted_auroc(labels, row_weights, score_groups):
+    """AUC for integer row multiplicities, equivalent to expanded bootstrap rows."""
+    total_positive = total_negative = negative_before = 0
+    numerator = 0.0
+    for indices in score_groups:
+        group_positive = group_negative = 0
+        for index in indices:
+            weight = row_weights[index]
+            if labels[index]:
+                group_positive += weight
+            else:
+                group_negative += weight
+        numerator += group_positive * (negative_before + 0.5 * group_negative)
+        total_positive += group_positive
+        total_negative += group_negative
+        negative_before += group_negative
+    if not total_positive or not total_negative:
+        return None
+    return numerator / (total_positive * total_negative)
 
 
 def bootstrap_binary(
@@ -124,4 +160,207 @@ def bootstrap_binary(
         "support_rule": {"min_groups": min_groups, "min_class_groups": min_class_groups, "min_usable_fraction": fraction, "min_usable_draws": required},
         "point_estimate": point, "intervals": intervals,
         "claim_scope": "Descriptive cluster-resampling uncertainty conditional on supplied observations and grouping; no clinical conclusion.",
+    }
+
+
+def bootstrap_paired_macro_auroc(
+    y_true_by_label, scores_a_by_label, scores_b_by_label, study_ids, group_ids, *,
+    label_names, model_a_id, model_b_id, iterations=2000, seed=0,
+    confidence_level=0.95, min_groups, min_class_groups, min_usable_fraction,
+) -> dict:
+    """Estimate a paired macro-AUROC difference with a patient-cluster bootstrap.
+
+    Each mapping contains one binary vector per prespecified label, with one
+    row per study in the supplied shared study_ids order. The caller is
+    responsible for aligning both score matrices to that order. The same
+    patient clusters and sampled study rows are used for both models. Labels
+    are equally weighted in the macro average; studies are equally weighted
+    within a label. Study and patient identifiers are never returned.
+
+    Support thresholds are required arguments so a study cannot silently rely
+    on generic software defaults for its confirmatory evidence rule. At least
+    2,000 attempted bootstrap draws are required; draws without both classes
+    for every primary label are unusable for the macro contrast.
+    """
+    names = _ordered_values(label_names, "label_names")
+    if not names or any(not isinstance(name, str) or not name.strip() for name in names):
+        raise ValueError("label_names must contain one or more nonempty public label names.")
+    if len(set(names)) != len(names):
+        raise ValueError("label_names must not contain duplicates.")
+    model_a = declared_name(model_a_id, "model_a_id")
+    model_b = declared_name(model_b_id, "model_b_id")
+    if model_a == model_b:
+        raise ValueError("The paired comparison requires two distinct model identifiers.")
+
+    mappings = (
+        (y_true_by_label, "y_true_by_label"),
+        (scores_a_by_label, "scores_a_by_label"),
+        (scores_b_by_label, "scores_b_by_label"),
+    )
+    for values, argument in mappings:
+        if not isinstance(values, Mapping) or set(values) != set(names):
+            raise ValueError(f"{argument} must contain exactly the declared label names.")
+
+    labels_by_name, scores_a, scores_b = {}, {}, {}
+    score_groups_a, score_groups_b = {}, {}
+    expected_n = None
+    for name in names:
+        labels_a, values_a = binary_inputs(y_true_by_label[name], scores_a_by_label[name])
+        labels_b, values_b = binary_inputs(y_true_by_label[name], scores_b_by_label[name])
+        if labels_a != labels_b or len(labels_a) != len(values_a) or len(labels_a) != len(values_b):
+            raise ValueError("Both models must have aligned labels and scores for every study.")
+        if expected_n is None:
+            expected_n = len(labels_a)
+        elif len(labels_a) != expected_n:
+            raise ValueError("Every declared label must use the same study cohort and row order.")
+        labels_by_name[name] = labels_a
+        scores_a[name] = values_a
+        scores_b[name] = values_b
+        score_groups_a[name] = _score_index_groups(values_a)
+        score_groups_b[name] = _score_index_groups(values_b)
+    if not expected_n:
+        raise ValueError("At least one paired study is required.")
+
+    ordered_study_ids = _ordered_values(study_ids, "study_ids")
+    if len(ordered_study_ids) != expected_n:
+        raise ValueError("study_ids must contain one identifier per paired study.")
+    seen_studies = set()
+    for identifier in ordered_study_ids:
+        if not (
+            (isinstance(identifier, str) and identifier.strip())
+            or type(identifier) is int
+        ):
+            raise ValueError("Study identifiers must be nonempty strings or integers.")
+        key = (type(identifier).__name__, identifier)
+        if key in seen_studies:
+            raise ValueError("study_ids must identify unique rows.")
+        seen_studies.add(key)
+
+    clusters = _clusters(group_ids, labels_by_name[names[0]])
+    positive_integer(iterations, "iterations", minimum=2000)
+    if iterations > 100_000:
+        raise ValueError("iterations exceeds the supported software bound.")
+    if type(seed) is not int or not 0 <= seed < 2**64:
+        raise ValueError("seed must be an integer in the supported unsigned range.")
+    positive_integer(min_groups, "min_groups", minimum=2)
+    positive_integer(min_class_groups, "min_class_groups")
+    level = finite_number(confidence_level, "confidence_level")
+    fraction = finite_number(min_usable_fraction, "min_usable_fraction")
+    if not 0 < level < 1 or not 0 < fraction <= 1:
+        raise ValueError("Confidence level and usable-draw fraction must be within their declared ranges.")
+
+    support = {}
+    point_a, point_b, label_points = [], [], {}
+    reasons = []
+    if len(clusters) < min_groups:
+        reasons.append("patient_cluster_support_below_declared_minimum")
+    for name in names:
+        labels = labels_by_name[name]
+        positive_groups = sum(any(labels[index] == 1 for index in cluster) for cluster in clusters)
+        negative_groups = sum(any(labels[index] == 0 for index in cluster) for cluster in clusters)
+        support[name] = {
+            "n_studies": len(labels),
+            "positives": sum(labels),
+            "negatives": len(labels) - sum(labels),
+            "positive_patient_clusters": positive_groups,
+            "negative_patient_clusters": negative_groups,
+        }
+        if positive_groups < min_class_groups:
+            reasons.append(f"positive_patient_cluster_support_below_minimum:{name}")
+        if negative_groups < min_class_groups:
+            reasons.append(f"negative_patient_cluster_support_below_minimum:{name}")
+        unit_weights = [1] * len(labels)
+        auc_a = _weighted_auroc(labels, unit_weights, score_groups_a[name])
+        auc_b = _weighted_auroc(labels, unit_weights, score_groups_b[name])
+        label_points[name] = {
+            "model_a_auroc": auc_a,
+            "model_b_auroc": auc_b,
+            "difference_model_a_minus_model_b": auc_a - auc_b if auc_a is not None and auc_b is not None else None,
+        }
+        if auc_a is None or auc_b is None:
+            reasons.append(f"primary_label_lacks_both_classes:{name}")
+        else:
+            point_a.append(auc_a)
+            point_b.append(auc_b)
+
+    macro_a = fsum(point_a) / len(names) if len(point_a) == len(names) else None
+    macro_b = fsum(point_b) / len(names) if len(point_b) == len(names) else None
+    point_difference = macro_a - macro_b if macro_a is not None and macro_b is not None else None
+    required = max(2, ceil(iterations * fraction))
+    distribution = []
+    attempted = 0
+    unusable_draws = 0
+    if not reasons:
+        generator = random.Random(seed)
+        attempted = iterations
+        row_cluster = [0] * expected_n
+        for cluster_index, cluster in enumerate(clusters):
+            for row_index in cluster:
+                row_cluster[row_index] = cluster_index
+        for _ in range(iterations):
+            cluster_weights = [0] * len(clusters)
+            for _ in clusters:
+                cluster_weights[generator.randrange(len(clusters))] += 1
+            row_weights = [cluster_weights[cluster_index] for cluster_index in row_cluster]
+            aucs_a, aucs_b = [], []
+            for name in names:
+                auc_a = _weighted_auroc(labels_by_name[name], row_weights, score_groups_a[name])
+                auc_b = _weighted_auroc(labels_by_name[name], row_weights, score_groups_b[name])
+                if auc_a is None or auc_b is None:
+                    break
+                aucs_a.append(auc_a)
+                aucs_b.append(auc_b)
+            if len(aucs_a) != len(names):
+                unusable_draws += 1
+                continue
+            distribution.append(fsum(aucs_a) / len(names) - fsum(aucs_b) / len(names))
+
+    interval_reasons = list(reasons)
+    if attempted and len(distribution) < required:
+        interval_reasons.append("usable_bootstrap_draws_below_declared_minimum")
+    estimated = point_difference is not None and not interval_reasons
+    alpha = (1 - level) / 2
+    return {
+        "schema_version": "paired-macro-auroc-bootstrap-0.1.0",
+        "metric_family": "ESTABLISHED_METHOD",
+        "status": "estimated" if estimated else "insufficient_evidence",
+        "estimand": "macro_AUROC_model_a_minus_model_b_on_same_studies",
+        "model_a_id": model_a,
+        "model_b_id": model_b,
+        "label_names": list(names),
+        "n_studies": expected_n,
+        "n_patient_clusters": len(clusters),
+        "support_by_label": support,
+        "point_estimate": {
+            "model_a_macro_auroc": macro_a,
+            "model_b_macro_auroc": macro_b,
+            "difference_model_a_minus_model_b": point_difference,
+            "per_label": label_points,
+        },
+        "interval": {
+            "estimate": point_difference,
+            "lower": _percentile(distribution, alpha) if estimated else None,
+            "upper": _percentile(distribution, 1 - alpha) if estimated else None,
+            "status": "estimated" if estimated else "insufficient_evidence",
+            "reasons": interval_reasons,
+            "usable_draws": len(distribution),
+            "unusable_draws": unusable_draws,
+        },
+        "method": "paired_whole_patient_cluster_percentile_bootstrap",
+        "confidence_level": level,
+        "quantile_method": "linear_h_equals_m_minus_1_times_p",
+        "resampling_unit": "patient",
+        "cluster_sampling": "uniform_with_replacement_unstratified",
+        "statistic_weighting": "study_within_label_equal_label_macro",
+        "pairing": "shared_study_id_order_caller_verified; same_patient_draws_and_study_rows_for_both_models",
+        "iterations_requested": iterations,
+        "iterations_attempted": attempted,
+        "seed": seed,
+        "support_rule": {
+            "min_groups": min_groups,
+            "min_class_groups_per_label": min_class_groups,
+            "min_usable_fraction": fraction,
+            "min_usable_draws": required,
+        },
+        "claim_scope": "Paired uncertainty conditional on the supplied study cohort, label mapping, model scores and patient grouping; no causal or clinical conclusion.",
     }
