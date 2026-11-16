@@ -10,28 +10,21 @@ benchmark:
     uncertainty_policy: pending-ontology-review
 
   candidate_models:
-    - chexzero
-    - medclip
-    - cxr_clip
+    - chexzero_published_ensemble_10
+    - torchxrayvision_mimic_ch
+    - torchxrayvision_mimic_nb
 
   candidate_datasets:
     classification:
-      - mimic_cxr_jpg_v2_1_0
       - chexpert
       - padchest
-    localization_extension:
-      - vindr_cxr
+    localization_extension: []
 
   evaluation_suites:
     - external_generalization
-    - calibration
-    - selective_prediction
-    - shortcuts_counterfactuals
-    - subgroup
-    - acquisition_robustness
 
   reproducibility:
-    controlled_repeats: 3
+    controlled_repeats: 1
     status: proposed
 
   reporting:
@@ -51,5 +44,8 @@ benchmark:
 
 notes:
   - This configuration is a draft and must be reviewed before confirmatory runs.
-  - Candidate lists do not imply task compatibility or external eligibility.
-  - Thresholds and statistical procedures remain to be prespecified.
+  - The active MVP is CheXzero's published ten-checkpoint ensemble versus XRV mimic_ch; mimic_nb is a sensitivity candidate. The exact ensemble members and checkpoint hashes are still pending.
+  - CheXpert is retained for the published CheXzero test-set replication gate; official test images have not been verified locally. PadChest is the proposed primary comparison cohort, subject to access and cohort-signature gates.
+  - MedCLIP, CXR-CLIP, PBS and dimensions not estimable under the primary cohort are paused from the active MVP. Their code and registry entries remain available for later work.
+  - The XRV adapter and 16-bit PNG manifest support are experimental software only; runner dispatch, the PadChest metadata reader, CheXzero ensemble adapter, asset conversion and parity checks remain to be completed. Clinical label mapping, thresholds and statistical procedures remain subject to review/signature.
+  - The HPC profile is optional; any local or remote compute must be authorized under provider terms and institutional policy.

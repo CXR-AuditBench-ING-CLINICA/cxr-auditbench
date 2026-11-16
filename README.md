@@ -22,9 +22,13 @@ El proyecto informa evidencia por dimensión. No combina los resultados en una p
 
 ## Estado
 
-El alcance actual es preparar el software para que el usuario ejecute los experimentos en un supercomputador separado. **No se realizan nuevas inferencias ni análisis de resultados reales en esta entrega.** Las credenciales, scheduler, GPU/VRAM y CUDA siguen pendientes; los perfiles son configurables. El alcance verificable y sus límites están en [docs/DELIVERY_SCOPE.md](docs/DELIVERY_SCOPE.md), y el historial se conserva separado en [docs/STATUS.md](docs/STATUS.md).
+El alcance actual es preparar el software para una futura ejecución autorizada. **No se ha ejecutado el benchmark PadChest ni se han analizado scores reales en esta preparación.** Las fases de preparación 1–4 están autorizadas; la inferencia requiere una segunda aprobación del protocolo congelado por commit/hash, además de acceso autorizado a datos y modelos. El cómputo puede ser local o en un clúster según los términos del proveedor y la política institucional. El alcance y sus límites están en [docs/DELIVERY_SCOPE.md](docs/DELIVERY_SCOPE.md), y el historial en [docs/STATUS.md](docs/STATUS.md).
 
-El repositorio incluye revisión documental, registros con fuentes, contratos de tres adaptadores de modelos, bibliotecas para seis dimensiones de evaluación, análisis offline y tarjetas JSON/Markdown/HTML con artefactos y hashes. Los cambios actuales se comprueban con entradas sintéticas y stubs. Esto no confirma todavía compatibilidad de todos los checkpoints oficiales, ejecución en GPU ni resultados clínicos.
+El repositorio incluye revisión documental, registros con fuentes, contratos de adaptadores, bibliotecas para seis dimensiones de evaluación y tarjetas JSON/Markdown/HTML con artefactos y hashes. El MVP activo propuesto se limita al ensemble publicado CheXzero frente a XRV `mimic_ch`, con `mimic_nb` como sensibilidad. El bootstrap pareado de macro-AUROC pasó pruebas focalizadas y una validación sintética en un escenario balanceado; esto no confirma compatibilidad de checkpoints, cobertura estadística en PadChest ni resultados clínicos. MedCLIP, CXR-CLIP, PBS y dimensiones no estimables se pausan del alcance activo.
+
+El protocolo y las decisiones propuestas para firma están en [docs/RESEARCH_PROTOCOL.md](docs/RESEARCH_PROTOCOL.md) y [docs/research/DECISIONS_FOR_SIGNATURE_2026-11-16.md](docs/research/DECISIONS_FOR_SIGNATURE_2026-11-16.md). La calibración transferida desde MIMIC queda `INSUFFICIENT` hasta demostrar que la fuente de ajuste es independiente de ambos artefactos.
+
+El panorama visual de lo implementado y las fases pendientes para llegar al benchmark ejecutable está en [docs/PROJECT_ROADMAP_2026-11-16.md](docs/PROJECT_ROADMAP_2026-11-16.md).
 
 Los registros conservan barreras explícitas para versiones físicas, licencias, acceso, contratos de etiquetas y linaje del checkpoint exacto. Las bibliotecas no resuelven esas barreras por estar implementadas.
 

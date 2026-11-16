@@ -19,7 +19,7 @@ model = MedCLIPModel(  # o CXRClipModel
     device="cpu",  # o cuda / cuda:0; elección explícita
     threads=4,
 )
-# Solo durante una ejecución autorizada en el supercomputador:
+# Solo durante una ejecución autorizada en el entorno seleccionado (GPU local o clúster):
 scores = model.predict_images(paths, expected_sha256=frozen_image_sha256)
 ```
 

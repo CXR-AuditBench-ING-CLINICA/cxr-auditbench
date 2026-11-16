@@ -1,12 +1,41 @@
-# Estado del proyecto — 10 de noviembre de 2026
+# Estado del proyecto — 16 de noviembre de 2026
 
-## Alcance actual: software preparado, sin nuevas ejecuciones
+## Alcance actual: preparación autorizada, benchmark sin ejecutar
 
-El usuario realizará los experimentos en un supercomputador separado y está esperando sus credenciales. La preparación actual no ejecuta inferencias, no vuelve a analizar predicciones reales, no abre radiografías ni carga checkpoints oficiales. El hardware y el entorno remoto siguen pendientes y se expresan como campos configurables, sin inventar recursos de la institución.
+El usuario autorizó continuar las fases de preparación 1–4. La fase 5 (replicaciones e inferencia con imágenes de evaluación) requiere una segunda aprobación explícita del protocolo congelado, identificado por commit o SHA-256. El cómputo no está fijado a un supercomputador: puede ser local o remoto solo si los términos de acceso y la política institucional lo permiten. No se han ejecutado nuevas inferencias del benchmark PadChest, no se volvieron a analizar predicciones reales y no se abrieron radiografías ni checkpoints oficiales.
 
-El código incorpora tres contratos de adaptadores de modelos (CheXzero, MedCLIP ResNet50 y CXR-CLIP ResNet50), bibliotecas de métricas y comparación para seis dimensiones, bootstrap agrupado, predicción selectiva, preparación HPC y tarjetas de auditoría con copias de agregados y manifiestos de hashes. La integración de los cambios actuales se verifica con datos sintéticos, archivos temporales y stubs. La existencia del código no demuestra paridad con checkpoints oficiales ni operación en el supercomputador.
+El código conserva adaptadores y módulos del benchmark general. El MVP activo se ha delimitado a la comparación del ensemble publicado de diez checkpoints de CheXzero con XRV `mimic_ch`, dejando `mimic_nb` como sensibilidad; MedCLIP, CXR-CLIP, PBS y dimensiones no estimables quedan pausados. Se añadieron auditoría PNG gris 16-bit, soporte de PNG en manifiestos y un adaptador XRV que exige un mapa revisado, fuente fijada y pesos `safetensors` con carga estricta. Falta conectar ese adaptador y un lector de metadata PadChest al runner, implementar el ensemble CheXzero y comprobar paridad. La validación sintética nueva del bootstrap pareado y sus límites están en [el registro de cobertura](research/BOOTSTRAP_COVERAGE_2026-11-16.md); no valida datos reales ni prevalencias bajas.
 
-El detalle de lo implementado, lo probado y lo pendiente está en [DELIVERY_SCOPE.md](DELIVERY_SCOPE.md). Los contratos adicionales permanecen `draft` hasta fijar assets, procedencia y entorno; los perfiles HPC de ejemplo permanecen `template`. Los resultados ausentes se conservan como evidencia insuficiente, sin cifras clínicas ni estados de seguridad inventados.
+El detalle de lo implementado, lo probado y lo pendiente está en [DELIVERY_SCOPE.md](DELIVERY_SCOPE.md). Los contratos adicionales permanecen `draft` hasta fijar assets, procedencia y entorno; los perfiles de cómputo permanecen `template`. Los resultados ausentes se conservan como evidencia insuficiente, sin cifras clínicas ni estados de seguridad inventados.
+
+Panorama visual, fases, decisiones y el segundo gate: [mapa del proyecto](PROJECT_ROADMAP_2026-11-16.md). Las propuestas que requieren firma están en [decisiones para firma](research/DECISIONS_FOR_SIGNATURE_2026-11-16.md); los términos actuales y el plan de acceso metadata-first están en [acceso a PadChest](research/PADCHEST_ACCESS_AND_METADATA_FIRST_2026-11-16.md). La solicitud al proveedor sigue como borrador no enviado.
+
+## Preparación y validación — 16 de noviembre
+
+- Se implementó `bootstrap_paired_macro_auroc`, con remuestreo agrupado por paciente, y se añadieron pruebas focalizadas. Las 13 pruebas de `tests.test_evaluation_uncertainty` pasaron.
+- Se añadieron `audit_png16`, soporte explícito de PNG gris 16-bit en el manifiesto y un adaptador XRV que exige commit de fuente, mapa de salida revisado, SHA-256 y estado `safetensors` con carga estricta. Las pruebas nuevas y existentes de auditoría de imagen, manifiesto, contrato/preproceso XRV y bootstrap sumaron 56 aprobadas. No probaron carga del checkpoint oficial ni paridad numérica.
+- Una simulación sintética de 1.000 cohortes balanceadas obtuvo 94,1% de cobertura (IC Monte Carlo de Wilson del 95%: 92,46%–95,40%); el cálculo se comparó con una referencia NumPy independiente. La cobertura sigue sin evaluarse en prevalencias bajas o tamaños de clúster variables.
+- Se actualizaron el mapa, registro y configuración para diferenciar el ensemble de CheXzero del checkpoint individual histórico, priorizar `mimic_ch`, y dejar `mimic_nb` como sensibilidad.
+- La página y acuerdo oficiales actuales de PadChest se revisaron; no se solicitó acceso ni se descargó metadata/imágenes. El proveedor pide solicitud formal para la base completa y el acuerdo exige proteger redistribución y revisar el tratamiento de derivados. Véase [nota de acceso](research/PADCHEST_ACCESS_AND_METADATA_FIRST_2026-11-16.md).
+- Siguen pendientes las firmas clínicas/estadísticas, la revisión escrita de BIMCV y de la institución sobre derivados, el acceso metadata-first, los hashes de los diez checkpoints CheXzero y XRV, ensemble y despacho al runner, paridad de adaptadores y bundle final.
+- No se corrieron experimentos del benchmark: no se leyeron imágenes o checkpoints ni se analizaron scores reales. Las pruebas y la simulación fueron solo de software y datos sintéticos.
+
+## Avance técnico — 14 de noviembre
+
+- Se documentó el contrato de integración XRV–PadChest: loader PNG que preserve anotación manual y estudio, adaptador con checkpoint local cargado estrictamente, y uso de sigmoid sobre logits crudos para no confundir scores con la salida reescalada por umbrales operativos. [Contrato técnico](research/XRV_PADChest_INTEGRATION_CONTRACT_2026-11-14.md).
+- Quedan como bloqueos: acceso/release de PadChest, aprobación del mapeo y selección AP/PA, artefacto XRV seguro con hash y licencia revisados, y la implementación del loader/adaptador/conexión al runner.
+- Esta continuación no descargó datos o pesos, no inspeccionó imágenes, no añadió ni ejecutó pruebas y no ejecutó experimentos.
+
+## Avance del diseño científico — 13 de noviembre
+
+- El borrador v0.2 propone como estimando primario la diferencia pareada de macro-AUROC CheXzero − TorchXRayVision DenseNet121 en la cohorte de PadChest con etiquetas manuales.
+- Se añadió `bootstrap_paired_macro_auroc` para intervalos pareados por paciente, con las mismas réplicas para ambos modelos y un mínimo de 2.000 intentos. No se ejecutó ni se probó esta implementación.
+- PadChest tiene resultados publicados previos; es una cohorte externa a entrenamiento, pero no una evaluación nueva o ciega. La diferencia de conteo entre 39.039 imágenes anotadas manualmente en el paper de PadChest y 39.053 informadas por CheXzero debe resolverse antes de fijar el denominador.
+- La calibración fuente→PadChest en MIMIC queda `INSUFFICIENT` con la evidencia actual: el flujo público de CheXzero enumera el directorio completo de imágenes sin partición visible por paciente. Entrenar solo la DenseNet con un split oficial no elimina ese problema.
+- Siguen sin congelar la variante DenseNet, las etiquetas candidatas y su mapeo, selección AP/PA, tolerancias, margen de equivalencia y soporte mínimo. Las referencias de CheXzero ya están documentadas; la cifra alineada al checkpoint MIMIC de TorchXRayVision sigue INSUFFICIENT.
+- Registré torchxrayvision_mimic_ch y torchxrayvision_mimic_nb como candidatos draft en benchmark-mvp.yaml. El runner aún no tiene adaptador XRV: el loader oficial de PadChest cambia unidad, vistas, filtros y construcción de labels; hace falta un cohort loader propio que preserve la referencia manual por estudio. La carga oficial del checkpoint usa weights_only=False, así que falta una ruta tensorial local segura. [Revisión y fuente fijada](research/LABEL_MAPPING_AND_REPLICATION_TARGETS_2026-11-12.md).
+
+Detalle: [borrador de protocolo](RESEARCH_PROTOCOL.md), [diseño de comparación primaria](research/PRIMARY_COMPARISON_2026-11-10.md) y [mapeo candidato y referencias de replicación](research/LABEL_MAPPING_AND_REPLICATION_TARGETS_2026-11-12.md).
 
 ## Historial preservado — registro del 9 de noviembre
 

@@ -1,6 +1,6 @@
 # CLI del proyecto
 
-La CLI separa preparación de metadatos y ejecución explícita. Los comandos registry, protocol, hpc prepare y evaluate prepare no cargan pesos ni procesan radiografías. La ejecución futura queda a cargo del usuario en su supercomputador.
+La CLI separa preparación de metadatos y ejecución explícita. Los comandos registry, protocol, hpc prepare y evaluate prepare no cargan pesos ni procesan radiografías. La ejecución futura queda a cargo del usuario en un entorno autorizado, local o remoto; HPC es opcional.
 
 ## Instalación reproducible
 
@@ -10,7 +10,7 @@ Requiere Python 3.11 o superior y uv. Desde la raíz del proyecto:
     uv run --no-sync cxr-auditbench registry validate
     uv run --no-sync cxr-auditbench registry eligibility --all
 
-La instalación alternativa es crear un entorno virtual y ejecutar pip install -e .; esa ruta resuelve el rango de dependencias de pyproject.toml. uv.lock fija la dependencia de ejecución para la ruta recomendada. El entorno de inferencia de cada modelo se fijará por separado.
+La instalación alternativa es crear un entorno virtual y ejecutar pip install -e .; esa ruta resuelve el rango de dependencias de pyproject.toml. uv.lock fija la dependencia de ejecución para la ruta recomendada. El entorno de inferencia de cada modelo se fijará por separado. Prepararlo no autoriza inferencia; se requiere protocolo congelado y una segunda aprobación explícita.
 
 ## Comandos
 
