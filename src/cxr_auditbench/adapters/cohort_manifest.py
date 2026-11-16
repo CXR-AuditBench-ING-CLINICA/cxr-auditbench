@@ -11,7 +11,7 @@ from typing import Sequence
 
 from PIL import __version__ as pillow_version
 
-from .image_audit import ImageAuditError, audit_jpeg
+from .image_audit import ImageAuditError, audit_image
 
 
 MAX_MANIFEST_BYTES = 32 * 1024 * 1024
@@ -96,7 +96,7 @@ def _read_manifest(manifest_path: Path, expected_manifest_sha256: str) -> tuple[
             raise
         except (ValueError, TypeError, RecursionError):
             raise CohortManifestError("Manifest contains an invalid JSON record.") from None
-        if not isinstance(row, dict) or not REQUIRED_FIELDS.issubset(row) or set(row) - REQUIRED_FIELDS - {"boxes"}:
+        if not isinstance(row, dict) or not REQUIRED_FIELDS.issubset(row) or set(row) - REQUIRED_FIELDS - {"boxes", "image_format"}:
             raise CohortManifestError("Manifest record fields do not match the prepared-cohort contract.")
         rows.append(row)
     if not rows:
@@ -128,7 +128,7 @@ def load_prepared_cohort(
     labels: Sequence[str],
     expected_studies: int | None = None,
 ) -> tuple[list[dict], dict]:
-    """Verify all selected JPEGs and return internal cases plus an aggregate audit.
+    """Verify declared JPEG/16-bit PNG inputs and return cases plus aggregate audit.
 
     Pseudonyms must be lowercase 64-character HMAC-shaped hex strings. Their
     cryptographic origin cannot be established without the custodian's secret.
@@ -147,7 +147,7 @@ def load_prepared_cohort(
     case_ids, paths, resolved_paths, identities, encoded, decoded = (set() for _ in range(6))
     patients, studies = set(), {}
     inventory, cases = [], []
-    modes, resolutions, views = Counter(), Counter(), Counter()
+    modes, resolutions, views, image_formats = Counter(), Counter(), Counter(), Counter()
     for row in rows:
         if any(not isinstance(row[key], str) or not PSEUDONYM.fullmatch(row[key])
                for key in ("case_id", "study_id", "patient_group_id")):
@@ -157,6 +157,12 @@ def load_prepared_cohort(
         case_ids.add(row["case_id"])
         parts = _relative_parts(row["relative_path"])
         relative = "/".join(parts)
+        image_format = row.get("image_format", "jpeg")
+        if image_format not in ("jpeg", "png16_grayscale"):
+            raise CohortManifestError("Image format must be explicitly supported by the image audit contract.")
+        expected_suffix = ".png" if image_format == "png16_grayscale" else None
+        if expected_suffix and not relative.lower().endswith(expected_suffix):
+            raise CohortManifestError("Declared PNG images must use a .png path suffix.")
         if relative in paths:
             raise CohortManifestError("Duplicate image selections are not accepted.")
         paths.add(relative)
@@ -187,7 +193,7 @@ def load_prepared_cohort(
                 raise CohortManifestError("Multiple selections resolve to the same filesystem object.")
             resolved_paths.add(image)
             identities.add(object_id)
-            metadata = audit_jpeg(image)
+            metadata = audit_image(image, image_format)
         except CohortManifestError:
             raise
         except ImageAuditError as error:
@@ -204,6 +210,7 @@ def load_prepared_cohort(
             "path": image, "relative": relative, "patient": row["patient_group_id"],
             "study": row["study_id"], "references": [references[label] for label in ordered_labels],
             "image_sha256": metadata["encoded_sha256"], "view": row["view"], "case_id": row["case_id"],
+            "image_format": image_format,
             # Internal source references are retained for manifest-preserving transformations.
             "reference_labels": dict(references),
         }
@@ -214,6 +221,7 @@ def load_prepared_cohort(
         modes[metadata["mode"]] += 1
         resolutions[f"{metadata['width']}x{metadata['height']}"] += 1
         views[row["view"]] += 1
+        image_formats[image_format] += 1
     if expected_studies is not None and len(studies) != expected_studies:
         raise CohortManifestError("Observed study count does not match the frozen expectation.")
     audit = {
@@ -221,7 +229,7 @@ def load_prepared_cohort(
         "manifest_sha256": manifest_sha256, "reference_fingerprint_matched": True,
         "n_source_rows": len(cases), "n_images": len(cases), "n_studies": len(studies),
         "n_patients": len(patients), "images_checked": True, "file_identity_checked": True,
-        "image_decode_checked": True, "views": dict(views),
+        "image_decode_checked": True, "views": dict(views), "image_formats": dict(image_formats),
         "pseudonym_validation": "format_only_custodian_responsible_for_HMAC_origin",
         "image_audit": {
             "decoded_images": len(cases), "modes": dict(modes), "resolutions": dict(resolutions),

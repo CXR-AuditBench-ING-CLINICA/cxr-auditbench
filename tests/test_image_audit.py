@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 from PIL import Image, ImageFile
 
-from cxr_auditbench.adapters.image_audit import ImageAuditError, audit_jpeg
+from cxr_auditbench.adapters.image_audit import ImageAuditError, audit_jpeg, audit_png16
 
 
 class ImageAuditTests(unittest.TestCase):
@@ -21,6 +21,7 @@ class ImageAuditTests(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
         self.path = self.root / "patient99999-secret-view.jpg"
+        self.png_path = self.root / "patient99999-secret-view.png"
 
     def jpeg_bytes(self, mode="L", size=(8, 6), color=128):
         buffer = io.BytesIO()
@@ -179,3 +180,21 @@ class ImageAuditTests(unittest.TestCase):
         # 48 pixels triggers Pillow's warning above 30, below its error at 60.
         with patch.object(Image, "MAX_IMAGE_PIXELS", 30):
             self.assert_private_error(lambda: audit_jpeg(self.path))
+
+    def test_grayscale_16bit_png_preserves_high_pixel_values(self):
+        with Image.new("I;16", (8, 6)) as image:
+            image.putdata([0, 255, 256, 4095, 16384, 32768, 65534, 65535] * 6)
+            image.save(self.png_path, format="PNG")
+        result = audit_png16(self.png_path)
+        self.assertEqual((result["width"], result["height"]), (8, 6))
+        self.assertEqual(result["bit_depth"], 16)
+        self.assertEqual(result["color_type"], 0)
+        self.assertEqual((result["pixel_min"], result["pixel_max"]), (0, 65535))
+        self.assert_sha256(result["encoded_sha256"])
+        self.assert_sha256(result["decoded_sha256"])
+        self.assertNotIn("patient99999", json.dumps(result))
+
+    def test_8bit_or_color_png_is_rejected_by_the_16bit_contract(self):
+        with Image.new("L", (8, 6), color=128) as image:
+            image.save(self.png_path, format="PNG")
+        self.assert_private_error(lambda: audit_png16(self.png_path))

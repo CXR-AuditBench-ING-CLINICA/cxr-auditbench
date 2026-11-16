@@ -12,7 +12,7 @@ from unittest.mock import patch
 from PIL import Image
 
 from cxr_auditbench.adapters.cohort_manifest import CohortManifestError, load_prepared_cohort
-from cxr_auditbench.adapters.image_audit import audit_jpeg
+from cxr_auditbench.adapters.image_audit import audit_jpeg, audit_png16
 
 
 def pseudonym(text):
@@ -67,6 +67,24 @@ class PreparedCohortTests(unittest.TestCase):
         for row in self.rows:
             for key in ("relative_path", "case_id", "patient_group_id", "study_id"):
                 self.assertNotIn(row[key], public)
+
+    def test_declared_16bit_png_is_loaded_and_included_in_aggregate_audit(self):
+        png = self.root / "private-patient-view-0.png"
+        with Image.new("I;16", (16, 12)) as image:
+            image.putdata([(index * 257) % 65536 for index in range(16 * 12)])
+            image.save(png, format="PNG")
+        row = self.rows[0]
+        row["relative_path"] = png.name
+        row["image_format"] = "png16_grayscale"
+        row["image_sha256"] = audit_png16(png)["encoded_sha256"]
+        cases, audit = self.load(expected_studies=1)
+        self.assertEqual(cases[0]["image_format"], "png16_grayscale")
+        self.assertEqual(audit["image_formats"], {"png16_grayscale": 1, "jpeg": 1})
+        self.assertEqual(audit["image_audit"]["decoded_images"], 2)
+
+    def test_unsupported_declared_image_format_is_rejected(self):
+        self.rows[0]["image_format"] = "png8"
+        self.assert_invalid()
 
     def test_wrong_manifest_hash_rejected_before_images(self):
         self.assert_invalid(expected_manifest_sha256="f" * 64)
