@@ -1,0 +1,107 @@
+{
+  "checked_on": "2026-11-09",
+  "purpose": "development_engineering",
+  "checkpoint_id": "best_64_0.0001_original_16000_0.861.pt",
+  "bytes": 353548709,
+  "sha256": "8f5f2679d205476b2e8f8c5112d010008b85ee3d17286cf4d301e50857282006",
+  "sha256_origin": "Computed locally after retrieval from the authors linked public folder.",
+  "url": "https://drive.usercontent.google.com/download?id=1YCV_8fHTBzMMX3DKzhsBLK4Czrp03ju-&export=download&authuser=0&confirm=t",
+  "source_commit": "5c341db0fe0db2f663a2c136c7120a8b303f1d11",
+  "source_assets": [
+    {
+      "file": "README.md",
+      "sha256": "0387b8787e26b190ff6ffd38862ae78018be15d6e393c50a97d86d33bf1efc28",
+      "github_blob_sha": "e48ce1a94d35ff54c69eae14054459bafc07330f",
+      "url": "https://github.com/rajpurkarlab/CheXzero/blob/5c341db0fe0db2f663a2c136c7120a8b303f1d11/README.md"
+    },
+    {
+      "file": "zero_shot.py",
+      "sha256": "010725cda6bba7996946ce0aa826fcd8223bff293f8596ca5cb234fafe2ae548",
+      "github_blob_sha": "ac5b60b2c691f551ecfc6bc820b26227c264f75b",
+      "url": "https://github.com/rajpurkarlab/CheXzero/blob/5c341db0fe0db2f663a2c136c7120a8b303f1d11/zero_shot.py"
+    },
+    {
+      "file": "model.py",
+      "sha256": "e71725f5690d9f0724d3dfc5dc80e7c10f9e39662ec06c8875de9f154b128c1f",
+      "github_blob_sha": "0824f3ddae0f713cc235b01b0648fa1713093007",
+      "url": "https://github.com/rajpurkarlab/CheXzero/blob/5c341db0fe0db2f663a2c136c7120a8b303f1d11/model.py"
+    },
+    {
+      "file": "requirements.txt",
+      "sha256": "2a74b69320d0b8f70c2cff86220e8213c57d7ff764df6a17e165af2b0e75ddab",
+      "github_blob_sha": "9a197847b293bc3db6962aad79e2123a952cc1e1",
+      "url": "https://github.com/rajpurkarlab/CheXzero/blob/5c341db0fe0db2f663a2c136c7120a8b303f1d11/requirements.txt"
+    },
+    {
+      "file": "data_process.py",
+      "sha256": "8c5c72c6a504914930e5293a9eebbef664b8c23a16872e5cb0e9ce5e21cff574",
+      "github_blob_sha": "cd898b9569cee0a57369e934995dcfa27179ef5f",
+      "url": "https://github.com/rajpurkarlab/CheXzero/blob/5c341db0fe0db2f663a2c136c7120a8b303f1d11/data_process.py"
+    },
+    {
+      "file": "clip.py",
+      "sha256": "cad7578b336821be30996c8ce75b573f2445edb72d1238bc2e121453ee93b76f",
+      "github_blob_sha": "51cfbdf36fe30f6b90a511ab2c472f778920dece",
+      "url": "https://github.com/rajpurkarlab/CheXzero/blob/5c341db0fe0db2f663a2c136c7120a8b303f1d11/clip.py"
+    },
+    {
+      "file": "simple_tokenizer.py",
+      "sha256": "c6c554c66cf1d2d5837a89c23a3ce6ce6076dce3469386d0ece6eb775856787f",
+      "github_blob_sha": "03c9ae2234bf7942d95d9d31342be61202a4aaf5",
+      "url": "https://github.com/rajpurkarlab/CheXzero/blob/5c341db0fe0db2f663a2c136c7120a8b303f1d11/simple_tokenizer.py"
+    },
+    {
+      "file": "LICENSE",
+      "sha256": "df79d7fddeb1395599f38d5f0f4448e9ff9f43aa87c046988f9aef40fdf47cc1",
+      "github_blob_sha": "5d29ec880cb475e3ebcf5f972acb823846c0f551",
+      "url": "https://github.com/rajpurkarlab/CheXzero/blob/5c341db0fe0db2f663a2c136c7120a8b303f1d11/LICENSE"
+    },
+    {
+      "file": "NOTICE.md",
+      "sha256": "a875dbff136eba3e6c35ead19e2fb074b55e01488523be58b94da4e9570ab866",
+      "github_blob_sha": "bf12077e27eb7afc4cbf88a1ddf31ff2d4b25d69",
+      "url": "https://github.com/rajpurkarlab/CheXzero/blob/5c341db0fe0db2f663a2c136c7120a8b303f1d11/NOTICE.md"
+    },
+    {
+      "file": "notebooks/zero_shot.ipynb",
+      "sha256": "fdc1a5a7819d0f9f8271e351d10264d5dd6fa5812f0f50ad8c4930bcf8f93ac4",
+      "github_blob_sha": "8a87b37d2a62d6dd5bc31067b8563c9eb36669cb",
+      "url": "https://github.com/rajpurkarlab/CheXzero/blob/5c341db0fe0db2f663a2c136c7120a8b303f1d11/notebooks/zero_shot.ipynb"
+    },
+    {
+      "file": "bpe_simple_vocab_16e6.txt.gz",
+      "sha256": "924691ac288e54409236115652ad4aa250f48203de50a9e4722a6ecd48d6804a",
+      "github_blob_sha": "7b5088a527f720063f044eb928eee315f63b2fc0",
+      "url": "https://github.com/rajpurkarlab/CheXzero/blob/5c341db0fe0db2f663a2c136c7120a8b303f1d11/bpe_simple_vocab_16e6.txt.gz"
+    }
+  ],
+  "selection_basis": "Explicit single-checkpoint engineering candidate; no highest-score selection or published ensemble reproduction.",
+  "restricted_tensor_inspection": {
+    "torch_version": "2.15.0",
+    "state_type": "OrderedDict",
+    "tensor_keys": 302,
+    "all_values_tensors": true,
+    "vision_patch_shape": [
+      768,
+      3,
+      32,
+      32
+    ],
+    "vision_position_shape": [
+      50,
+      768
+    ],
+    "text_position_shape": [
+      77,
+      512
+    ],
+    "text_projection_shape": [
+      512,
+      512
+    ],
+    "token_embedding_shape": [
+      49408,
+      512
+    ]
+  }
+}

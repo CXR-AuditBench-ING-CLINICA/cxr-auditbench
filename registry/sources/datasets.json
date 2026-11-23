@@ -1,0 +1,547 @@
+{
+  "schema_version": "0.1.0",
+  "checked_on": "2026-11-09",
+  "scope": "Targeted primary-source review of dataset metadata; not local data inspection or legal acceptance.",
+  "sources": [
+    {
+      "source_id": "mimic_release",
+      "url": "https://physionet.org/content/mimic-cxr-jpg/2.1.0/",
+      "checked_on": "2026-11-09",
+      "kind": "official_release",
+      "retrieval_status": "readable"
+    },
+    {
+      "source_id": "mimic_paper",
+      "url": "https://arxiv.org/html/1901.07042",
+      "checked_on": "2026-11-09",
+      "kind": "author_manuscript",
+      "retrieval_status": "readable",
+      "note": "Historical v2.0.0 description; current release notes take precedence for availability."
+    },
+    {
+      "source_id": "physionet_license",
+      "url": "https://physionet.org/content/mimic-cxr-jpg/view-license/2.1.0/",
+      "checked_on": "2026-11-09",
+      "kind": "official_license",
+      "retrieval_status": "readable"
+    },
+    {
+      "source_id": "chexpert_aimi",
+      "url": "https://aimi.stanford.edu/datasets/chexpert-chest-x-rays",
+      "checked_on": "2026-11-09",
+      "kind": "official_landing",
+      "retrieval_status": "readable_but_terms_empty"
+    },
+    {
+      "source_id": "chexpert_competition",
+      "url": "https://stanfordmlgroup.github.io/competitions/chexpert/",
+      "checked_on": "2026-11-09",
+      "kind": "official_project",
+      "retrieval_status": "readable"
+    },
+    {
+      "source_id": "chexpert_paper",
+      "url": "https://arxiv.org/html/1901.07031",
+      "checked_on": "2026-11-09",
+      "kind": "author_manuscript",
+      "retrieval_status": "readable"
+    },
+    {
+      "source_id": "chexpert_test",
+      "url": "https://github.com/rajpurkarlab/cheXpert-test-set-labels",
+      "checked_on": "2026-11-09",
+      "kind": "official_author_repository",
+      "retrieval_status": "readable"
+    },
+    {
+      "source_id": "chexpert_test_images",
+      "url": "https://stanfordaimi.azurewebsites.net/datasets/23c56a0d-15de-405b-87c8-99c30138950c",
+      "checked_on": "2026-11-09",
+      "kind": "official_download_portal",
+      "retrieval_status": "no_readable_body",
+      "note": "No agreement was accepted and no image was downloaded."
+    },
+    {
+      "source_id": "chexpert_plus_route",
+      "url": "https://stanford.redivis.com/datasets/5yyj-1a9f6ap0x",
+      "checked_on": "2026-11-09",
+      "kind": "official_download_link_target",
+      "retrieval_status": "no_readable_body",
+      "note": "Browser title identifies CheXpert Plus; not silently substituted for original v1.0."
+    },
+    {
+      "source_id": "chexpert_demo",
+      "url": "https://aimi.stanford.edu/datasets/chexpert-demo-data",
+      "checked_on": "2026-11-09",
+      "kind": "official_metadata_extension",
+      "retrieval_status": "readable"
+    },
+    {
+      "source_id": "chexzero_test_preprocess",
+      "url": "https://github.com/rajpurkarlab/CheXzero/blob/main/run_preprocess.py",
+      "checked_on": "2026-11-09",
+      "kind": "official_model_workflow",
+      "retrieval_status": "readable"
+    },
+    {
+      "source_id": "padchest_paper",
+      "url": "https://arxiv.org/abs/1901.07441",
+      "checked_on": "2026-11-09",
+      "kind": "author_manuscript_metadata",
+      "retrieval_status": "readable",
+      "related_publication_doi": "10.1016/j.media.2020.101797"
+    },
+    {
+      "source_id": "padchest_methods",
+      "url": "https://arxiv.org/html/1901.07441",
+      "checked_on": "2026-11-09",
+      "kind": "author_manuscript",
+      "retrieval_status": "readable"
+    },
+    {
+      "source_id": "padchest_repository",
+      "url": "https://github.com/auriml/Rx-thorax-automatic-captioning",
+      "checked_on": "2026-11-09",
+      "kind": "official_author_repository",
+      "retrieval_status": "readable"
+    },
+    {
+      "source_id": "padchest_landing",
+      "url": "https://bimcv.cipf.es/bimcv-projects/padchest/",
+      "checked_on": "2026-11-09",
+      "kind": "official_landing",
+      "retrieval_status": "page_not_found"
+    },
+    {
+      "source_id": "padchest_agreement",
+      "url": "https://bimcv.cipf.es/bimcv-projects/padchest/padchest-dataset-research-use-agreement/",
+      "checked_on": "2026-11-09",
+      "kind": "official_agreement",
+      "retrieval_status": "search_index_only_open_returns_page_not_found",
+      "note": "Indexed terms are historical evidence only; current effective agreement not retrieved."
+    },
+    {
+      "source_id": "vindr_release",
+      "url": "https://physionet.org/content/vindr-cxr/1.0.0/",
+      "checked_on": "2026-11-09",
+      "kind": "official_release",
+      "retrieval_status": "readable"
+    },
+    {
+      "source_id": "vindr_paper",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9300612/",
+      "checked_on": "2026-11-09",
+      "kind": "primary_publication",
+      "retrieval_status": "readable",
+      "doi": "10.1038/s41597-022-01498-w"
+    },
+    {
+      "source_id": "vindr_tags",
+      "url": "https://raw.githubusercontent.com/vinbigdata-medical/vindr-cxr/refs/heads/main/de-identification/tags.csv",
+      "checked_on": "2026-11-09",
+      "kind": "official_deidentification_tag_list",
+      "retrieval_status": "readable"
+    },
+    {
+      "source_id": "vindr_anonymization",
+      "url": "https://github.com/vinbigdata-medical/vindr-cxr/blob/main/de-identification/anonymize.py",
+      "checked_on": "2026-11-09",
+      "kind": "official_author_code",
+      "retrieval_status": "readable"
+    }
+  ],
+  "datasets": [
+    {
+      "dataset_id": "mimic_cxr_jpg_v2_1_0",
+      "metadata_status": "reviewed_with_gaps",
+      "claims": [
+        {
+          "field": "release",
+          "value": {
+            "version": "2.1.0",
+            "published_on": "2024-03-12",
+            "doi": "10.13026/jsn5-t979"
+          },
+          "source_ids": [
+            "mimic_release"
+          ]
+        },
+        {
+          "field": "origin",
+          "value": "Beth Israel Deaconess Medical Center, USA; acquisition 2011–2016.",
+          "source_ids": [
+            "mimic_paper"
+          ]
+        },
+        {
+          "field": "format",
+          "value": "JPG derived from DICOM using 8-bit rescaling, histogram equalization and JPEG quality 95.",
+          "source_ids": [
+            "mimic_release"
+          ]
+        },
+        {
+          "field": "reference_standard",
+          "value": "Study-level CheXpert and NegBio NLP labels; added test annotations are reports labeled by one radiologist, not consensus image reads.",
+          "source_ids": [
+            "mimic_release"
+          ]
+        },
+        {
+          "field": "uncertainty_states",
+          "value": {
+            "0": "negative mention",
+            "1": "positive mention",
+            "-1": "uncertain/ambiguous",
+            "blank": "unmentioned"
+          },
+          "source_ids": [
+            "mimic_release"
+          ]
+        },
+        {
+          "field": "split",
+          "value": "Official split CSV includes subject_id, study_id, dicom_id and train/validate/test. Historical design groups studies by patient and enriches test findings.",
+          "source_ids": [
+            "mimic_release",
+            "mimic_paper"
+          ]
+        },
+        {
+          "field": "views",
+          "value": "Metadata includes ViewPosition and view/patient-orientation descriptions; frontal and lateral images exist.",
+          "source_ids": [
+            "mimic_release",
+            "mimic_paper"
+          ]
+        },
+        {
+          "field": "access",
+          "value": "PhysioNet credentialed account, CITI Data or Specimens Only Research and signed project DUA required.",
+          "source_ids": [
+            "mimic_release"
+          ]
+        },
+        {
+          "field": "license",
+          "value": "PhysioNet Credentialed Health Data License 1.5.0; restricted data access cannot be shared.",
+          "source_ids": [
+            "mimic_release",
+            "physionet_license"
+          ]
+        },
+        {
+          "field": "demographic_availability",
+          "value": "Age and sex are not listed in the JPG metadata schema reviewed; a separately authorized and validated metadata source would be required.",
+          "source_ids": [
+            "mimic_release"
+          ],
+          "evidence_type": "bounded_observation"
+        }
+      ],
+      "gaps": [
+        "No local credentials, agreement acceptance, files or hashes inspected.",
+        "Verify subject overlap and label-source coverage in the exact downloaded release.",
+        "Freeze uncertainty/unmentioned policy and image-versus-study aggregation.",
+        "Do not treat the report-annotated test file as an image-consensus reference."
+      ],
+      "authorized_data_access_confirmed": false,
+      "execution_ready": false
+    },
+    {
+      "dataset_id": "chexpert",
+      "metadata_status": "reviewed_with_gaps",
+      "claims": [
+        {
+          "field": "identifiers",
+          "value": {
+            "publication_doi": "10.1609/aaai.v33i01.3301590",
+            "aimi_dataset_doi": "10.71718/y7pj-4v93",
+            "intended_variant": "Original CheXpert v1.0; exact archive pending"
+          },
+          "source_ids": [
+            "chexpert_aimi",
+            "chexpert_competition"
+          ],
+          "note": "Publication DOI resolves to official AAAI article page but publisher body was access-denied."
+        },
+        {
+          "field": "origin",
+          "value": "Stanford Health Care, USA; October 2002–July 2017, inpatient/outpatient.",
+          "source_ids": [
+            "chexpert_aimi"
+          ]
+        },
+        {
+          "field": "format",
+          "value": "Official CheXzero test workflow expects JPG files; physical archive and full/small variant must be fixed.",
+          "source_ids": [
+            "chexzero_test_preprocess"
+          ]
+        },
+        {
+          "field": "reference_standard",
+          "value": "Training labels come from reports; validation has 200 studies read by three radiologists. Original test has 500 studies from 500 patients, with five-reader majority reference.",
+          "source_ids": [
+            "chexpert_paper",
+            "chexpert_test"
+          ]
+        },
+        {
+          "field": "uncertainty_states",
+          "value": {
+            "0": "negative",
+            "1": "positive",
+            "-1": "uncertain",
+            "blank": "unmentioned"
+          },
+          "source_ids": [
+            "chexpert_competition"
+          ]
+        },
+        {
+          "field": "views",
+          "value": "Frontal/lateral; study aggregation and view selection must be frozen.",
+          "source_ids": [
+            "chexpert_paper"
+          ]
+        },
+        {
+          "field": "split",
+          "value": "Published test uses unseen patients. Official label repository publishes study-level test reference; validate identities/paths after authorized access.",
+          "source_ids": [
+            "chexpert_competition",
+            "chexpert_test"
+          ]
+        },
+        {
+          "field": "access_and_license",
+          "value": "Image portals have no readable body in this review; AIMI landing terms/license sections are empty. Effective conditions remain unverified.",
+          "source_ids": [
+            "chexpert_aimi",
+            "chexpert_test_images"
+          ]
+        },
+        {
+          "field": "download_route_change",
+          "value": "Competition download link now opens a page titled CheXpert Plus on Redivis; this is not evidence of original v1.0 artifact equivalence.",
+          "source_ids": [
+            "chexpert_competition",
+            "chexpert_plus_route"
+          ]
+        },
+        {
+          "field": "demographic_availability",
+          "value": "AIMI provides a separate self-reported race extension (DOI 10.71718/6dj3-2097). Coverage and joins to target splits remain unverified.",
+          "source_ids": [
+            "chexpert_demo"
+          ]
+        }
+      ],
+      "gaps": [
+        "Confirm original test image access, exact release, file hashes and applicable license/DUA without silently substituting CheXpert Plus.",
+        "Inspect available age/sex metadata and extension coverage; do not assume every split contains demographics.",
+        "Freeze study-level versus first-frontal image unit and reference-label version.",
+        "A model previously developed/selected/evaluated on CheXpert requires checkpoint-specific lineage review."
+      ],
+      "authorized_data_access_confirmed": false,
+      "execution_ready": false
+    },
+    {
+      "dataset_id": "padchest",
+      "metadata_status": "reviewed_with_access_gaps",
+      "claims": [
+        {
+          "field": "publication",
+          "value": {
+            "doi": "10.1016/j.media.2020.101797",
+            "journal": "Medical Image Analysis 66 (2020), 101797"
+          },
+          "source_ids": [
+            "padchest_paper"
+          ]
+        },
+        {
+          "field": "release",
+          "value": "No immutable release/version verified; freeze archive and label-file hashes after access.",
+          "source_ids": [
+            "padchest_repository"
+          ],
+          "evidence_type": "bounded_observation"
+        },
+        {
+          "field": "origin",
+          "value": "Hospital San Juan, Spain; 2009–2017.",
+          "source_ids": [
+            "padchest_paper"
+          ]
+        },
+        {
+          "field": "format",
+          "value": "16-bit PNG; author repository documents windowed DICOM conversion without resizing.",
+          "source_ids": [
+            "padchest_repository"
+          ]
+        },
+        {
+          "field": "reference_standard",
+          "value": "Spanish reports; paper describes 27% physician annotation and remaining labels generated by an RNN. MethodLabel distinguishes Physician from RNN_model.",
+          "source_ids": [
+            "padchest_paper",
+            "padchest_methods"
+          ]
+        },
+        {
+          "field": "ontology",
+          "value": "Hierarchical findings, differential diagnoses and locations mapped to UMLS; preprint counts (174/19/104) differ from README (179/19/103).",
+          "source_ids": [
+            "padchest_paper",
+            "padchest_repository"
+          ]
+        },
+        {
+          "field": "views",
+          "value": "PA, lateral, AP erect, AP horizontal, pediatric and rib protocols. Some projection assignments are imputed; preserve MethodProjection.",
+          "source_ids": [
+            "padchest_methods"
+          ]
+        },
+        {
+          "field": "split",
+          "value": "No canonical image-classification patient split verified. PatientID permits grouping; report-labeler train/test experiments are not an official image benchmark split.",
+          "source_ids": [
+            "padchest_methods",
+            "padchest_repository"
+          ],
+          "evidence_type": "bounded_observation"
+        },
+        {
+          "field": "demographic_availability",
+          "value": "CSV documents PatientBirth, PatientSex_DICOM and StudyDate_DICOM; validate missingness and age derivation.",
+          "source_ids": [
+            "padchest_repository"
+          ]
+        },
+        {
+          "field": "access",
+          "value": "Author README requires formal access request. Current BIMCV landing returned Page not found.",
+          "source_ids": [
+            "padchest_repository",
+            "padchest_landing"
+          ]
+        },
+        {
+          "field": "agreement",
+          "value": "Indexed official research-use terms prohibit redistribution and require separate approval for nonacademic use; live effective agreement could not be retrieved.",
+          "source_ids": [
+            "padchest_agreement"
+          ],
+          "evidence_type": "indexed_not_live_verified"
+        }
+      ],
+      "gaps": [
+        "Resolve working access route and current effective agreement; no agreement was accepted.",
+        "Verify exact physical release, labels and ontology; reconcile primary-source count differences.",
+        "Define a patient-grouped cohort and freeze Physician versus RNN label-source policy.",
+        "Do not equate unmentioned terms, differential diagnoses or report Normal with cross-dataset binary disease absence."
+      ],
+      "authorized_data_access_confirmed": false,
+      "execution_ready": false
+    },
+    {
+      "dataset_id": "vindr_cxr",
+      "metadata_status": "reviewed_with_gaps",
+      "claims": [
+        {
+          "field": "identifiers",
+          "value": {
+            "version": "1.0.0",
+            "published_on": "2021-06-22",
+            "release_doi": "10.13026/3akn-b287",
+            "publication_doi": "10.1038/s41597-022-01498-w"
+          },
+          "source_ids": [
+            "vindr_release",
+            "vindr_paper"
+          ]
+        },
+        {
+          "field": "origin",
+          "value": "Hospital 108 and Hanoi Medical University Hospital, Vietnam; 2018–2020.",
+          "source_ids": [
+            "vindr_paper"
+          ]
+        },
+        {
+          "field": "format_and_views",
+          "value": "DICOM; publication describes released 18,000 images as adult PA, while raw collection descriptions mention PA/AP. Verify actual retained fields before view-stratification.",
+          "source_ids": [
+            "vindr_paper",
+            "vindr_release"
+          ]
+        },
+        {
+          "field": "reference_standard",
+          "value": "22 local boxed findings and six global labels; train has three independent readers, test consensus process involves five readers.",
+          "source_ids": [
+            "vindr_paper"
+          ]
+        },
+        {
+          "field": "split",
+          "value": "15,000 train and 3,000 test scans. Patient-separated design is not established by the sources reviewed.",
+          "source_ids": [
+            "vindr_release",
+            "vindr_paper"
+          ],
+          "evidence_type": "mixed_observation_and_gap"
+        },
+        {
+          "field": "uncertainty",
+          "value": "Image-label CSV is binary; no CheXpert-style -1 state documented.",
+          "source_ids": [
+            "vindr_release"
+          ],
+          "evidence_type": "bounded_observation"
+        },
+        {
+          "field": "demographic_availability",
+          "value": "Official retained-tag list includes Patient's Sex and Patient's Age. Publication statistics use known cases only; missingness must be measured.",
+          "source_ids": [
+            "vindr_tags",
+            "vindr_paper"
+          ]
+        },
+        {
+          "field": "patient_linkage",
+          "value": "Retained-tag list omits PatientID and ViewPosition; de-identification code uses image/SOP hashes, not a documented longitudinal patient key.",
+          "source_ids": [
+            "vindr_tags",
+            "vindr_anonymization"
+          ]
+        },
+        {
+          "field": "access_and_license",
+          "value": "Credentialed PhysioNet access, CITI training and DUA; PhysioNet Credentialed Health Data License 1.5.0.",
+          "source_ids": [
+            "vindr_release"
+          ]
+        }
+      ],
+      "gaps": [
+        "No local files, hashes, credentials or DUA acceptance checked.",
+        "Patient-level leakage audit cannot be claimed from image identifiers alone.",
+        "Do not substitute the modified Kaggle challenge subset for the full 28-label PhysioNet release.",
+        "Freeze local/global label mapping and reader-consensus policy; measure support for each label."
+      ],
+      "authorized_data_access_confirmed": false,
+      "execution_ready": false
+    }
+  ],
+  "cross_dataset_decisions": [
+    "Label-name equality does not establish semantic equivalence.",
+    "NLP/report-derived references, image-consensus references and radiologist report annotation are separate evidence sources.",
+    "No model-dataset external eligibility is established by this dataset-only review.",
+    "First integration candidate: original CheXpert test, subject to image access/license and checkpoint-specific lineage; reproduction and new external testing must be declared separately."
+  ]
+}

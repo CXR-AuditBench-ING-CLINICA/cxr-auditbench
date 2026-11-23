@@ -1,47 +1,121 @@
 schema_version: 0.1.0-draft
 status: candidate_registry
 models:
-  - model_id: chexzero
-    status: candidate
-    primary_publication_doi: 10.1038/s41551-022-00936-9
-    task: zero-shot chest-radiograph classification
-    checkpoint_id: pending-checkpoint-selection
-    checkpoint_sha256: pending
-    code_repository: pending-verification
-    code_commit: pending
-    license: pending-verification
-    auditability_grade: pending
-    known_training_or_pretraining_sources:
-      - dataset_id: mimic_cxr_jpg_v2_1_0
-        relation: PRETRAIN_DEVELOPMENT
-        evidence: Project specification reports pretraining on MIMIC-CXR; exact release/checkpoint mapping must be verified.
-    notes:
-      - Candidate model family only; select and register an exact checkpoint before use.
-
-  - model_id: medclip
-    status: candidate
-    primary_publication_doi: 10.18653/v1/2022.emnlp-main.256
-    task: prompt-based or zero-shot chest-radiograph classification
-    checkpoint_id: pending-checkpoint-selection
-    checkpoint_sha256: pending
-    code_repository: pending-verification
-    code_commit: pending
-    license: pending-verification
-    auditability_grade: pending
-    known_training_or_pretraining_sources: pending-reconstruction
-    notes:
-      - Reconstruct checkpoint-specific training and validation lineage before eligibility decisions.
-
-  - model_id: cxr_clip
-    status: candidate
-    primary_publication_doi: 10.1007/978-3-031-43895-0_10
-    task: vision-language classification or representation
-    checkpoint_id: pending-checkpoint-selection
-    checkpoint_sha256: pending
-    code_repository: pending-verification
-    code_commit: pending
-    license: pending-verification
-    auditability_grade: pending
-    known_training_or_pretraining_sources: pending-checkpoint-specific-review
-    notes:
-      - Different checkpoints may use different dataset combinations; do not treat the family as one lineage.
+- model_id: chexzero
+  status: metadata_reviewed
+  primary_publication_doi: 10.1038/s41551-022-00936-9
+  task: zero-shot chest-radiograph classification
+  checkpoint_id: best_64_0.0001_original_16000_0.861.pt
+  checkpoint_sha256: 8f5f2679d205476b2e8f8c5112d010008b85ee3d17286cf4d301e50857282006
+  code_repository: https://github.com/rajpurkarlab/CheXzero
+  code_commit: 5c341db0fe0db2f663a2c136c7120a8b303f1d11
+  license: MIT for repository code; external weight terms unresolved
+  auditability_grade: pending
+  known_training_or_pretraining_sources:
+  - dataset_id: mimic_cxr_jpg_v2_1_0
+    relation: PRETRAIN_DEVELOPMENT
+    source_ids:
+    - cz-paper
+    - cz-readme
+    evidence_file: registry/sources/models.json
+    note: Corpus-level overlap blocks external independence; release/split details
+      require checkpoint review.
+  - dataset_id: chexpert
+    relation: PRETRAIN_DEVELOPMENT
+    source_ids:
+    - cz-paper
+    evidence_file: registry/sources/models.json
+    note: Corpus-level overlap blocks external independence; release/split details
+      require checkpoint review.
+  notes:
+  - Model-initialization CLIP data provenance must be recorded.
+  - New datasets not documented here remain UNKNOWN rather than automatically eligible.
+  - One official public checkpoint retrieved and fingerprinted; engineering execution
+    does not establish external validity or ensemble replication.
+  - Fingerprint is locally computed after official retrieval; no separate author-published
+    checksum was identified.
+  doi_verified: true
+  evidence_file: registry/sources/models.json
+  checked_on: '2026-11-09'
+  license_review_status: pending-weight-or-code-terms
+  engineering_protocol: configs/chexzero-chexpert-valid-engineering.yaml
+  architecture: CLIP ViT-B/32; vision width 768, text width 512, context 77
+  engineering_verification:
+    state_type: OrderedDict
+    tensor_keys: 302
+    loading_policy: torch.load weights_only=True, map_location=cpu
+    architecture_source: Local restricted tensor inspection; shapes match ViT-B/32
+      profile
+    source_commit: 5c341db0fe0db2f663a2c136c7120a8b303f1d11
+    probability_method: unscaled_positive_negative_prompt_softmax
+    preprocessing_contract: configs/chexzero-chexpert-valid-engineering.yaml
+- model_id: medclip
+  status: metadata_reviewed
+  primary_publication_doi: 10.18653/v1/2022.emnlp-main.256
+  task: prompt-based or zero-shot chest-radiograph classification
+  checkpoint_id: medclip-pretrained.zip/pytorch_model.bin
+  checkpoint_sha256: pending
+  code_repository: https://github.com/RyanWangZf/MedCLIP
+  code_commit: 9c3396f20d5d54e4fae241b8cb06ca45848e98c9
+  license: pending-complete-code-and-weight-license
+  auditability_grade: pending
+  known_training_or_pretraining_sources:
+  - dataset_id: mimic_cxr_jpg_v2_1_0
+    relation: PRETRAIN_DEVELOPMENT
+    source_ids:
+    - mc-paper
+    evidence_file: registry/sources/models.json
+    note: Corpus-level overlap blocks external independence; release/split details
+      require checkpoint review.
+  - dataset_id: chexpert
+    relation: PRETRAIN_DEVELOPMENT
+    source_ids:
+    - mc-paper
+    evidence_file: registry/sources/models.json
+    note: Corpus-level overlap blocks external independence; release/split details
+      require checkpoint review.
+  notes:
+  - Published family lineage does not prove which training run produced each downloadable
+    binary.
+  - No artifact SHA-256 or base-encoder revision frozen.
+  - License evidence incomplete.
+  - Score-to-probability conversion and prompt generation must be prespecified.
+  - CUDA assumptions require an explicit portability decision for CPU/MPS.
+  - Advertised artifact identity is not verified until authorized retrieval and SHA-256
+    hashing.
+  doi_verified: true
+  evidence_file: registry/sources/models.json
+  checked_on: '2026-11-09'
+  license_review_status: pending-weight-or-code-terms
+- model_id: cxr_clip
+  status: metadata_reviewed
+  primary_publication_doi: 10.1007/978-3-031-43895-0_10
+  task: vision-language classification or representation
+  checkpoint_id: r50_m.tar
+  checkpoint_sha256: pending
+  code_repository: https://github.com/Soombit-ai/cxr-clip
+  code_commit: 31188857cc5e892c22c731b176080eb5d4484cf2
+  license: README CC BY-NC 4.0 conflicts with LICENSE CC BY-NC-SA 4.0
+  auditability_grade: pending
+  known_training_or_pretraining_sources:
+  - dataset_id: mimic_cxr_jpg_v2_1_0
+    relation: PRETRAIN_DEVELOPMENT
+    source_ids:
+    - cxr-readme
+    - cxr-paper
+    evidence_file: registry/sources/models.json
+    note: Corpus-level overlap blocks external independence; release/split details
+      require checkpoint review.
+  notes:
+  - No downloaded binary, SHA-256, embedded config or base-encoder revision checked.
+  - License declarations conflict.
+  - r50_m does not prove independent CheXpert development status without checking
+    selection and evaluation provenance.
+  - PadChest is not listed in reviewed training/evaluation sources; absence alone
+    is not positive independence evidence.
+  - Advertised artifact identity is not verified until authorized retrieval and SHA-256
+    hashing.
+  doi_verified: true
+  evidence_file: registry/sources/models.json
+  checked_on: '2026-11-09'
+  license_review_status: conflict

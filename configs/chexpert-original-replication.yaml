@@ -1,0 +1,47 @@
+experiment:
+  id: chexzero-chexpert-original-replication
+  status: draft
+  purpose: engineering_replication_of_reported_evaluation
+  independent_external_claim: false
+  inference_enabled: false
+
+  dataset:
+    registry_id: chexpert
+    declared_variant: original
+    user_reported_authorized: true
+    local_image_root: null
+    physical_archive_version: pending-local-inspection
+    split: test
+    reference_unit: study
+    selected_image_per_study: view1_frontal.jpg
+    expected_studies: 500
+    expected_patients: 500
+    # This identifies the public label file, not the image archive or its license.
+    label_reference:
+      repository: rajpurkarlab/cheXpert-test-set-labels
+      commit: a03eb3438ca55c28eb4379dd0dd09e3b38c0c414
+      filename: groundtruth.csv
+      sha256: 307325997d3260cf2a08b7d6314bb5707391fa255cf83cd9427f6d49b15867c0
+    label_policy:
+      source_states: binary
+      primary_native_labels:
+        - Atelectasis
+        - Cardiomegaly
+        - Consolidation
+        - Edema
+        - Pleural Effusion
+      canonical_mapping_status: pending-review
+
+  model:
+    registry_id: chexzero
+    code_commit: 5c341db0fe0db2f663a2c136c7120a8b303f1d11
+    checkpoint_files: []
+    checkpoint_sha256: []
+    ensemble_and_prompts: pending-exact-published-protocol-review
+    preprocessing: pending-checkpoint-contract
+    weights_terms_review: pending
+
+notes:
+  - This draft is documentation; the CLI does not execute this configuration yet.
+  - No image-level identity or patient independence is established by CSV header or cohort size alone.
+  - Freeze exact weights, preprocessing, prompts, aggregation and statistics before performance claims.

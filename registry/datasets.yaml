@@ -1,54 +1,103 @@
 schema_version: 0.1.0-draft
 status: candidate_registry
 datasets:
-  - dataset_id: mimic_cxr_jpg_v2_1_0
-    status: candidate
-    doi: 10.13026/jsn5-t979
-    role: classification cohort and lineage anchor
-    version: 2.1.0
-    access_policy: credentialed
-    institution_country: pending-record-completion
-    acquisition_period: pending-record-completion
-    patient_split: pending-record-completion
-    reference_standard: structured labels; exact label construction to document
-    native_labels: pending-ontology-review
-    limitations: pending-record-completion
-
-  - dataset_id: chexpert
-    status: candidate
-    doi: 10.1609/aaai.v33i01.3301590
-    role: classification cohort and external testing candidate
-    version: pending-release-selection
-    access_policy: pending-verification
-    institution_country: pending-record-completion
-    acquisition_period: pending-record-completion
-    patient_split: pending-record-completion
-    reference_standard: uncertainty labels and expert test set; exact protocol to document
-    native_labels: pending-ontology-review
-    limitations: pending-record-completion
-
-  - dataset_id: padchest
-    status: candidate
-    doi: 10.1016/j.media.2020.101797
-    role: geographic and labeling shift candidate
-    version: pending-release-selection
-    access_policy: pending-verification
-    institution_country: pending-record-completion
-    acquisition_period: pending-record-completion
-    patient_split: pending-record-completion
-    reference_standard: report-derived multilabel annotations; exact construction to document
-    native_labels: pending-ontology-review
-    limitations: pending-record-completion
-
-  - dataset_id: vindr_cxr
-    status: candidate
-    doi: 10.1038/s41597-022-01498-w
-    role: localization/detection extension
-    version: pending-release-selection
-    access_policy: pending-verification
-    institution_country: pending-record-completion
-    acquisition_period: pending-record-completion
-    patient_split: pending-record-completion
-    reference_standard: radiologist-generated local boxes and global labels; exact protocol to document
-    native_labels: pending-ontology-review
-    limitations: pending-record-completion
+- dataset_id: mimic_cxr_jpg_v2_1_0
+  status: metadata_reviewed
+  doi: 10.13026/jsn5-t979
+  role: classification cohort and lineage anchor
+  version: 2.1.0
+  access_policy: PhysioNet credentialed access, CITI training and DUA
+  institution_country: Beth Israel Deaconess Medical Center, United States
+  acquisition_period: 2011-2016
+  patient_split: Official subject/study/image split; validate patient separation locally.
+  reference_standard: Study-level CheXpert/NegBio NLP labels. Added manual test labels
+    annotate reports by one radiologist, not consensus image interpretation.
+  native_labels: pending-ontology-review
+  limitations: See sourced claims and unresolved access, ontology and cohort gaps
+    in registry/sources/datasets.json.
+  doi_kind: dataset_release
+  publication_doi: 10.1038/s41597-019-0322-0
+  license: PhysioNet Credentialed Health Data License 1.5.0
+  license_review_status: verified
+  image_format: 8-bit JPEG derived from DICOM
+  doi_verified: true
+  access_status: not_confirmed
+  evidence_file: registry/sources/datasets.json
+  checked_on: '2026-11-09'
+- dataset_id: chexpert
+  status: metadata_reviewed
+  doi: 10.71718/y7pj-4v93
+  role: classification cohort and external testing candidate
+  version: pending-original-v1.0-archive
+  access_policy: pending-original-image-portal-terms
+  institution_country: Stanford Health Care, United States
+  acquisition_period: 2002-10 to 2017-07
+  patient_split: 'Published original test: 500 studies from 500 unseen patients; inspect
+    original release locally.'
+  reference_standard: Train report-derived labels; validation 200 studies with three
+    radiologists; original test image reference by five-reader majority.
+  native_labels: pending-ontology-review
+  limitations: See sourced claims and unresolved access, ontology and cohort gaps
+    in registry/sources/datasets.json.
+  doi_kind: dataset_catalog
+  publication_doi: 10.1609/aaai.v33i01.3301590
+  license: pending-current-original-release-license
+  license_review_status: pending
+  image_format: JPEG expected by official evaluation workflow; full/small variant
+    pending
+  doi_verified: true
+  access_status: granted
+  evidence_file: registry/sources/datasets.json
+  checked_on: '2026-11-09'
+  access_evidence:
+    type: user_statement
+    recorded_on: '2026-11-09'
+    scope: CheXpert original
+    local_copy_verified: false
+- dataset_id: padchest
+  status: metadata_reviewed
+  doi: 10.1016/j.media.2020.101797
+  role: geographic and labeling shift candidate
+  version: pending-physical-release-and-label-hashes
+  access_policy: Formal request; current official landing unavailable during review
+  institution_country: Hospital San Juan, Spain
+  acquisition_period: 2009-2017
+  patient_split: pending-prespecified-patient-grouped-cohort; PatientID is documented
+  reference_standard: 'Spanish reports: physician annotations for 27 percent; RNN-derived
+    labels for remainder; preserve MethodLabel.'
+  native_labels: pending-ontology-review
+  limitations: See sourced claims and unresolved access, ontology and cohort gaps
+    in registry/sources/datasets.json.
+  doi_kind: publication_only_release_doi_unresolved
+  publication_doi: 10.1016/j.media.2020.101797
+  license: pending-current-research-use-agreement
+  license_review_status: pending
+  image_format: 16-bit PNG
+  doi_verified: true
+  access_status: not_confirmed
+  evidence_file: registry/sources/datasets.json
+  checked_on: '2026-11-09'
+- dataset_id: vindr_cxr
+  status: metadata_reviewed
+  doi: 10.13026/3akn-b287
+  role: localization/detection extension
+  version: 1.0.0
+  access_policy: PhysioNet credentialed access, CITI training and DUA
+  institution_country: Hospital 108 and Hanoi Medical University Hospital, Vietnam
+  acquisition_period: 2018-2020
+  patient_split: pending-patient-level-independence-verification; public split is
+    15000 train / 3000 test images
+  reference_standard: 'Radiologist image annotations: 22 local findings and six global
+    labels; different training and consensus-test reading protocols.'
+  native_labels: pending-ontology-review
+  limitations: See sourced claims and unresolved access, ontology and cohort gaps
+    in registry/sources/datasets.json.
+  doi_kind: dataset_release
+  publication_doi: 10.1038/s41597-022-01498-w
+  license: PhysioNet Credentialed Health Data License 1.5.0
+  license_review_status: verified
+  image_format: DICOM
+  doi_verified: true
+  access_status: not_confirmed
+  evidence_file: registry/sources/datasets.json
+  checked_on: '2026-11-09'

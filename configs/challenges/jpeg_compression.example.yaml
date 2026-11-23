@@ -1,0 +1,13 @@
+schema_version: challenge-protocol-0.1.0
+status: template
+labels: [Edema]
+source_manifest_sha256: REQUIRED_REVIEWED_SOURCE_MANIFEST_SHA256
+expected_studies: null
+seed: 0  # Reserved metadata; current transforms use no randomness.
+transform:
+  kind: jpeg_compression
+  quality: 40
+validation:
+  reviewed: false
+  preserves_target: false
+  rationale: REQUIRED_DOMAIN_REVIEW_AND_TARGET_PRESERVATION_RATIONALE

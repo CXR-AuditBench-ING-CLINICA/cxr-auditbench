@@ -3,15 +3,14 @@ status: pending_ontology_review
 task_id: cxr-multilabel-classification
 uncertainty_policy: pending
 canonical_labels: []
-
 mapping_statuses:
-  - exact_semantic_match
-  - clinically_acceptable_mapped_match
-  - ambiguous_or_non_equivalent
-  - excluded
-
+- exact_semantic_match
+- clinically_acceptable_mapped_match
+- ambiguous_or_non_equivalent
+- excluded
 mapping_requirements:
-  - Preserve each dataset's native label and uncertainty states.
-  - Document the reference-standard construction and mapping rationale.
-  - Freeze the canonical mapping before primary model predictions are inspected.
-  - Exclude ambiguous mappings from primary comparisons.
+- Preserve each dataset's native label and uncertainty states.
+- Document the reference-standard construction and mapping rationale.
+- Freeze the canonical mapping before primary model predictions are inspected.
+- Exclude ambiguous mappings from primary comparisons.
+mappings: []

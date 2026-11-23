@@ -1,0 +1,81 @@
+# TEMPLATE ONLY: no checkpoint downloaded, loaded or executed.
+# Stage all assets and record their real hashes before status: frozen.
+# Add every file present in text_encoder_dir to files (no unlisted files).
+# model_config/text_max_length below are public-source examples, NOT binary verification.
+# Copy the exact actual checkpoint model config before checkpoint_config_verified: true.
+# Historical pretrained/trust_remote_code fields are provenance only: the port uses
+# weights=None, local config/tokenizer, trust_remote_code=False and strict full state.
+schema_version: model-assets-0.1.0
+status: draft
+family: cxr_clip
+variant: resnet50
+checkpoint_artifact: r50_m.tar
+source_commit: 31188857cc5e892c22c731b176080eb5d4484cf2
+official_source_sha256:
+  cxrclip/model/clip.py: 155048fdf48bc9ea142e2608e0d51bd1aecd222fc4179b091d54c6f03c09fa6e
+  cxrclip/model/modules/__init__.py: 377e15d05024287f22eae1bd99117831a2891066fd72b25588883ad8e806cbf5
+  cxrclip/model/modules/image_encoder.py: a30f082fa0a48e8527cec511fd3a3d0790813846923e5407254707f584c9a080
+  cxrclip/model/modules/text_encoder.py: 9d65b0c8e1dbdc7e5282e62fcdeba4ae38f653c9aaa378257a14749b94b4802e
+  cxrclip/model/modules/projection.py: 5220744043a2de3594738a0f0a00faa526db56e9c2efc13a43c1dafbd359152e
+  cxrclip/data/data_utils.py: 7e4e031d6196e5c24034bab25a44d5e2e0cceeaad4541e871e2ede177490142a
+  cxrclip/data/datasets/image_classification.py: 88b24e771d8ed708c72eeb8701060fdd157d671dcc37d231e970041363ed0aa1
+  cxrclip/evaluator.py: 9226c659d32ba706f7307dea1fc49eb4d7fadabcab6552dd6f9f1b951b4c5255
+  configs/transform/default.yaml: bfaae0fba26a134ed230d4693955bc6404c4424b0ab40d478906c948304caf23
+  configs/model/clip_resnet_clinical.yaml: 98368d019d88dbe0d0b5c6719fab88448a2aa9af5bad1d7fa5f7f75853989053
+  configs/tokenizer/clinical_bert.yaml: 919dbe52f88b3b2a1140e3e6c2ca70489d4707302abb7230922e04a50397f4c7
+  configs/train.yaml: 7c48f89abe8665806bcbe33f5f26645d2c1b38f6bd1f60b444b0df26dddbc1d7
+source_dir: /REPLACE/staged/sources/cxr_clip
+asset_root: /REPLACE/staged/assets/cxr_clip
+text_encoder_id: emilyalsentzer/Bio_ClinicalBERT
+text_encoder_revision: null
+text_encoder_dir: text_encoder
+files:
+  text_encoder/config.json: REPLACE_WITH_ACTUAL_64_HEX_SHA256
+  text_encoder/tokenizer_config.json: REPLACE_WITH_ACTUAL_64_HEX_SHA256
+  text_encoder/vocab.txt: REPLACE_WITH_ACTUAL_64_HEX_SHA256
+preprocessing_profile: cxr_clip_resnet_rgb_resize224_centercrop_imagenet
+labels:
+- Atelectasis
+- Cardiomegaly
+- Consolidation
+- Edema
+- Pleural Effusion
+probability_method: binary_prompt_softmax
+text_max_length: 256
+prompts:
+  Atelectasis:
+  - No Atelectasis
+  - Atelectasis
+  Cardiomegaly:
+  - No Cardiomegaly
+  - Cardiomegaly
+  Consolidation:
+  - No Consolidation
+  - Consolidation
+  Edema:
+  - No Edema
+  - Edema
+  Pleural Effusion:
+  - No Pleural Effusion
+  - Pleural Effusion
+checkpoint_config_verified: false
+model_config:
+  name: clip_custom
+  temperature: 0.07
+  image_encoder:
+    source: torchvision
+    name: resnet
+    pretrained: true
+  text_encoder:
+    source: huggingface
+    name: emilyalsentzer/Bio_ClinicalBERT
+    pretrained: true
+    gradient_checkpointing: false
+    pooling: eos
+    cache_dir: huggingface/
+    trust_remote_code: true
+    mlm_head: true
+  projection_head:
+    name: linear
+    dropout: 0.1
+    proj_dim: 512

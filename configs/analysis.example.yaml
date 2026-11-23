@@ -1,0 +1,61 @@
+schema_version: analysis-protocol-0.1.0
+status: frozen
+purpose: development_engineering
+independent_external_claim: false
+benchmark_version: 0.1.0-example-engineering-only
+labels:
+  - Atelectasis
+  - Cardiomegaly
+  - Consolidation
+  - Edema
+  - Pleural Effusion
+probabilities: true
+calibration:
+  bins: 10
+bootstrap:
+  iterations: 1000
+  seed: 42
+  confidence_level: 0.95
+  min_groups: 5
+  min_class_groups: 2
+  min_usable_fraction: 0.8
+support:
+  min_samples: 10
+  min_class_count: 2
+selective:
+  confidence: distance_from_decision_threshold
+  min_samples: 10
+  min_class_count: 2
+  decision_thresholds:
+    Atelectasis: 0.5
+    Cardiomegaly: 0.5
+    Consolidation: 0.5
+    Edema: 0.5
+    Pleural Effusion: 0.5
+paired:
+  metric: auroc
+  epsilon: 0.000001
+# All numbers are illustrative engineering choices, not clinical thresholds.
+# Empty decision_rules produce INSUFFICIENT_EVIDENCE audit states.
+decision_rules: {}
+# Optional inputs are interpreted only by an explicitly executed analysis.
+subgroup_metadata: null
+reference_run: null
+external_runs: {}
+label_maps_reviewed: false
+paired_runs: {}
+repeat_runs: []
+# subgroup_metadata:
+#   path: metadata/public-groups.jsonl
+#   allowed_values:
+#     acquisition_site: [site_a, site_b]
+# reference_run: predictions/reference
+# external_runs:
+#   site_a: predictions/external-a
+# label_maps_reviewed: true
+# paired_runs:
+#   marker_removed:
+#     run_dir: predictions/marker-removed
+#     kind: shortcuts
+#     validated: true
+#     preserves_target: true
