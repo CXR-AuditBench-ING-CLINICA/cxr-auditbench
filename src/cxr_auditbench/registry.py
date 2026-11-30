@@ -14,6 +14,9 @@ import yaml
 LINEAGE_STATES = {
     "TRAIN", "PRETRAIN_DEVELOPMENT", "REPORTED_TEST", "EXTERNAL_ELIGIBLE", "UNKNOWN"
 }
+LINEAGE_EVIDENCE_GRANULARITIES = {
+    "checkpoint_specific", "publication_family", "unknown",
+}
 RECORD_STATES = {"candidate", "metadata_reviewed", "ready"}
 DOI_PATTERN = re.compile(r"^10\.\d{4,9}/\S+$", re.IGNORECASE)
 SHA256_PATTERN = re.compile(r"^[0-9a-fA-F]{64}$")
@@ -186,7 +189,7 @@ def load_registry(root: Path | str) -> Registry:
     relative = "registry/lineage.csv"
     required = {
         "model_id", "dataset_id", "checkpoint_id", "dataset_version",
-        "lineage_state", "evidence_source", "evidence_note",
+        "lineage_state", "evidence_source", "evidence_note", "evidence_granularity",
     }
     try:
         with (root / relative).open(newline="", encoding="utf-8") as stream:
@@ -210,8 +213,11 @@ def load_registry(root: Path | str) -> Registry:
                 registry.lineage[pair] = row
                 if row["lineage_state"] not in LINEAGE_STATES:
                     registry.issue("invalid_lineage_state", path, row["lineage_state"])
-                elif row["lineage_state"] != "UNKNOWN" and (
+                if row["evidence_granularity"] not in LINEAGE_EVIDENCE_GRANULARITIES:
+                    registry.issue("invalid_lineage_evidence_granularity", path, row["evidence_granularity"])
+                if row["lineage_state"] != "UNKNOWN" and (
                     not row["evidence_source"] or not row["evidence_note"]
+                    or row["evidence_granularity"] == "unknown"
                 ):
                     registry.issue("missing_lineage_evidence", path, str(pair))
     except (OSError, ValueError, csv.Error) as error:
@@ -251,6 +257,11 @@ def external_eligibility(registry: Registry, model_id: str, dataset_id: str) -> 
     relation = registry.lineage[(model_id, dataset_id)]
     if relation["lineage_state"] != "EXTERNAL_ELIGIBLE":
         block("lineage_not_external", f"Recorded lineage state: {relation['lineage_state']}.")
+    if relation["evidence_granularity"] != "checkpoint_specific":
+        block(
+            "lineage_evidence_not_checkpoint_specific",
+            "Publication-family evidence cannot establish the exact checkpoint lineage required for external eligibility.",
+        )
     known_sources = model.get("known_training_or_pretraining_sources", [])
     if isinstance(known_sources, list) and any(
         isinstance(source, dict) and source.get("dataset_id") == dataset_id
@@ -354,6 +365,7 @@ def external_eligibility(registry: Registry, model_id: str, dataset_id: str) -> 
         "model_id": model_id,
         "dataset_id": dataset_id,
         "lineage_state": relation["lineage_state"],
+        "lineage_evidence_granularity": relation["evidence_granularity"],
         "eligible": not blockers,
         "blockers": blockers,
     }

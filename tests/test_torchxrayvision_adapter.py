@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import importlib.util
 from pathlib import Path
 import tempfile
 import unittest
@@ -14,6 +15,11 @@ from cxr_auditbench.adapters.torchxrayvision import (
     output_mapping_sha256,
     preprocess_xrv_png16,
     validate_output_mapping,
+)
+
+
+HAS_PREPROCESSING_DEPS = all(
+    importlib.util.find_spec(name) is not None for name in ("numpy", "torch")
 )
 
 
@@ -43,6 +49,7 @@ class TorchXRayVisionAdapterTests(unittest.TestCase):
                 label_map_reviewed=True, label_map_sha256="a" * 64,
             )
 
+    @unittest.skipUnless(HAS_PREPROCESSING_DEPS, "Install the inference extra for PNG tensor preprocessing.")
     def test_png16_preprocessing_maps_endpoints_to_xrv_range(self):
         path = self.root / "generated.png"
         with Image.new("I;16", (2, 2)) as image:
@@ -54,6 +61,7 @@ class TorchXRayVisionAdapterTests(unittest.TestCase):
         self.assertAlmostEqual(float(tensor.min()), -1024.0, places=4)
         self.assertAlmostEqual(float(tensor.max()), 1024.0, places=4)
 
+    @unittest.skipUnless(HAS_PREPROCESSING_DEPS, "Install the inference extra for PNG tensor preprocessing.")
     def test_png16_preprocessing_rejects_wrong_hash_and_rectangular_input(self):
         path = self.root / "generated.png"
         with Image.new("I;16", (3, 2)) as image:

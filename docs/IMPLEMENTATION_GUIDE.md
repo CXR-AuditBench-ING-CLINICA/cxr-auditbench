@@ -36,7 +36,7 @@ Contrato de tarea y protocolo versionado, con objetivos primarios, criterios de 
 
 ### Cómo lo hacemos
 
-La unidad de linaje es el checkpoint, no solo el nombre del modelo. Se comparan las fuentes de entrenamiento, preentrenamiento, validación, selección y pruebas reportadas con la versión exacta del dataset candidato. Se conserva la fuente de cada dato y se registra cualquier incertidumbre.
+La unidad de linaje es el checkpoint, no solo el nombre del modelo. **registry/lineage.csv** separa el estado de linaje del alcance de la evidencia: `checkpoint_specific` solo se usa cuando la evidencia identifica ese checkpoint; `publication_family` identifica evidencia que habla del modelo o publicación sin probar el binario exacto; `unknown` mantiene explícita la falta de evidencia. La elegibilidad externa exige `checkpoint_specific`. Se comparan las fuentes de entrenamiento, preentrenamiento, validación, selección y pruebas reportadas con la versión exacta del dataset candidato. Se conserva la fuente de cada dato y se registra cualquier incertidumbre.
 
 ### Por qué
 
@@ -66,6 +66,8 @@ Registros con fuentes verificables, un mapa canónico revisado y una matriz que 
 ### Cómo lo hacemos
 
 Cada adaptador implementa un contrato común. La inferencia produce predicciones una vez; las métricas y los análisis por subgrupo se recalculan desde ese resultado cacheado. Cada suite declara cohorte elegible, comparación o transformación, métrica, incertidumbre, validación de la intervención y límites de interpretación.
+
+El runner de inferencia solo admite hosts Linux. Crea un manifiesto `running` antes de producir predicciones y publica el manifiesto `complete` al final; un directorio interrumpido no se reanuda y no es válido para el analizador, que exige una ejecución completa. La recuperación actual consiste en conservar el directorio para auditoría y lanzar una nueva ejecución en un destino nuevo; la recuperación automática sigue pendiente.
 
 Primero se completa un recorrido vertical pequeño: un checkpoint, un dataset elegible y una suite. Después se amplían modelos, datasets y suites de forma incremental. No se asume que todas las combinaciones sean ejecutables ni válidas.
 

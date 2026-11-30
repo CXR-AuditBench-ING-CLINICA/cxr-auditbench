@@ -418,8 +418,12 @@ def run_engineering(
 
     Patient, study and image keys are local HMAC pseudonyms. Input paths are not
     written to prediction tables, reports or manifests. An existing output is
-    never overwritten. Failed runs retain a sanitized failure record.
+    never overwritten. Failed runs retain a sanitized failure record. Execution
+    is supported only on Linux; incomplete runs are not resumable and are never
+    accepted by the downstream analysis loader.
     """
+    if platform.system() != "Linux":
+        raise EngineeringRunError("Engineering inference is supported only on Linux compute hosts.")
     try:
         output_dir = Path(output_dir)
         if output_dir.exists() or output_dir.is_symlink():
