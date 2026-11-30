@@ -227,7 +227,7 @@ class OfflinePipelineTests(unittest.TestCase):
         self.assertEqual(metrics["reproducibility"]["n_repeats"], 2)
         evidence = json.loads((self.output / "evidence.json").read_text())
         repeated = {item["metric"]: item for item in evidence if item["dimension"] == "reproducibility"}
-        self.assertAlmostEqual(repeated["rpd_median_absolute_drift"]["estimate"], 0.1)
+        self.assertAlmostEqual(repeated["rpd_median_absolute_drift"]["estimate"], 0.05)
         self.assertAlmostEqual(repeated["max_absolute_drift"]["estimate"], 0.1)
         self.assertIsNone(repeated["max_absolute_drift"]["lower_95_ci"])
         provenance = json.loads((self.output / "provenance.json").read_text())

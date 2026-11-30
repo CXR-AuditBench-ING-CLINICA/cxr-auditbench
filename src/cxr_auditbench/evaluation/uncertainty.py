@@ -39,6 +39,32 @@ def _clusters(group_ids, labels):
     return [groups[key] for key in sorted(groups)]
 
 
+def _study_order(study_ids, name):
+    """Validate an ordered, unique study-key sequence without exposing its values."""
+    identifiers = _ordered_values(study_ids, name)
+    keys = []
+    seen = set()
+    for identifier in identifiers:
+        if not (
+            (isinstance(identifier, str) and identifier.strip())
+            or type(identifier) is int
+        ):
+            raise ValueError("Study identifiers must be nonempty strings or integers.")
+        key = (type(identifier).__name__, identifier)
+        if key in seen:
+            raise ValueError("Study identifiers must identify unique rows.")
+        seen.add(key)
+        keys.append(key)
+    return identifiers, tuple(keys)
+
+
+def _score_order(reference_keys, model_keys):
+    if len(reference_keys) != len(model_keys) or set(reference_keys) != set(model_keys):
+        raise ValueError("Each model must provide exactly one score for every reference study.")
+    model_index = {key: index for index, key in enumerate(model_keys)}
+    return tuple(model_index[key] for key in reference_keys)
+
+
 def _score_index_groups(scores):
     """Pre-sort row indices into tied score groups for weighted AUC draws."""
     ordered = sorted(range(len(scores)), key=scores.__getitem__)
@@ -164,18 +190,20 @@ def bootstrap_binary(
 
 
 def bootstrap_paired_macro_auroc(
-    y_true_by_label, scores_a_by_label, scores_b_by_label, study_ids, group_ids, *,
+    y_true_by_label, scores_a_by_label, scores_b_by_label,
+    study_ids, model_a_study_ids, model_b_study_ids, group_ids, *,
     label_names, model_a_id, model_b_id, iterations=2000, seed=0,
     confidence_level=0.95, min_groups, min_class_groups, min_usable_fraction,
 ) -> dict:
     """Estimate a paired macro-AUROC difference with a patient-cluster bootstrap.
 
-    Each mapping contains one binary vector per prespecified label, with one
-    row per study in the supplied shared study_ids order. The caller is
-    responsible for aligning both score matrices to that order. The same
-    patient clusters and sampled study rows are used for both models. Labels
-    are equally weighted in the macro average; studies are equally weighted
-    within a label. Study and patient identifiers are never returned.
+    Each reference-label vector is ordered by study_ids. Each model score
+    vector is ordered by that model's corresponding study-ID vector; this
+    function validates a one-to-one key match and reorders the scores to the
+    reference order before calculating the paired contrast. The same patient
+    clusters and sampled study rows are used for both models. Labels are
+    equally weighted in the macro average; studies are equally weighted within
+    a label. Study and patient identifiers are never returned.
 
     Support thresholds are required arguments so a study cannot silently rely
     on generic software defaults for its confirmatory evidence rule. At least
@@ -201,40 +229,39 @@ def bootstrap_paired_macro_auroc(
         if not isinstance(values, Mapping) or set(values) != set(names):
             raise ValueError(f"{argument} must contain exactly the declared label names.")
 
+    ordered_study_ids, reference_keys = _study_order(study_ids, "study_ids")
+    _, model_a_keys = _study_order(model_a_study_ids, "model_a_study_ids")
+    _, model_b_keys = _study_order(model_b_study_ids, "model_b_study_ids")
+    order_a = _score_order(reference_keys, model_a_keys)
+    order_b = _score_order(reference_keys, model_b_keys)
+
     labels_by_name, scores_a, scores_b = {}, {}, {}
     score_groups_a, score_groups_b = {}, {}
     expected_n = None
     for name in names:
         labels_a, values_a = binary_inputs(y_true_by_label[name], scores_a_by_label[name])
         labels_b, values_b = binary_inputs(y_true_by_label[name], scores_b_by_label[name])
-        if labels_a != labels_b or len(labels_a) != len(values_a) or len(labels_a) != len(values_b):
-            raise ValueError("Both models must have aligned labels and scores for every study.")
+        if labels_a != labels_b:
+            raise ValueError("Both models must use the same reference labels for every study.")
+        if (
+            len(labels_a) != len(ordered_study_ids)
+            or len(values_a) != len(model_a_keys)
+            or len(values_b) != len(model_b_keys)
+        ):
+            raise ValueError("Reference labels and model score keys must identify the same study cohort.")
         if expected_n is None:
             expected_n = len(labels_a)
         elif len(labels_a) != expected_n:
-            raise ValueError("Every declared label must use the same study cohort and row order.")
+            raise ValueError("Every declared label must use the same reference study cohort.")
         labels_by_name[name] = labels_a
-        scores_a[name] = values_a
-        scores_b[name] = values_b
-        score_groups_a[name] = _score_index_groups(values_a)
-        score_groups_b[name] = _score_index_groups(values_b)
+        scores_a[name] = tuple(values_a[index] for index in order_a)
+        scores_b[name] = tuple(values_b[index] for index in order_b)
+        score_groups_a[name] = _score_index_groups(scores_a[name])
+        score_groups_b[name] = _score_index_groups(scores_b[name])
     if not expected_n:
         raise ValueError("At least one paired study is required.")
-
-    ordered_study_ids = _ordered_values(study_ids, "study_ids")
     if len(ordered_study_ids) != expected_n:
-        raise ValueError("study_ids must contain one identifier per paired study.")
-    seen_studies = set()
-    for identifier in ordered_study_ids:
-        if not (
-            (isinstance(identifier, str) and identifier.strip())
-            or type(identifier) is int
-        ):
-            raise ValueError("Study identifiers must be nonempty strings or integers.")
-        key = (type(identifier).__name__, identifier)
-        if key in seen_studies:
-            raise ValueError("study_ids must identify unique rows.")
-        seen_studies.add(key)
+        raise ValueError("study_ids must contain one identifier per reference study.")
 
     clusters = _clusters(group_ids, labels_by_name[names[0]])
     positive_integer(iterations, "iterations", minimum=2000)
@@ -352,7 +379,7 @@ def bootstrap_paired_macro_auroc(
         "resampling_unit": "patient",
         "cluster_sampling": "uniform_with_replacement_unstratified",
         "statistic_weighting": "study_within_label_equal_label_macro",
-        "pairing": "shared_study_id_order_caller_verified; same_patient_draws_and_study_rows_for_both_models",
+        "pairing": "study_id_keyed_one_to_one; same_patient_draws_and_reference_rows_for_both_models",
         "iterations_requested": iterations,
         "iterations_attempted": attempted,
         "seed": seed,

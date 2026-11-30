@@ -126,6 +126,11 @@ class RunnerContractsTests(unittest.TestCase):
             self.fixture.save()
             with self.assertRaises(EngineeringRunError):
                 from cxr_auditbench.inference import run_engineering
-                run_engineering(self.fixture.config_path, self.fixture.location_path, self.fixture.root / "not-present.pt", self.fixture.root, self.fixture.output, self.fixture.key)
+                run_engineering(
+                    self.fixture.config_path, self.fixture.location_path,
+                    self.fixture.root / "not-present.pt", self.fixture.root,
+                    self.fixture.output, self.fixture.key,
+                    approved_protocol_sha256=hashlib.sha256(self.fixture.config_path.read_bytes()).hexdigest(),
+                )
             model.assert_not_called()
         self.assertFalse(self.fixture.output.exists())

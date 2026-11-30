@@ -94,7 +94,7 @@ Los valores vacíos de `targets` en otros índices significan que no se debe asi
 
 Hay una distinción crítica para calibración: el `forward` oficial aplica sigmoid y, si encuentra `op_threshs`, reescala el resultado para llevar ese umbral operativo a 0.5. Esa salida no debe reportarse como probabilidad cruda ni usarse como score de calibración del modelo.
 
-El adaptador debe extraer los logits de la cabeza clasificadora antes de esa reescala y guardar `sigmoid(logit)` como score en [0, 1] con semántica `uncalibrated_sigmoid_raw_logit`. Son scores del modelo sin recalibrar; no se debe afirmar que son probabilidades calibradas. El orden exportado será el del contrato canónico del runner y cada columna debe quedar ligada al `label_map_sha256`.
+El adaptador debe extraer los logits de la cabeza clasificadora antes de esa reescala y guardar `sigmoid(logit)` como score en [0, 1] con semántica `uncalibrated_sigmoid_raw_logit`. Son scores del modelo sin recalibrar; no se debe afirmar que son probabilidades calibradas. El orden exportado será el del contrato canónico del runner y cada columna debe quedar ligada al `label_map_sha256`. El hash del mapa XRV se calcula sobre JSON UTF-8 canónico con `schema_version: xrv-output-map-0.1.0`, el orden `labels` explícito y `native_label_by_output`, serializado con claves ordenadas y separadores `,` y `:`; no basta con declarar una cadena hexadecimal. El mapeo debe ser one-to-one.
 
 ### Preprocesamiento de imagen
 

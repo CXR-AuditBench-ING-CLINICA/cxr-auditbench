@@ -11,6 +11,7 @@ from PIL import Image
 
 from cxr_auditbench.adapters.torchxrayvision import (
     TorchXRayVisionError,
+    output_mapping_sha256,
     preprocess_xrv_png16,
     validate_output_mapping,
 )
@@ -25,9 +26,10 @@ class TorchXRayVisionAdapterTests(unittest.TestCase):
     def test_output_map_requires_review_and_preserves_requested_order(self):
         labels = ["Consolidation", "Atelectasis"]
         mapping = {"Atelectasis": "Atelectasis", "Consolidation": "Consolidation"}
+        mapping_sha256 = output_mapping_sha256(labels, mapping)
         self.assertEqual(
             validate_output_mapping(
-                labels, mapping, label_map_reviewed=True, label_map_sha256="a" * 64,
+                labels, mapping, label_map_reviewed=True, label_map_sha256=mapping_sha256,
             ),
             ("Consolidation", "Atelectasis"),
         )

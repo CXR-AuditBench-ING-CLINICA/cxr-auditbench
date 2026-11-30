@@ -49,6 +49,7 @@ def _run_engineering(args: argparse.Namespace) -> int:
         result = run_engineering(
             args.config, args.location, args.checkpoint,
             args.source_dir, args.output, args.key_file,
+            approved_protocol_sha256=args.approved_protocol_sha256,
         )
     except EngineeringRunError as error:
         if args.format == "json":
@@ -164,6 +165,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     engineering.add_argument("--source-dir", type=Path, default=Path("checkpoints/chexzero-source/pinned"))
     engineering.add_argument("--output", type=Path, required=True)
     engineering.add_argument("--key-file", type=Path, default=Path("data/pseudonym.key"))
+    engineering.add_argument(
+        "--approved-protocol-sha256", required=True,
+        help="Exact protocol.yaml SHA-256 returned by protocol validate; checked before reading location or weights.",
+    )
     engineering.add_argument("--format", choices=("text", "json"), default="text")
     engineering.add_argument("--execute", action="store_true", help="Explicitly execute on the intended compute host; omitted by preparation commands.")
     compare = run_actions.add_parser("compare", help="Compare repeatability of completed engineering evidence.")

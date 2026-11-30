@@ -118,7 +118,7 @@ class PairedMacroAurocBootstrapTests(unittest.TestCase):
         scores_b = {"A": [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8]}
         study_ids = [f"study-{index}" for index in range(8)]
         patient_ids = [f"patient-{index // 2}" for index in range(8)]
-        return labels, scores_a, scores_b, study_ids, patient_ids
+        return labels, scores_a, scores_b, study_ids, study_ids, study_ids, patient_ids
 
     def test_paired_delta_is_deterministic_and_patient_ids_are_not_exported(self):
         inputs = self.fixture()

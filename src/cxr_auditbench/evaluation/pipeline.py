@@ -365,8 +365,13 @@ def analyze_run(run_dir: Path, protocol_path: Path, output_dir: Path) -> dict:
             for manifest in repeated["runtime_manifest"]:
                 provenance["input_manifests"].append({"role": "repeat:" + str(manifest["run_index"]), "sha256": manifest["manifest_sha256"]})
             for metric in ("rpd_median_absolute_drift", "max_absolute_drift"):
-                value = max(item[metric] for item in repeated["comparisons"])
-                evidence.append(_entry(protocol, "reproducibility", metric, "all", value, repeated["n_studies"], rationale="Maximum across repeat comparisons to the first listed run; RPD aggregates each comparison's median absolute score drift. No uncertainty interval was estimated."))
+                value = repeated["aggregate"][metric]
+                rationale = (
+                    "Median absolute score drift pooled across study-label pairs and all declared repeats against the first run."
+                    if metric == "rpd_median_absolute_drift"
+                    else "Maximum absolute score drift across study-label pairs and all declared repeats against the first run."
+                )
+                evidence.append(_entry(protocol, "reproducibility", metric, "all", value, repeated["n_studies"], rationale=rationale + " No uncertainty interval was estimated."))
         else:
             metrics["reproducibility"] = {"status": "insufficient_evidence", "reason": "completed_repeat_runs_not_supplied_or_unavailable"}
             for metric in ("rpd_median_absolute_drift", "max_absolute_drift"):

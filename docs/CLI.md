@@ -83,7 +83,7 @@ Preparar un bundle Bash, Slurm o PBS después de completar el perfil y cambiar s
       --profile configs/hpc/site.yaml \
       --output outputs/hpc/site-prepared
 
-Los perfiles de ejemplo siguen en template y se rechazan mientras tengan placeholders. Ninguno de estos preparadores se conecta al centro ni envía trabajos. Todas las salidas requieren directorios nuevos.
+El perfil `hpc-profile-0.2.0` requiere `approved_protocol_sha256`, calculado sobre los bytes exactos de `protocol.yaml`. Obténlo con `cxr-auditbench protocol validate --config /REMOTE/protocol.yaml` y copia el campo `protocol_sha256`. El script remoto compara ese hash antes de crear resultados o abrir datos; el comando de ejecución vuelve a comprobarlo antes de leer la ubicación o cargar pesos. Los perfiles de ejemplo siguen en template y se rechazan mientras tengan placeholders. Ninguno de estos preparadores se conecta al centro ni envía trabajos. Todas las salidas requieren directorios nuevos.
 
 ## Ejecución futura y manual en el supercomputador
 
@@ -92,6 +92,7 @@ Estos comandos se documentan para el usuario; no se ejecutan durante la entrega 
     cxr-auditbench run engineering --execute \
       --config /REMOTE/protocol.yaml --location /REMOTE/location.json \
       --checkpoint /REMOTE/checkpoint.pt --source-dir /REMOTE/pinned-source \
+      --approved-protocol-sha256 <protocol_sha256> \
       --key-file /PRIVATE/pseudonym.key --output /REMOTE/runs/new-run
 
     cxr-auditbench evaluate run --execute \

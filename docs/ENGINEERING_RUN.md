@@ -16,6 +16,8 @@ Los scores son las estimaciones de softmax positivo/negativo sin factor de escal
 
 run_engineering recibe rutas para configuración, conexión local del dataset, checkpoint, fuente oficial, directorio nuevo de resultados y clave privada de pseudónimos. El directorio de resultados debe ser nuevo; un directorio existente no se sobrescribe.
 
+La CLI además requiere `--approved-protocol-sha256`: es el SHA-256 de los bytes exactos del protocolo congelado, obtenido con `protocol validate`. Se compara antes de abrir la ubicación del dataset o construir/cargar el modelo. Cambiar un byte requiere revisar y aprobar el nuevo digest.
+
 Instalar las dependencias opcionales:
 
     uv sync --frozen --extra inference
@@ -28,6 +30,7 @@ Ejecutar desde la raíz:
     uv run --no-sync cxr-auditbench run engineering \
       --config configs/chexzero-chexpert-valid-engineering.yaml \
       --checkpoint checkpoints/chexzero/best_64_0.0001_original_16000_0.861.pt \
+      --approved-protocol-sha256 <protocol_sha256> \
       --output runs/chexzero-valid-engineering-01
 
 La conexión local y la fuente del modelo usan las rutas predeterminadas documentadas. Para otra instalación se proporcionan --location y --source-dir. No se usa clip.load ni se descargan pesos base adicionales: el modelo se construye desde el checkpoint completo con torch.load(weights_only=True).

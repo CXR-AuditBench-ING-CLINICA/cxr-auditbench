@@ -42,7 +42,7 @@ La verificación establece consistencia con el manifiesto suministrado. No auten
 
 ## 📐 Diferencias calculadas
 
-Para cada repetición se forma el vector de diferencias absolutas entre puntuaciones del mismo estudio y etiqueta respecto a la primera ejecución. **RPD** es el nombre operativo de este proyecto para la mediana de ese vector; se expresa en unidades de puntuación y no es un porcentaje relativo.
+Para cada repetición se forma el vector de diferencias absolutas entre puntuaciones del mismo estudio y etiqueta respecto a la primera ejecución. **RPD** es la mediana de las diferencias estudio-etiqueta agrupadas sobre todas las repeticiones declaradas; se expresa en unidades de puntuación y no es un porcentaje relativo. El máximo se calcula sobre ese mismo conjunto. Se conserva además el resumen independiente de cada repetición.
 
 | Campo por repetición | Definición |
 | --- | --- |
@@ -52,7 +52,7 @@ Para cada repetición se forma el vector de diferencias absolutas entre puntuaci
 | `n_differences` | Número de puntuaciones numéricamente diferentes, sin tolerancia ni redondeo previo |
 | `n_compared_scores` | Número de estudios por número de etiquetas |
 
-No se promedian las repeticiones entre sí. Una diferencia cero describe igualdad numérica en esos artefactos bajo las condiciones comprobadas. Los tiempos de `runtime_manifest` proceden de los manifiestos; el comparador no mide nuevamente la inferencia. El resultado incluye sus hashes y ordinales de ejecución, sin copiar identificadores de observaciones. `uncertainty.status` es `not_estimated`.
+La salida `aggregate` representa conjuntamente todas las diferencias de todos los repeats respecto a la primera ejecución; `comparisons` conserva los resúmenes por repetición. Una diferencia cero describe igualdad numérica en esos artefactos bajo las condiciones comprobadas. Los tiempos de `runtime_manifest` proceden de los manifiestos; el comparador no mide nuevamente la inferencia. El resultado incluye sus hashes y ordinales de ejecución, sin copiar identificadores de observaciones. `uncertainty.status` es `not_estimated`. OTRI no está implementado; requiere una definición y validación separadas para intervenciones contrafactuales.
 
 ```mermaid
 flowchart LR

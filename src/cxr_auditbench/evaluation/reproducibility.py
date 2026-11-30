@@ -218,8 +218,7 @@ def _studies(snapshot: bytes, manifest: dict) -> tuple[dict, dict]:
     return predictions, metadata
 
 
-def _summary(reference: dict, repeated: dict, labels: list[str]) -> dict:
-    differences = [abs(repeated[case][label] - reference[case][label]) for case in sorted(reference) for label in labels]
+def _summary_differences(differences: list[float]) -> dict:
     _required(all(isfinite(value) for value in differences), "Prediction drift exceeds finite numeric support.")
     ordered = sorted(differences)
     count = len(ordered)
@@ -234,6 +233,14 @@ def _summary(reference: dict, repeated: dict, labels: list[str]) -> dict:
         "n_differences": sum(value != 0 for value in ordered),
         "n_compared_scores": count,
     }
+
+
+def _summary(reference: dict, repeated: dict, labels: list[str]) -> tuple[dict, list[float]]:
+    differences = [
+        abs(repeated[case][label] - reference[case][label])
+        for case in sorted(reference) for label in labels
+    ]
+    return _summary_differences(differences), differences
 
 
 def compare_engineering_runs(run_dirs: Sequence[Path]) -> dict:
@@ -251,7 +258,7 @@ def compare_engineering_runs(run_dirs: Sequence[Path]) -> dict:
     try:
         directories = tuple(Path(directory).resolve() for directory in run_dirs)
         _required(len(set(directories)) == len(directories), "Each repeat must use a distinct run directory.")
-        runtime_manifest, comparisons = [], []
+        runtime_manifest, comparisons, aggregate_differences = [], [], []
         run_keys = set()
         reference_identity, reference_predictions, reference_metadata = None, None, None
         for index, directory in enumerate(directories):
@@ -278,10 +285,12 @@ def compare_engineering_runs(run_dirs: Sequence[Path]) -> dict:
                     metadata == reference_metadata,
                     "Runs have different study case sets, observation metadata or reference labels.",
                 )
-                comparisons.append(dict(
-                    reference_run_index=0, run_index=index,
-                    **_summary(reference_predictions, predictions, identity["task"]["primary_native_labels"]),
-                ))
+                summary, differences = _summary(
+                    reference_predictions, predictions,
+                    identity["task"]["primary_native_labels"],
+                )
+                aggregate_differences.extend(differences)
+                comparisons.append(dict(reference_run_index=0, run_index=index, **summary))
             runtime_manifest.append({
                 "run_index": index,
                 "manifest_sha256": hashlib.sha256(snapshot).hexdigest(),
@@ -297,6 +306,7 @@ def compare_engineering_runs(run_dirs: Sequence[Path]) -> dict:
             "cohort_sha256": reference_identity["cohort_sha256"],
             "artifact_integrity": "verified_against_each_manifest",
             "comparisons": comparisons,
+            "aggregate": _summary_differences(aggregate_differences),
             "runtime_manifest": runtime_manifest,
             "uncertainty": {"status": "not_estimated", "reason": "No resampling or confidence intervals were computed."},
             "claim_scope": "Descriptive numerical repeatability under matched development-engineering conditions; no clinical conclusion.",

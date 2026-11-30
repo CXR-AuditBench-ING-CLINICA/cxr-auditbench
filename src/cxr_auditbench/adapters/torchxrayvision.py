@@ -34,6 +34,34 @@ class TorchXRayVisionError(ValueError):
     """An adapter failure whose message contains no input paths or IDs."""
 
 
+def output_mapping_sha256(
+    labels: Sequence[str], native_label_by_output: Mapping[str, str],
+) -> str:
+    """Fingerprint the canonical output order and its unique native-label map."""
+    if (
+        isinstance(labels, (str, bytes)) or not isinstance(labels, Sequence)
+        or not labels or len(labels) > 18
+        or any(not isinstance(label, str) or not label.strip() for label in labels)
+        or len(set(labels)) != len(labels)
+        or not isinstance(native_label_by_output, Mapping)
+        or set(native_label_by_output) != set(labels)
+        or any(not isinstance(value, str) or not value.strip() for value in native_label_by_output.values())
+        or len(set(native_label_by_output.values())) != len(labels)
+    ):
+        raise TorchXRayVisionError("The output-label map must be complete and one-to-one.")
+    canonical = json.dumps(
+        {
+            "schema_version": "xrv-output-map-0.1.0",
+            "labels": list(labels),
+            "native_label_by_output": {
+                label: native_label_by_output[label] for label in labels
+            },
+        },
+        sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False,
+    ).encode("utf-8")
+    return hashlib.sha256(canonical).hexdigest()
+
+
 def validate_output_mapping(
     labels: Sequence[str], native_label_by_output: Mapping[str, str], *,
     label_map_reviewed: bool, label_map_sha256: str,
@@ -47,10 +75,13 @@ def validate_output_mapping(
         or not isinstance(native_label_by_output, Mapping)
         or set(native_label_by_output) != set(labels)
         or any(not isinstance(value, str) or not value.strip() for value in native_label_by_output.values())
+        or len(set(native_label_by_output.values())) != len(labels)
         or label_map_reviewed is not True
         or not isinstance(label_map_sha256, str) or not SHA256.fullmatch(label_map_sha256)
     ):
         raise TorchXRayVisionError("Freeze a reviewed, fingerprinted native-to-canonical output-label map.")
+    if output_mapping_sha256(labels, native_label_by_output) != label_map_sha256.lower():
+        raise TorchXRayVisionError("The reviewed output-label map does not match its frozen SHA-256.")
     return tuple(native_label_by_output[label] for label in labels)
 
 

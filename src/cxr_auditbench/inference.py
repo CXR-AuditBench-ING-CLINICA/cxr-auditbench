@@ -411,7 +411,8 @@ def _report(metrics: dict, counts: dict, model_id: str, score_semantics: str) ->
 
 def run_engineering(
     config_path: Path, location_path: Path, checkpoint_path: Path,
-    source_dir: Path, output_dir: Path, key_file: Path,
+    source_dir: Path, output_dir: Path, key_file: Path, *,
+    approved_protocol_sha256: str,
 ) -> dict:
     """Execute a frozen development protocol and save a new evidence directory.
 
@@ -428,7 +429,12 @@ def run_engineering(
     except (OSError, RuntimeError, ValueError):
         raise EngineeringRunError("Unable to inspect the new output directory safely.") from None
     try:
+        if not isinstance(approved_protocol_sha256, str) or not HASH.fullmatch(approved_protocol_sha256):
+            raise EngineeringRunError("An approved frozen-protocol SHA-256 is required before execution.")
         config, config_bytes = _read_mapping(Path(config_path), yaml_format=True)
+        actual_protocol_sha256 = hashlib.sha256(config_bytes).hexdigest()
+        if not hmac.compare_digest(actual_protocol_sha256, approved_protocol_sha256.lower()):
+            raise EngineeringRunError("The frozen protocol differs from its approved SHA-256.")
         _validate_config(config)
         canonical_config_bytes = json.dumps(
             config, sort_keys=True, separators=(",", ":"), ensure_ascii=True,

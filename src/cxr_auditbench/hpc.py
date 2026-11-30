@@ -14,7 +14,7 @@ import yaml
 from .registry import StrictSafeLoader
 
 
-PROFILE_SCHEMA = "hpc-profile-0.1.0"
+PROFILE_SCHEMA = "hpc-profile-0.2.0"
 MAX_PROFILE_BYTES = 128 * 1024
 PATH_KEYS = {
     "project_root", "python", "config", "location", "checkpoint", "source_dir",
@@ -26,6 +26,7 @@ RESOURCE_KEYS = {"cpus", "memory_gb", "walltime", "gpus", "partition", "account"
 IDENTIFIER = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
 DEVICE = re.compile(r"^(cpu|cuda(?::(0|[1-9][0-9]*))?)$")
 WALLTIME = re.compile(r"^([0-9]{1,4}):([0-5][0-9]):([0-5][0-9])$")
+SHA256 = re.compile(r"^[a-fA-F0-9]{64}$")
 
 
 class HPCPreparationError(ValueError):
@@ -66,13 +67,21 @@ def _load_profile(path: Path) -> tuple[dict, str]:
     except (OSError, RuntimeError, UnicodeError, ValueError, TypeError, yaml.YAMLError):
         raise HPCPreparationError("Unable to read a valid HPC profile.") from None
     _require(isinstance(profile, dict), "The HPC profile must be a mapping.")
-    required = {"schema_version", "status", "scheduler", "name", "device", "repeats", "paths", "resources"}
+    required = {
+        "schema_version", "status", "scheduler", "name", "device", "repeats",
+        "approved_protocol_sha256", "paths", "resources",
+    }
     _require(
         required.issubset(profile) and not set(profile) - required - {"cohort_format"},
         "The HPC profile contains missing or unsupported fields.",
     )
     _require(profile.get("schema_version") == PROFILE_SCHEMA, "Unsupported HPC profile schema.")
     _require(profile.get("status") == "ready", "Edit the profile and mark it ready before preparing jobs.")
+    _require(
+        isinstance(profile.get("approved_protocol_sha256"), str)
+        and SHA256.fullmatch(profile["approved_protocol_sha256"]) is not None,
+        "Supply the exact reviewed protocol.yaml SHA-256 before preparing a job.",
+    )
     _require(profile.get("scheduler") in ("bash", "slurm", "pbs"), "Choose bash, slurm or pbs explicitly.")
     _require(
         isinstance(profile.get("name"), str) and IDENTIFIER.fullmatch(profile["name"]) is not None,
@@ -156,6 +165,7 @@ def _script_body(profile: dict) -> str:
         "OUTPUT_ROOT": paths["output_root"], "KEY_FILE": paths["key_file"],
         "EXPECTED_DEVICE": profile["device"],
         "EXPECTED_COHORT_FORMAT": profile.get("cohort_format", "chexpert_csv"),
+        "APPROVED_PROTOCOL_SHA256": profile["approved_protocol_sha256"].lower(),
     }
     lines = [
         "set -euo pipefail", "umask 077", "",
@@ -176,15 +186,20 @@ def _script_body(profile: dict) -> str:
         "export HF_HUB_OFFLINE=1", "export TRANSFORMERS_OFFLINE=1", "export HF_DATASETS_OFFLINE=1",
         "export CUBLAS_WORKSPACE_CONFIG=:4096:8",
         "", '# Validate the remote protocol before creating experiment output.',
-        '"$PYTHON" - "$CONFIG" "$EXPECTED_DEVICE" ' + str(profile["resources"]["cpus"]) + ' "$EXPECTED_COHORT_FORMAT"' + " <<'CXR_PROTOCOL_CHECK'",
+        '"$PYTHON" - "$CONFIG" "$EXPECTED_DEVICE" ' + str(profile["resources"]["cpus"]) + ' "$EXPECTED_COHORT_FORMAT" "$APPROVED_PROTOCOL_SHA256"' + " <<'CXR_PROTOCOL_CHECK'",
         "import sys",
+        "import hashlib",
         "import yaml",
         "from cxr_auditbench.registry import StrictSafeLoader",
         "try:",
-        "    with open(sys.argv[1], encoding='utf-8') as stream:",
-        "        config = yaml.load(stream, Loader=StrictSafeLoader)",
+        "    with open(sys.argv[1], 'rb') as stream:",
+        "        snapshot = stream.read(256 * 1024 + 1)",
+        "    protocol_sha256 = hashlib.sha256(snapshot).hexdigest()",
+        "    config = yaml.load(snapshot.decode('utf-8'), Loader=StrictSafeLoader)",
         "    execution = config.get('execution', {})",
-        "    valid = (config.get('status') == 'frozen'",
+        "    valid = (len(snapshot) <= 256 * 1024",
+        "             and protocol_sha256 == sys.argv[5]",
+        "             and config.get('status') == 'frozen'",
         "             and config.get('purpose') == 'development_engineering'",
         "             and config.get('independent_external_claim') is False",
         "             and config.get('dataset', {}).get('format', 'chexpert_csv') == sys.argv[4]",
@@ -207,6 +222,7 @@ def _script_body(profile: dict) -> str:
             '"$PYTHON" -m cxr_auditbench run engineering --execute \\',
             '  --config "$CONFIG" --location "$LOCATION" \\',
             '  --checkpoint "$CHECKPOINT" --source-dir "$SOURCE_DIR" \\',
+            '  --approved-protocol-sha256 "$APPROVED_PROTOCOL_SHA256" \\',
             f'  --output "$OUTPUT_ROOT/{name}" --key-file "$KEY_FILE" --format json \\',
             f'  > "$OUTPUT_ROOT/{name}-summary.json"', "",
         ])
@@ -303,6 +319,7 @@ def prepare_hpc_bundle(profile_path: Path, destination: Path) -> dict:
         "load a model, inspect clinical data, create a GPU instance or submit work.\n\n"
         "Before launch, stage the repository, locked environment, frozen protocol, location JSON, "
         "authorized dataset, exact checkpoint and pinned source assets at the declared remote paths. "
+        "The profile pins the exact frozen protocol bytes by SHA-256, checked before location or weight access. "
         "The location example is a template and is not installed automatically. Do not copy credentials "
         "into this bundle. Scripts stay non-executable until a person deliberately invokes a shell or scheduler.\n\n"
         f"Scheduler: {profile['scheduler']}. Device declaration: {profile['device']}. "

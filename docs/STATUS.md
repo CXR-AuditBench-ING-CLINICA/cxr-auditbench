@@ -1,4 +1,21 @@
-# Estado del proyecto — 16 de noviembre de 2026
+# Actualización de auditoría — 30 de noviembre de 2026
+
+Esta sección incorpora la revisión técnica integral del 30 de noviembre de 2026, referida a `main` en `18107d5` y a `feat/padchest-benchmark-preparation` en `1be5557`. Resume evidencia transcrita de esa revisión; no representa una nueva ejecución del repositorio.
+
+- **Alcance:** se conserva la propuesta científica de tres fases y sus dimensiones multidimensionales. La comparación CheXzero–XRV en PadChest es el primer MVP, no el alcance total del proyecto.
+- **Estado del benchmark:** no hay una estimación primaria de PadChest y la revisión registra 0/24 pares modelo-dataset elegibles para una afirmación externa.
+- **Ingeniería:** la revisión registra 397/397 comprobaciones en Linux con dependencias CPU ampliadas. Son comprobaciones sintéticas/de software; no demuestran rendimiento clínico ni paridad de adaptadores.
+- **Identidad:** 12 hashes de pesos verifican identidad de archivos candidatos, no la equivalencia numérica de las rutas oficiales.
+- **Hallazgos en esa instantánea:** la revisión registró 18 abiertos: 1 P0, 12 P1, 4 P2 y 1 P3. Es la línea base anterior a las correcciones locales de abajo, no un conteo actualizado.
+- **Acceso:** según la evidencia revisada, el acceso PadChest seguía sin autorización documentada y la solicitud metadata-first no tenía constancia de envío. No se deben leer metadata ni imágenes hasta resolver los permisos.
+- **Resultados históricos:** las cifras de CheXpert provienen de la documentación del proyecto; los JSONL/manifests no estaban disponibles para recalcularlas independientemente.
+- **Remediación local posterior:** el bootstrap pareado alinea cada modelo por ID de estudio; el adaptador XRV verifica que el hash corresponda al mapa canónico one-to-one; la ejecución exige el SHA-256 aprobado de los bytes exactos del protocolo antes de leer la ubicación del dataset o cargar pesos; y la tarjeta agrega RPD sobre las diferencias estudio-etiqueta de todas las repeticiones.
+- **Validación pendiente:** no se ejecutaron pruebas después de estos cambios. La revisión técnica sigue como línea base; las correcciones necesitan revisión/validación sintética, y la inferencia PadChest continúa cerrada.
+- **Documentación:** se actualizaron el blueprint, la hoja de remediación y una copia nueva de la presentación para reflejar alcance, evidencia y puertas G1–G7. No se ejecutó inferencia ni se abrió la fase confirmatoria.
+
+El plan de remediación actualizado está en [REMEDIATION_ROADMAP_2026-11-30.md](REMEDIATION_ROADMAP_2026-11-30.md).
+
+## Registro de preparación — 16 de noviembre de 2026 (histórico)
 
 ## Alcance actual: preparación autorizada, benchmark sin ejecutar
 
