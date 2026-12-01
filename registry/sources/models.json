@@ -8,6 +8,7 @@
     {"source_id": "cz-paper", "url": "https://www.nature.com/articles/s41551-022-00936-9", "type": "primary_publication", "checked_on": "2026-11-09", "access_note": "Publisher-indexed methods retrieved; direct open redirected to unavailable identity endpoint."},
     {"source_id": "cz-readme", "url": "https://github.com/rajpurkarlab/CheXzero/blob/5c341db0fe0db2f663a2c136c7120a8b303f1d11/README.md", "type": "official_repository_file", "checked_on": "2026-11-09", "blob_sha": "e48ce1a94d35ff54c69eae14054459bafc07330f"},
     {"source_id": "cz-inference", "url": "https://github.com/rajpurkarlab/CheXzero/blob/5c341db0fe0db2f663a2c136c7120a8b303f1d11/zero_shot.py", "type": "official_repository_file", "checked_on": "2026-11-09"},
+    {"source_id": "cz-notebook", "url": "https://github.com/rajpurkarlab/CheXzero/blob/5c341db0fe0db2f663a2c136c7120a8b303f1d11/notebooks/zero_shot.ipynb", "type": "official_repository_file", "checked_on": "2026-11-30", "sha256": "fdc1a5a7819d0f9f8271e351d10264d5dd6fa5812f0f50ad8c4930bcf8f93ac4"},
     {"source_id": "cz-license", "url": "https://github.com/rajpurkarlab/CheXzero/blob/5c341db0fe0db2f663a2c136c7120a8b303f1d11/LICENSE", "type": "official_repository_license", "checked_on": "2026-11-09"},
     {"source_id": "mc-publication", "url": "https://aclanthology.org/2022.emnlp-main.256/", "type": "publisher_record", "checked_on": "2026-11-09"},
     {"source_id": "mc-paper", "url": "https://aclanthology.org/2022.emnlp-main.256.pdf", "type": "primary_publication", "checked_on": "2026-11-09"},
@@ -63,6 +64,41 @@
         "Model-initialization CLIP data provenance must be recorded.",
         "No binary or environment compatibility check performed.",
         "New datasets not documented here remain UNKNOWN rather than automatically eligible."
+      ]
+    },
+    {
+      "model_id": "chexzero_published_ensemble_10",
+      "review_status": "member_names_and_aggregation_documented_binary_assets_unverified",
+      "publication_doi": "10.1038/s41551-022-00936-9",
+      "official_repository": "https://github.com/rajpurkarlab/CheXzero",
+      "reviewed_code_commit": "5c341db0fe0db2f663a2c136c7120a8b303f1d11",
+      "checkpoint_candidates": [
+        {"artifact_name": "best_128_0.0002_original_15000_0.859.pt", "advertised_location": "https://drive.google.com/drive/folders/1makFLiEMbSleYltaRxw81aBhEDMpVwno", "artifact_sha256": null, "binary_access_verified": false, "source_ids": ["cz-readme", "cz-notebook"]},
+        {"artifact_name": "best_128_0.0002_original_8000_0.857.pt", "advertised_location": "https://drive.google.com/drive/folders/1makFLiEMbSleYltaRxw81aBhEDMpVwno", "artifact_sha256": null, "binary_access_verified": false, "source_ids": ["cz-readme", "cz-notebook"]},
+        {"artifact_name": "best_128_5e-05_original_22000_0.855.pt", "advertised_location": "https://drive.google.com/drive/folders/1makFLiEMbSleYltaRxw81aBhEDMpVwno", "artifact_sha256": null, "binary_access_verified": false, "source_ids": ["cz-readme", "cz-notebook"]},
+        {"artifact_name": "best_64_0.0001_original_16000_0.861.pt", "advertised_location": "https://drive.google.com/drive/folders/1makFLiEMbSleYltaRxw81aBhEDMpVwno", "artifact_sha256": null, "binary_access_verified": false, "source_ids": ["cz-readme", "cz-notebook"]},
+        {"artifact_name": "best_64_0.0001_original_17000_0.863.pt", "advertised_location": "https://drive.google.com/drive/folders/1makFLiEMbSleYltaRxw81aBhEDMpVwno", "artifact_sha256": null, "binary_access_verified": false, "source_ids": ["cz-readme", "cz-notebook"]},
+        {"artifact_name": "best_64_0.0001_original_35000_0.864.pt", "advertised_location": "https://drive.google.com/drive/folders/1makFLiEMbSleYltaRxw81aBhEDMpVwno", "artifact_sha256": null, "binary_access_verified": false, "source_ids": ["cz-readme", "cz-notebook"]},
+        {"artifact_name": "best_64_0.0002_original_23000_0.854.pt", "advertised_location": "https://drive.google.com/drive/folders/1makFLiEMbSleYltaRxw81aBhEDMpVwno", "artifact_sha256": null, "binary_access_verified": false, "source_ids": ["cz-readme", "cz-notebook"]},
+        {"artifact_name": "best_64_5e-05_original_16000_0.858.pt", "advertised_location": "https://drive.google.com/drive/folders/1makFLiEMbSleYltaRxw81aBhEDMpVwno", "artifact_sha256": null, "binary_access_verified": false, "source_ids": ["cz-readme", "cz-notebook"]},
+        {"artifact_name": "best_64_5e-05_original_18000_0.862.pt", "advertised_location": "https://drive.google.com/drive/folders/1makFLiEMbSleYltaRxw81aBhEDMpVwno", "artifact_sha256": null, "binary_access_verified": false, "source_ids": ["cz-readme", "cz-notebook"]},
+        {"artifact_name": "best_64_5e-05_original_22000_0.864.pt", "advertised_location": "https://drive.google.com/drive/folders/1makFLiEMbSleYltaRxw81aBhEDMpVwno", "artifact_sha256": null, "binary_access_verified": false, "source_ids": ["cz-readme", "cz-notebook"]}
+      ],
+      "claims": [
+        {"claim_id": "cz-ensemble-members", "claim": "The pinned official notebook's recorded model-path list names these ten member files; the list is evidence of published filenames, not proof that any local binary matches them.", "source_ids": ["cz-notebook"]},
+        {"claim_id": "cz-ensemble-aggregation", "claim": "The pinned official inference sorts member paths, computes each member's positive/negative prompt softmax predictions, then takes the arithmetic mean across member predictions.", "source_ids": ["cz-inference", "cz-notebook"]},
+        {"claim_id": "cz-ensemble-license", "claim": "The repository code license does not establish redistribution rights for the external model weights.", "source_ids": ["cz-license", "cz-readme"]}
+      ],
+      "lineage_evidence": [
+        {"dataset_family": "MIMIC-CXR", "roles": ["PRETRAIN_DEVELOPMENT"], "source_ids": ["cz-paper", "cz-readme"], "release_match_to_benchmark": "The source identifies MIMIC-CXR v2.0.0; corpus overlap remains with v2.1.0."},
+        {"dataset_family": "CheXpert", "roles": ["PRETRAIN_DEVELOPMENT", "REPORTED_TEST"], "source_ids": ["cz-paper"]},
+        {"dataset_family": "PadChest", "roles": ["REPORTED_TEST"], "source_ids": ["cz-paper", "cz-readme"]}
+      ],
+      "limitations": [
+        "The ten member names are documented, but exact local binary-to-name matching and SHA-256 values are pending.",
+        "Weight license and terms remain unresolved.",
+        "Official-output numerical parity and input preprocessing have not been verified.",
+        "The published ensemble was evaluated on PadChest; it is not a blind validation target."
       ]
     },
     {

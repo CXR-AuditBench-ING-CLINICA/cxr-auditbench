@@ -1,0 +1,65 @@
+schema_version: engineering-protocol-0.2.0
+status: template
+purpose: development_engineering
+independent_external_claim: false
+dataset:
+  format: prepared_manifest
+  registry_id: padchest
+  variant: PENDING_APPROVED_RELEASE
+  split: manual_reference_candidate
+  source: PENDING_PROVIDER_AND_INSTITUTION_APPROVAL
+  manifest_sha256: PENDING
+  label_map_sha256: PENDING_CLINICAL_REVIEW
+  label_map_reviewed: false
+  expected_image_inventory_sha256: PENDING
+  expected_images: PENDING
+  expected_selected_images: PENDING
+  expected_studies: PENDING
+  expected_patients: PENDING
+  selection: one_frontal_per_study
+  selection_rule_sha256: PENDING_CLINICAL_SELECTION_POLICY_SHA256
+  aggregation: mean_score_per_study
+  require_complete_study_coverage: true
+  primary_labels:
+    - Atelectasis
+    - Cardiomegaly
+    - Consolidation
+    - Edema
+    - Pleural Effusion
+  lineage_state: REPORTED_TEST
+model:
+  registry_id: chexzero_published_ensemble_10
+  checkpoint_id: published-10-checkpoint-ensemble
+  checkpoint_sha256: PENDING_SHA256_OF_FROZEN_MEMBER_MANIFEST
+  source_commit: 5c341db0fe0db2f663a2c136c7120a8b303f1d11
+  lineage_evidence_granularity: publication_family
+  preprocessing:
+    jpeg_decoder: OpenCV color decode then BGR to RGB
+    long_side_resize: PIL LANCZOS, 320, integer truncation
+    padding: centered grayscale L canvas, 320x320, black
+    channels: repeat grayscale to 3
+    intensity_scale: 0-255 float32
+    normalize_mean: 101.48761
+    normalize_std: 83.43944
+    final_resize: tensor bicubic 224x224, align_corners false, antialias false
+  prompts:
+    positive: '{}'
+    negative: no {}
+    context_length: 77
+    logit_scaling: none
+evaluation:
+  probability_method: unscaled_positive_negative_prompt_softmax_ensemble_mean
+  calibration_bins: 10
+  uncertainty: not_estimated
+execution:
+  device: PENDING_EXPLICIT_DEVICE
+  batch_size: PENDING
+  threads: PENDING
+  seed: 42
+  deterministic_algorithms: true
+  allow_tf32: false
+preparation_notes:
+  - Template only; all PENDING values require authorized cohort and artifact evidence.
+  - checkpoint_sha256 fingerprints the exact ensemble member manifest; that manifest lists all ten filename and SHA-256 pairs.
+  - Input must be JPEG under the current adapter contract. No source-PNG16 conversion is approved or implemented.
+  - Primary labels, view selection and reference mapping remain pending clinical sign-off.

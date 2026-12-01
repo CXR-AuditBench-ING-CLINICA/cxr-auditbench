@@ -14,7 +14,7 @@ Los scores son las estimaciones de softmax positivo/negativo sin factor de escal
 
 ## API
 
-run_engineering recibe rutas para configuración, conexión local del dataset, checkpoint, fuente oficial, directorio nuevo de resultados y clave privada de pseudónimos. El directorio de resultados debe ser nuevo; un directorio existente no se sobrescribe.
+run_engineering recibe rutas para configuración, conexión local del dataset, checkpoint, fuente oficial, directorio nuevo de resultados y clave privada de pseudónimos. El directorio de resultados debe ser nuevo; un directorio existente no se sobrescribe. Las ejecuciones nuevas emiten manifiestos `engineering-run-0.4.0`, registran el máximo RSS del proceso y, cuando se usa CUDA, la memoria máxima asignada/reservada reportada por PyTorch. El tiempo y la memoria son datos operativos, no una evaluación de rendimiento clínico.
 
 La CLI además requiere `--approved-protocol-sha256`: es el SHA-256 de los bytes exactos del protocolo congelado, obtenido con `protocol validate`. Se compara antes de abrir la ubicación del dataset o construir/cargar el modelo. Cambiar un byte requiere revisar y aprobar el nuevo digest.
 
@@ -37,6 +37,10 @@ La conexión local y la fuente del modelo usan las rutas predeterminadas documen
 
 La conexión local es data/local-chexpert.json, ignorada por Git. Las rutas de pacientes y los identificadores originales se mantienen en memoria. Las tablas exportan HMAC de imagen, estudio y paciente con una clave aleatoria de 32 bytes conservada localmente y con permisos privados. Conservar esa clave es necesario para reconstruir los mismos pseudónimos.
 
+## Comparación primaria del MVP
+
+Las dos ejecuciones se preparan por separado con una misma clave de pseudónimos y contrato de etiquetas. El runner verifica el hash de cada representación y conserva el hash de origen declarado en el manifiesto del cohort builder. El loader no autentica esa declaración contra una segunda copia del original; esa relación debe generarse y custodiarse en la preparación autorizada. La comparación primaria usa `cxr-auditbench benchmark compare` sobre los directorios completos; no invoca modelos ni abre radiografías, pero sí lee predicciones guardadas y calcula el bootstrap pareado. La guía detallada es [PRIMARY_BENCHMARK_COMPARISON.md](PRIMARY_BENCHMARK_COMPARISON.md).
+
 ## Evidencia producida
 
 - configuration.yaml: bytes exactos de la configuración usados para su hash.
@@ -48,6 +52,6 @@ La conexión local es data/local-chexpert.json, ignorada por Git. Las rutas de p
 - report.md: tabla local de resultados, alcance y límites.
 - run-manifest.json: hashes de configuración, checkpoint, fuentes y artefactos, versiones de software, seed, dispositivo y tiempos.
 
-Si la inferencia falla, el directorio conserva un registro de fallo saneado. No se serializan excepciones de librerías que puedan contener rutas o identificadores. Los resultados, pesos, clave y datos se mantienen fuera de Git.
+Si la inferencia falla, el directorio conserva un registro de fallo saneado. SIGTERM, SIGHUP y Ctrl+C se convierten en estado `interrupted` cuando Python puede procesar la señal; una terminación forzada puede dejar el manifiesto en `running`. El analizador solo acepta estado `complete`. No existe reanudación: conserva el directorio parcial y usa un destino nuevo para reintentar. No se serializan excepciones de librerías que puedan contener rutas o identificadores. Los resultados, pesos, clave y datos se mantienen fuera de Git.
 
 El campo runtime_seconds mide inferencia, agregación y generación de evidencia; excluye la preparación del dataset y la carga del modelo. No equivale a latencia de extremo a extremo ni a una medida clínica de rendimiento operativo.

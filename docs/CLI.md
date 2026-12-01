@@ -77,6 +77,25 @@ Preparar un plan de análisis solo desde su YAML:
       --protocol configs/analysis.example.yaml \
       --output outputs/analysis/prepared
 
+Cuando existan dos ejecuciones completas, el comparador primario podrá leerlas sin volver a inferir:
+
+Primero se valida únicamente el protocolo congelado y se obtiene su SHA-256 exacto:
+
+    cxr-auditbench benchmark validate \
+      --protocol /AUTHORIZED/protocols/benchmark-comparison.yaml
+
+Luego se copia `protocol_sha256` a `--approved-protocol-sha256` en el comparador:
+
+    cxr-auditbench benchmark compare \
+      --model-a-run /AUTHORIZED/runs/chexzero-complete \
+      --model-b-run /AUTHORIZED/runs/xrv-complete \
+      --protocol /AUTHORIZED/protocols/benchmark-comparison.yaml \
+      --approved-protocol-sha256 <protocol_sha256> \
+      --output /AUTHORIZED/analysis/primary-comparison \
+      --execute
+
+Este comando sí lee y analiza predicciones guardadas y calcula incertidumbre; `--execute` permanece requerido. La plantilla actual no está aprobada, y el comando no debe utilizarse hasta cerrar el acceso y la firma del protocolo.
+
 Preparar un bundle Bash, Slurm o PBS después de completar el perfil y cambiar status a ready:
 
     cxr-auditbench hpc prepare \

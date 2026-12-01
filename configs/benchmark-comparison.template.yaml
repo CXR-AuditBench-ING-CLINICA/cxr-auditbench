@@ -1,0 +1,37 @@
+schema_version: benchmark-comparison-protocol-0.1.0
+status: template
+purpose: development_engineering
+independent_external_claim: false
+models:
+  a:
+    registry_id: chexzero_published_ensemble_10
+    checkpoint_sha256: PENDING_ENSEMBLE_MANIFEST_SHA256
+  b:
+    registry_id: torchxrayvision_mimic_ch
+    checkpoint_sha256: PENDING_REVIEWED_XRV_TENSOR_EXPORT_SHA256
+dataset:
+  registry_id: padchest
+  variant: PENDING_APPROVED_RELEASE
+  split: manual_reference_candidate
+  source: PENDING_PROVIDER_AND_INSTITUTION_APPROVAL
+  label_map_sha256: PENDING_CLINICAL_REVIEW
+  selection_rule_sha256: PENDING_CLINICAL_SELECTION_POLICY_SHA256
+labels:
+  - Atelectasis
+  - Cardiomegaly
+  - Consolidation
+  - Edema
+  - Pleural Effusion
+bootstrap:
+  iterations: 2000
+  seed: 42
+  confidence_level: 0.95
+  min_groups: PENDING_STATISTICAL_SIGNOFF
+  min_class_groups: PENDING_STATISTICAL_SIGNOFF
+  min_usable_fraction: PENDING_STATISTICAL_SIGNOFF
+equivalence_margin: null
+equivalence_margin_justification: null
+preparation_notes:
+  - Template only. The ordered label list is a software candidate, not a signed primary endpoint.
+  - Replace every PENDING value after release identity, cohort, label map, support plan and exact model artifact hashes are approved.
+  - Leave status as template until the protocol is signed and frozen; a zero-crossing confidence interval is not evidence of equivalence.

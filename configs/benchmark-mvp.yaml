@@ -44,8 +44,8 @@ benchmark:
 
 notes:
   - This configuration is a draft and must be reviewed before confirmatory runs.
-  - The active MVP is CheXzero's published ten-checkpoint ensemble versus XRV mimic_ch; mimic_nb is a sensitivity candidate. The exact ensemble members and checkpoint hashes are still pending.
+  - The active MVP candidate is CheXzero's published ten-checkpoint ensemble versus XRV mimic_ch; mimic_nb is a sensitivity candidate. The local adapters and runner routes are implemented but not validated. Exact local member/checkpoint hashes, licenses, image parity and an authorized cohort remain pending.
   - CheXpert is retained for the published CheXzero test-set replication gate; official test images have not been verified locally. PadChest is the proposed primary comparison cohort, subject to access and cohort-signature gates.
   - MedCLIP, CXR-CLIP, PBS and dimensions not estimable under the primary cohort are paused from the active MVP. Their code and registry entries remain available for later work.
-  - The XRV adapter and 16-bit PNG manifest support are experimental software only; runner dispatch, the PadChest metadata reader, CheXzero ensemble adapter, asset conversion and parity checks remain to be completed. Clinical label mapping, thresholds and statistical procedures remain subject to review/signature.
+  - The XRV adapter, its model-specific transform, 16-bit PNG manifest support, ensemble route and keyed paired-analysis path are software-only and have not been validated. The PadChest reader and CheXzero's approved conversion from the source 16-bit images are absent. Do not open metadata or paired analysis until access and clinical decisions are signed.
   - The HPC profile is optional; any local or remote compute must be authorized under provider terms and institutional policy.

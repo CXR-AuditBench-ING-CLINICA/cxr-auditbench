@@ -1,0 +1,66 @@
+schema_version: engineering-protocol-0.2.0
+status: template
+purpose: development_engineering
+independent_external_claim: false
+dataset:
+  format: prepared_manifest
+  registry_id: padchest
+  variant: PENDING_APPROVED_RELEASE
+  split: manual_reference_candidate
+  source: PENDING_PROVIDER_AND_INSTITUTION_APPROVAL
+  manifest_sha256: PENDING
+  label_map_sha256: PENDING_CLINICAL_REVIEW
+  label_map_reviewed: false
+  expected_image_inventory_sha256: PENDING
+  expected_images: PENDING
+  expected_selected_images: PENDING
+  expected_studies: PENDING
+  expected_patients: PENDING
+  selection: one_frontal_per_study
+  selection_rule_sha256: PENDING_CLINICAL_SELECTION_POLICY_SHA256
+  aggregation: mean_score_per_study
+  require_complete_study_coverage: true
+  primary_labels:
+    - Atelectasis
+    - Cardiomegaly
+    - Consolidation
+    - Edema
+    - Pleural Effusion
+  lineage_state: UNKNOWN
+model:
+  registry_id: torchxrayvision_mimic_ch
+  variant: mimic_ch
+  checkpoint_id: mimic_ch-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+  checkpoint_sha256: PENDING_SHA256_OF_REVIEWED_SAFE_TENSOR_EXPORT
+  source_commit: be1cefcc4967c1143520070fb7d760dc3d485e07
+  lineage_evidence_granularity: publication_family
+  native_label_by_output:
+    Atelectasis: Atelectasis
+    Cardiomegaly: Cardiomegaly
+    Consolidation: Consolidation
+    Edema: Edema
+    Pleural Effusion: Effusion
+  label_map_reviewed: false
+  label_map_sha256: PENDING_CANONICAL_MAP_SHA256
+  preprocessing:
+    source: TorchXRayVision datasets.XRayCenterCrop and utils.fix_resolution at pinned commit
+    decode: single-channel unsigned PNG16; preserve stored pixel range
+    normalization: (2 * (pixel / 65535 - 1)) * 1024
+    geometry: center-crop-long-dimension-then-bilinear-resize-224-antialias-true
+    resize_implementation: torch.nn.functional.interpolate, align_corners=false
+evaluation:
+  probability_method: uncalibrated_sigmoid_raw_logit
+  calibration_bins: 10
+  uncertainty: not_estimated
+execution:
+  device: PENDING_EXPLICIT_DEVICE
+  batch_size: PENDING
+  threads: PENDING
+  seed: 42
+  deterministic_algorithms: true
+  allow_tf32: false
+preparation_notes:
+  - Template only; all PENDING values require authorized cohort and artifact evidence.
+  - The exact official binary and terms are unresolved; the adapter accepts a reviewed tensor-only safetensors export with its own hash.
+  - The output map is a software candidate, not a clinically approved ontology.
+  - Primary labels, view selection and reference mapping remain pending clinical sign-off.

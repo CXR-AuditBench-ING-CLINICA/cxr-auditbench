@@ -22,6 +22,7 @@ REQUIRED_FIELDS = {
     "case_id", "study_id", "patient_group_id", "relative_path", "image_sha256",
     "view", "reference_labels",
 }
+OPTIONAL_FIELDS = {"boxes", "image_format", "source_image_sha256", "selection_rule_sha256", "view_detail"}
 
 
 class CohortManifestError(ValueError):
@@ -96,7 +97,7 @@ def _read_manifest(manifest_path: Path, expected_manifest_sha256: str) -> tuple[
             raise
         except (ValueError, TypeError, RecursionError):
             raise CohortManifestError("Manifest contains an invalid JSON record.") from None
-        if not isinstance(row, dict) or not REQUIRED_FIELDS.issubset(row) or set(row) - REQUIRED_FIELDS - {"boxes", "image_format"}:
+        if not isinstance(row, dict) or not REQUIRED_FIELDS.issubset(row) or set(row) - REQUIRED_FIELDS - OPTIONAL_FIELDS:
             raise CohortManifestError("Manifest record fields do not match the prepared-cohort contract.")
         rows.append(row)
     if not rows:
@@ -127,14 +128,22 @@ def load_prepared_cohort(
     expected_manifest_sha256: str,
     labels: Sequence[str],
     expected_studies: int | None = None,
+    expected_selection_rule_sha256: str | None = None,
 ) -> tuple[list[dict], dict]:
     """Verify declared JPEG/16-bit PNG inputs and return cases plus aggregate audit.
 
     Pseudonyms must be lowercase 64-character HMAC-shaped hex strings. Their
     cryptographic origin cannot be established without the custodian's secret.
-    Paths and pseudonyms in returned cases are internal inputs, never public logs.
+    ``source_image_sha256`` is a provenance declaration from the cohort builder;
+    this loader checks the derived model-input bytes, not the separate source
+    image bytes. Paths and pseudonyms are internal and never public logs.
     """
     ordered_labels = _labels(labels)
+    if expected_selection_rule_sha256 is not None and (
+        not isinstance(expected_selection_rule_sha256, str)
+        or not SHA256.fullmatch(expected_selection_rule_sha256)
+    ):
+        raise CohortManifestError("A valid frozen selection-rule SHA-256 is required.")
     if expected_studies is not None and (type(expected_studies) is not int or expected_studies <= 0):
         raise CohortManifestError("Expected study count must be a positive integer.")
     rows, manifest_sha256 = _read_manifest(manifest_path, expected_manifest_sha256)
@@ -144,10 +153,11 @@ def load_prepared_cohort(
             raise CohortManifestError("Image root must be an existing directory.")
     except (OSError, RuntimeError, ValueError):
         raise CohortManifestError("Unable to resolve the image root.") from None
-    case_ids, paths, resolved_paths, identities, encoded, decoded = (set() for _ in range(6))
+    case_ids, paths, resolved_paths, identities, encoded, decoded, source_images = (set() for _ in range(7))
     patients, studies = set(), {}
     inventory, cases = [], []
-    modes, resolutions, views, image_formats = Counter(), Counter(), Counter(), Counter()
+    selection_rule_hashes = set()
+    modes, resolutions, views, image_formats, view_details = Counter(), Counter(), Counter(), Counter(), Counter()
     for row in rows:
         if any(not isinstance(row[key], str) or not PSEUDONYM.fullmatch(row[key])
                for key in ("case_id", "study_id", "patient_group_id")):
@@ -168,8 +178,30 @@ def load_prepared_cohort(
         paths.add(relative)
         if not isinstance(row["image_sha256"], str) or not SHA256.fullmatch(row["image_sha256"]):
             raise CohortManifestError("Each image requires its encoded SHA-256 fingerprint.")
+        source_image_sha256 = row.get("source_image_sha256", row["image_sha256"])
+        if not isinstance(source_image_sha256, str) or not SHA256.fullmatch(source_image_sha256):
+            raise CohortManifestError("Each model input requires its original-source image fingerprint.")
+        if source_image_sha256.lower() in source_images:
+            raise CohortManifestError("Duplicate original-source images are not accepted.")
+        selection_rule_sha256 = row.get("selection_rule_sha256")
+        if expected_selection_rule_sha256 is not None and (
+            not isinstance(selection_rule_sha256, str)
+            or not SHA256.fullmatch(selection_rule_sha256)
+            or selection_rule_sha256.lower() != expected_selection_rule_sha256.lower()
+        ):
+            raise CohortManifestError("A cohort row does not match the frozen selection-rule fingerprint.")
+        if selection_rule_sha256 is not None:
+            if not isinstance(selection_rule_sha256, str) or not SHA256.fullmatch(selection_rule_sha256):
+                raise CohortManifestError("A selection-rule fingerprint is invalid.")
+            selection_rule_hashes.add(selection_rule_sha256.lower())
         if row["view"] not in ("frontal", "lateral"):
             raise CohortManifestError("Each image requires a frontal or lateral view.")
+        view_detail = row.get("view_detail")
+        if view_detail is not None and (
+            not isinstance(view_detail, str) or not view_detail.strip() or len(view_detail) > 100
+            or any(ord(char) < 32 or ord(char) == 127 for char in view_detail)
+        ):
+            raise CohortManifestError("Detailed view metadata must be a bounded, nonempty string.")
         references = row["reference_labels"]
         if (
             not isinstance(references, dict) or not set(ordered_labels).issubset(references)
@@ -206,11 +238,14 @@ def load_prepared_cohort(
             raise CohortManifestError("Duplicate encoded images or unchanged decoded pixels are not accepted.")
         encoded.add(metadata["encoded_sha256"])
         decoded.add(metadata["decoded_sha256"])
+        source_images.add(source_image_sha256.lower())
         case = {
             "path": image, "relative": relative, "patient": row["patient_group_id"],
             "study": row["study_id"], "references": [references[label] for label in ordered_labels],
             "image_sha256": metadata["encoded_sha256"], "view": row["view"], "case_id": row["case_id"],
+            "source_image_sha256": source_image_sha256.lower(),
             "image_format": image_format,
+            "view_detail": view_detail,
             # Internal source references are retained for manifest-preserving transformations.
             "reference_labels": dict(references),
         }
@@ -222,14 +257,27 @@ def load_prepared_cohort(
         resolutions[f"{metadata['width']}x{metadata['height']}"] += 1
         views[row["view"]] += 1
         image_formats[image_format] += 1
+        if view_detail is not None:
+            view_details[view_detail] += 1
     if expected_studies is not None and len(studies) != expected_studies:
         raise CohortManifestError("Observed study count does not match the frozen expectation.")
+    if len(selection_rule_hashes) > 1:
+        raise CohortManifestError("The cohort manifest mixes selection-rule fingerprints.")
+    # Bind the original cohort independently of model-specific derived input
+    # names, paths, and pixel encodings. The source image hash, pseudonymous
+    # patient/study keys, and reference labels are the cross-model identity.
+    source_inventory = sorted(
+        [case["source_image_sha256"], case["patient"], case["study"], case["references"], case["view"], case["view_detail"]]
+        for case in cases
+    )
     audit = {
         "adapter": "prepared-cohort-jsonl", "adapter_version": "0.1.0",
         "manifest_sha256": manifest_sha256, "reference_fingerprint_matched": True,
+        "selection_rule_sha256": next(iter(selection_rule_hashes), None),
         "n_source_rows": len(cases), "n_images": len(cases), "n_studies": len(studies),
         "n_patients": len(patients), "images_checked": True, "file_identity_checked": True,
-        "image_decode_checked": True, "views": dict(views), "image_formats": dict(image_formats),
+        "image_decode_checked": True, "views": dict(views), "view_details": dict(view_details),
+        "image_formats": dict(image_formats),
         "pseudonym_validation": "format_only_custodian_responsible_for_HMAC_origin",
         "image_audit": {
             "decoded_images": len(cases), "modes": dict(modes), "resolutions": dict(resolutions),
@@ -240,6 +288,10 @@ def load_prepared_cohort(
             "decoder": f"Pillow {pillow_version}",
             "pixel_hash_scope": "JSON dimensions/mode, NUL, unchanged decoded pixel bytes",
         },
+        "source_image_inventory_sha256": hashlib.sha256(json.dumps(
+            source_inventory, separators=(",", ":"), ensure_ascii=True,
+        ).encode()).hexdigest(),
+        "source_image_hash_scope": "declared_by_cohort_builder; source_image_sha256 is not recalculated from a separate source image here",
         "claim_scope": "Cohort integrity only; no clinical validity, performance or externality claim.",
     }
     return cases, audit

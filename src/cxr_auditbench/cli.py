@@ -115,6 +115,34 @@ def _evaluation(args: argparse.Namespace) -> int:
     return 0
 
 
+def _benchmark_comparison(args: argparse.Namespace) -> int:
+    if not args.execute:
+        print(json.dumps({"ok": False, "error": "Paired analysis requires explicit --execute after the frozen protocol digest is approved."}))
+        return 2
+    from .evaluation.benchmark import BenchmarkComparisonError, compare_benchmark_runs
+    try:
+        result = compare_benchmark_runs(
+            args.model_a_run, args.model_b_run, args.protocol, args.output,
+            approved_protocol_sha256=args.approved_protocol_sha256,
+        )
+    except BenchmarkComparisonError as error:
+        print(json.dumps({"ok": False, "error": str(error)}, ensure_ascii=False))
+        return 2
+    print(json.dumps(result, indent=2, ensure_ascii=False))
+    return 0
+
+
+def _benchmark_validate(args: argparse.Namespace) -> int:
+    from .evaluation.benchmark import BenchmarkComparisonError, validate_benchmark_protocol
+    try:
+        result = validate_benchmark_protocol(args.protocol)
+    except BenchmarkComparisonError as error:
+        print(json.dumps({"ok": False, "error": str(error)}, ensure_ascii=False))
+        return 2
+    print(json.dumps(result, indent=2, ensure_ascii=False))
+    return 0
+
+
 def _challenge(args: argparse.Namespace) -> int:
     if not args.execute:
         print(json.dumps({"ok": False, "error": "Image transformations require explicit --execute on the intended compute host."}))
@@ -194,6 +222,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         if action == "run":
             evaluation.add_argument("--run", dest="run_dir", type=Path, required=True)
             evaluation.add_argument("--execute", action="store_true")
+    benchmark = commands.add_parser("benchmark", help="Run a keyed paired comparison over saved model predictions.")
+    benchmark_actions = benchmark.add_subparsers(dest="action", required=True)
+    benchmark_validate = benchmark_actions.add_parser("validate", help="Validate only a frozen comparison protocol and print its exact digest.")
+    benchmark_validate.add_argument("--protocol", type=Path, required=True)
+    benchmark_compare = benchmark_actions.add_parser("compare", help="Compute paired macro-AUROC and patient-bootstrap uncertainty.")
+    benchmark_compare.add_argument("--model-a-run", type=Path, required=True)
+    benchmark_compare.add_argument("--model-b-run", type=Path, required=True)
+    benchmark_compare.add_argument("--protocol", type=Path, required=True)
+    benchmark_compare.add_argument("--approved-protocol-sha256", required=True)
+    benchmark_compare.add_argument("--output", type=Path, required=True)
+    benchmark_compare.add_argument("--execute", action="store_true")
     challenge = commands.add_parser("challenge", help="Prepare paired image interventions only during explicit remote execution.")
     challenge_actions = challenge.add_subparsers(dest="action", required=True)
     generate = challenge_actions.add_parser("generate")
@@ -207,6 +246,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _protocol(args)
     if args.command == "evaluate":
         return _evaluation(args)
+    if args.command == "benchmark":
+        return _benchmark_validate(args) if args.action == "validate" else _benchmark_comparison(args)
     if args.command == "challenge":
         return _challenge(args)
     if args.command == "hpc":

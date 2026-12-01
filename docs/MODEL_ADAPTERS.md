@@ -1,4 +1,17 @@
-# Adaptadores preparados: MedCLIP y CXR-CLIP
+# Adaptadores de modelos
+
+## MVP propuesto: CheXzero y TorchXRayVision
+
+| Adaptador | Contrato local | Entrada/salida | Estado |
+| --- | --- | --- | --- |
+| `CheXzeroEnsembleModel` | Diez nombres de miembro fijados; valida un manifiesto local con el SHA-256 de cada archivo; promedia las diez salidas prompt positivo/negativo. Mantiene un miembro cargado a la vez. | JPEG; softmax prompt sin escalar; el promedio no se declara calibrado. | Ruta del runner integrada, sin pesos staged ni paridad numérica. La conversión de PNG16 de PadChest a JPEG no está decidida ni implementada. |
+| `TorchXRayVisionModel` | Variantes `mimic_ch` y `mimic_nb`; carga tensor-only estricta y mapa uno-a-uno con huella canónica. | PNG monocromático unsigned 16-bit; contrato de normalización, centro-crop y resize fijado al commit registrado; sigmoid de logits nativos. | Ruta del runner y transform integrados localmente; checkpoint seguro, mapa clínico y paridad siguen pendientes. |
+
+La lista de nombres y la agregación del ensemble están anotadas con las fuentes fijadas en `registry/sources/models.json`. Los nombres no prueban que los binarios locales correspondan a los artefactos publicados. El hash que se fija en la plantilla del ensemble corresponde al manifiesto exacto de los diez nombres y hashes. `mimic_ch` es el candidato primario y `mimic_nb` una sensibilidad propuesta, aún sin firma.
+
+Las plantillas relacionadas son [manifiesto de miembros CheXzero](../configs/chexzero-ensemble-members.template.json), [política de selección PadChest](../configs/padchest-selection-policy.template.yaml), [protocolo CheXzero ensemble](../configs/chexzero-ensemble-padchest.template.yaml), [XRV mimic_ch](../configs/xrv-mimic-ch-padchest.template.yaml) y [comparación primaria](../configs/benchmark-comparison.template.yaml). Todas permanecen `template` y contienen valores pendientes; no se pueden congelar ni ejecutar tal como están.
+
+## Adaptadores preparados: MedCLIP y CXR-CLIP
 
 Los adaptadores contienen construcción real de arquitectura, carga estricta de pesos y preprocesamiento específico por modelo. **No se ha descargado, cargado ni ejecutado ningún checkpoint oficial.** Las pruebas usan bytes sintéticos y módulos stub; no prueban rendimiento clínico ni compatibilidad de un binario real. Los ejemplos permanecen `draft` y bloquean la construcción del modelo.
 

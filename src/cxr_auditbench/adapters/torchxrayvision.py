@@ -20,6 +20,13 @@ from .model_contract import ModelContractError, load_tensor_state, validate_exec
 SOURCE_COMMIT = "be1cefcc4967c1143520070fb7d760dc3d485e07"
 MAX_CHECKPOINT_BYTES = 2 * 1024 * 1024 * 1024
 SHA256 = re.compile(r"^[a-fA-F0-9]{64}$")
+PREPROCESSING_CONTRACT = {
+    "source": "TorchXRayVision datasets.XRayCenterCrop and utils.fix_resolution at pinned commit",
+    "decode": "single-channel unsigned PNG16; preserve stored pixel range",
+    "normalization": "(2 * (pixel / 65535 - 1)) * 1024",
+    "geometry": "center-crop-long-dimension-then-bilinear-resize-224-antialias-true",
+    "resize_implementation": "torch.nn.functional.interpolate, align_corners=false",
+}
 SENSITIVITY_OUTPUTS = ("Atelectasis", "Cardiomegaly", "Consolidation", "Edema", "Pleural Effusion")
 NATIVE_TARGET_NAMES = {
     "Atelectasis": "Atelectasis",
@@ -117,7 +124,12 @@ def _verified_checkpoint(path: Path, expected_sha256: str) -> bytes:
 
 
 def preprocess_xrv_png16(path: Path, *, expected_sha256: str | None = None):
-    """Decode a square 16-bit grayscale PNG and apply the pinned XRV scaling."""
+    """Decode, normalize, center-crop and resize one XRV PNG16 image.
+
+    The integer crop rule matches ``XRayCenterCrop`` in the pinned XRV source.
+    The resize matches the model's pinned ``fix_resolution`` path. Applying it
+    per image makes differently sized inputs batchable without changing IDs.
+    """
     try:
         import io
         import numpy as np
@@ -135,8 +147,6 @@ def preprocess_xrv_png16(path: Path, *, expected_sha256: str | None = None):
         audit = audit_png16(path)
         if audit["encoded_sha256"] != payload_digest:
             raise TorchXRayVisionError("A selected image changed while it was being audited.")
-        if audit["width"] != audit["height"]:
-            raise TorchXRayVisionError("XRV requires square PNG images; the frozen cohort transform is not set.")
         with Image.open(io.BytesIO(payload), formats=("PNG",)) as image:
             image.load()
             pixels = np.asarray(image)
@@ -147,6 +157,14 @@ def preprocess_xrv_png16(path: Path, *, expected_sha256: str | None = None):
         tensor = torch.from_numpy(pixels.astype(np.float32, copy=True)).unsqueeze(0)
         # Matches the pinned XRV normalize(img, maxval=65535) contract.
         tensor = (2.0 * (tensor / 65535.0) - 1.0) * 1024.0
+        height, width = tensor.shape[-2:]
+        crop_size = min(height, width)
+        start_x = width // 2 - crop_size // 2
+        start_y = height // 2 - crop_size // 2
+        tensor = tensor[:, start_y:start_y + crop_size, start_x:start_x + crop_size]
+        tensor = torch.nn.functional.interpolate(
+            tensor.unsqueeze(0), size=(224, 224), mode="bilinear", antialias=True,
+        )[0]
         if not torch.isfinite(tensor).all():
             raise TorchXRayVisionError("PNG normalization produced non-finite pixel values.")
         return tensor
@@ -188,7 +206,10 @@ class TorchXRayVisionModel:
         self.variant = variant
         self.checkpoint_sha256 = checkpoint_sha256.lower() if isinstance(checkpoint_sha256, str) else ""
         self.label_map_sha256 = label_map_sha256.lower()
-        self.source_hashes = {"torchxrayvision_commit": SOURCE_COMMIT}
+        self.source_hashes = {
+            "torchxrayvision_commit": SOURCE_COMMIT,
+            "output_map_sha256": self.label_map_sha256,
+        }
         payload = _verified_checkpoint(checkpoint_path, checkpoint_sha256)
         _require_pinned_distribution()
         try:

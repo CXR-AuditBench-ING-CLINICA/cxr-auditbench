@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import gc
 import hashlib
 import io
+import json
 from pathlib import Path
 import re
 import types
@@ -17,6 +19,19 @@ SOURCE_HASHES = {
     "simple_tokenizer.py": "c6c554c66cf1d2d5837a89c23a3ce6ce6076dce3469386d0ece6eb775856787f",
     "bpe_simple_vocab_16e6.txt.gz": "924691ac288e54409236115652ad4aa250f48203de50a9e4722a6ecd48d6804a",
 }
+ENSEMBLE_AGGREGATION_SOURCE_SHA256 = "010725cda6bba7996946ce0aa826fcd8223bff293f8596ca5cb234fafe2ae548"
+PUBLISHED_ENSEMBLE_MEMBERS = tuple(sorted((
+    "best_64_0.0001_original_17000_0.863.pt",
+    "best_128_5e-05_original_22000_0.855.pt",
+    "best_64_0.0001_original_35000_0.864.pt",
+    "best_64_5e-05_original_18000_0.862.pt",
+    "best_128_0.0002_original_8000_0.857.pt",
+    "best_64_5e-05_original_22000_0.864.pt",
+    "best_64_5e-05_original_16000_0.858.pt",
+    "best_128_0.0002_original_15000_0.859.pt",
+    "best_64_0.0002_original_23000_0.854.pt",
+    "best_64_0.0001_original_16000_0.861.pt",
+)))
 
 
 class CheXzeroError(ValueError):
@@ -189,3 +204,131 @@ class CheXzeroModel:
             raise
         except Exception:
             raise CheXzeroError("CheXzero inference failed for the selected batch.") from None
+
+
+def _unique_json_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("Duplicate JSON key.")
+        result[key] = value
+    return result
+
+
+def _reject_json_constant(_value):
+    raise ValueError("Non-finite JSON number.")
+
+
+class CheXzeroEnsembleModel:
+    """Verify ten published members and average their per-image scores serially.
+
+    Keeping one checkpoint resident at a time avoids multiplying model memory
+    by ten. This still requires output parity against the pinned official path.
+    """
+
+    labels = PRIMARY_LABELS
+    probabilities = True
+    score_semantics = "unscaled_positive_negative_prompt_softmax_ensemble_mean"
+
+    def __init__(
+        self, source_dir: Path, ensemble_manifest_path: Path,
+        ensemble_manifest_sha256: str, *, device: str = "cpu", threads: int = 4,
+    ):
+        manifest_path = Path(ensemble_manifest_path)
+        if manifest_path.is_symlink() or not manifest_path.is_file():
+            raise CheXzeroError("Stage a regular local manifest for the published ten-member ensemble.")
+        raw = _verified_bytes(manifest_path, ensemble_manifest_sha256)
+        if len(raw) > 64 * 1024:
+            raise CheXzeroError("The ensemble member manifest exceeds the supported size.")
+        try:
+            manifest = json.loads(
+                raw.decode("utf-8"), object_pairs_hook=_unique_json_object,
+                parse_constant=_reject_json_constant,
+            )
+        except (UnicodeDecodeError, ValueError, TypeError):
+            raise CheXzeroError("The ensemble manifest is not strict UTF-8 JSON.") from None
+        if (
+            not isinstance(manifest, dict)
+            or set(manifest) != {"schema_version", "aggregation", "members"}
+            or manifest.get("schema_version") != "chexzero-ensemble-manifest-0.1.0"
+            or manifest.get("aggregation") != "arithmetic_mean_of_member_prompt_softmax_scores"
+            or not isinstance(manifest.get("members"), list)
+            or len(manifest["members"]) != len(PUBLISHED_ENSEMBLE_MEMBERS)
+        ):
+            raise CheXzeroError("The manifest must declare the published ten-member CheXzero ensemble contract.")
+        members = manifest["members"]
+        expected_names = set(PUBLISHED_ENSEMBLE_MEMBERS)
+        if any(
+            not isinstance(member, dict) or set(member) != {"filename", "sha256"}
+            or not isinstance(member.get("filename"), str)
+            or not isinstance(member.get("sha256"), str)
+            or not re.fullmatch(r"[a-fA-F0-9]{64}", member["sha256"])
+            for member in members
+        ):
+            raise CheXzeroError("Every ensemble member requires its published filename and SHA-256.")
+        names = [member["filename"] for member in members]
+        if tuple(names) != PUBLISHED_ENSEMBLE_MEMBERS or set(names) != expected_names:
+            raise CheXzeroError("The ensemble must include the ten published members in canonical order.")
+        member_hashes = [member["sha256"].lower() for member in members]
+        if len(set(member_hashes)) != len(member_hashes):
+            raise CheXzeroError("Ensemble members must have distinct verified artifact fingerprints.")
+        checkpoint_root = manifest_path.parent
+        if checkpoint_root.is_symlink():
+            raise CheXzeroError("The staged ensemble directory cannot be a symlink.")
+        source_path = Path(source_dir)
+        aggregation_source = _verified_bytes(source_path / "zero_shot.py", ENSEMBLE_AGGREGATION_SOURCE_SHA256)
+        del aggregation_source
+        checkpoint_paths = []
+        for member in members:
+            checkpoint = checkpoint_root / member["filename"]
+            if checkpoint.is_symlink() or not checkpoint.is_file():
+                raise CheXzeroError("A published ensemble checkpoint is missing or is not a regular file.")
+            checkpoint_paths.append((checkpoint, member["sha256"].lower()))
+        self.source_dir = source_path
+        self.checkpoint_paths = tuple(checkpoint_paths)
+        self.device = device
+        self.threads = threads
+        self.checkpoint_sha256 = ensemble_manifest_sha256.lower()
+        self.source_hashes = dict(SOURCE_HASHES)
+        self.source_hashes["zero_shot.py"] = ENSEMBLE_AGGREGATION_SOURCE_SHA256
+        self.source_hashes["ensemble_manifest"] = self.checkpoint_sha256
+        self.source_hashes.update({
+            f"ensemble_member::{member['filename']}": member["sha256"].lower()
+            for member in members
+        })
+
+    def predict_images(
+        self, paths: Sequence[Path], *, expected_sha256: Sequence[str] | None = None,
+    ) -> list[list[float]]:
+        if not paths:
+            raise CheXzeroError("An inference batch must contain at least one image.")
+        try:
+            import numpy as np
+            if expected_sha256 is not None and len(expected_sha256) != len(paths):
+                raise CheXzeroError("Every selected image needs exactly one frozen fingerprint.")
+            predictions = []
+            for checkpoint, checkpoint_sha256 in self.checkpoint_paths:
+                model = CheXzeroModel(
+                    self.source_dir, checkpoint, checkpoint_sha256,
+                    device=self.device, threads=self.threads,
+                )
+                try:
+                    predictions.append(model.predict_images(paths, expected_sha256=expected_sha256))
+                finally:
+                    del model
+                    gc.collect()
+                    if self.device.startswith("cuda"):
+                        import torch
+                        torch.cuda.empty_cache()
+            if any(len(rows) != len(paths) for rows in predictions):
+                raise CheXzeroError("An ensemble member returned an unexpected batch size.")
+            mean_scores = np.mean(np.asarray(predictions), axis=0)
+            if mean_scores.shape != (len(paths), len(PRIMARY_LABELS)) or not np.isfinite(mean_scores).all():
+                raise CheXzeroError("The ensemble produced an invalid score matrix.")
+            return mean_scores.tolist()
+        except CheXzeroError:
+            raise
+        except ImportError:
+            raise CheXzeroError("Install the inference extra before averaging ensemble scores.") from None
+        except Exception:
+            raise CheXzeroError("CheXzero ensemble inference failed for the selected batch.") from None

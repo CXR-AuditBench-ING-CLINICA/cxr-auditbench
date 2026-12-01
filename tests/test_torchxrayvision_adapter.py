@@ -67,9 +67,9 @@ class TorchXRayVisionAdapterTests(unittest.TestCase):
         with Image.new("I;16", (3, 2)) as image:
             image.putdata([1, 2, 3, 4, 5, 6])
             image.save(path, format="PNG")
-        with self.assertRaises(TorchXRayVisionError):
+        with self.assertRaisesRegex(TorchXRayVisionError, "differs from its frozen SHA-256"):
             preprocess_xrv_png16(path, expected_sha256="0" * 64)
-        with self.assertRaises(TorchXRayVisionError):
+        with self.assertRaisesRegex(TorchXRayVisionError, "requires square PNG images"):
             preprocess_xrv_png16(path)
 
 

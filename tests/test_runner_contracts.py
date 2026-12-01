@@ -27,7 +27,7 @@ class RunnerContractsTests(unittest.TestCase):
         self.assertEqual(result["status"], "complete")
         manifest = json.loads((self.fixture.output / "run-manifest.json").read_text())
         self.assertEqual(manifest["execution"]["device"], "cuda:0")
-        self.assertEqual(manifest["schema_version"], "engineering-run-0.2.0")
+        self.assertEqual(manifest["schema_version"], "engineering-run-0.4.0")
         _identity(manifest)
 
     def test_unfrozen_or_automatic_device_contract_is_rejected(self):

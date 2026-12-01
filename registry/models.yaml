@@ -74,7 +74,7 @@ models:
     evidence_file: registry/sources/models.json
     note: CheXpert contributed to checkpoint/ensemble selection; test evaluation does not erase the development role.
   notes:
-  - Active MVP primary candidate. The paper reports an ensemble of ten checkpoints; exact members, aggregation rule, hashes, prompts and local assets remain to be identified and verified.
+  - Active MVP primary candidate. The pinned official notebook identifies ten member filenames and the pinned inference path averages each member's positive/negative prompt softmax scores. Local member hashes, asset access, license review and numerical parity remain open.
   - The individually fingerprinted checkpoint under model_id chexzero is retained only for the historical engineering run; it is not a substitute for this ensemble.
   - PadChest was evaluated in the publication, so no new or blind validation claim is made.
   doi_verified: true

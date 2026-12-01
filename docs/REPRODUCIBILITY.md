@@ -15,7 +15,7 @@ _Contrato descriptivo para repeticiones del mismo protocolo de desarrollo._
 
 `compare_engineering_runs(run_dirs)` acepta una secuencia ordenada de al menos dos directorios de ejecuciones completas. El primer directorio es la referencia y cada directorio posterior constituye una repetición. Los directorios y sus identificadores de ejecución deben ser distintos. La comparación describe las puntuaciones por estudio guardadas por el runner; no produce una conclusión clínica ni intervalos de confianza.
 
-La API está en [reproducibility.py](../src/cxr_auditbench/evaluation/reproducibility.py). El formato de entrada lo genera [inference.py](../src/cxr_auditbench/inference.py), versión `engineering-run-0.1.0`.
+La API está en [reproducibility.py](../src/cxr_auditbench/evaluation/reproducibility.py). El runner actual emite `engineering-run-0.4.0`; el analizador mantiene compatibilidad con manifiestos históricos `0.1.0`–`0.3.0`.
 
 ## 🔒 Identidad e integridad
 

@@ -17,14 +17,21 @@ import platform
 import random
 import re
 import secrets
+import signal
 import subprocess
 import time
 from typing import Any
+
+try:
+    import resource
+except ImportError:  # pragma: no cover - execution is blocked on non-Linux hosts.
+    resource = None
 
 import yaml
 
 from .adapters.chexpert import MAX_CSV_BYTES, _case_path, _safe_parts, inspect_chexpert
 from .adapters.image_audit import audit_jpeg
+from .adapters.torchxrayvision import PREPROCESSING_CONTRACT as XRV_PREPROCESSING, output_mapping_sha256
 from .evaluation.classification import summarize_binary
 from .registry import StrictSafeLoader
 
@@ -45,10 +52,73 @@ PREPROCESSING = {
     "final_resize": "tensor bicubic 224x224, align_corners false, antialias false",
 }
 PROMPTS = {"positive": "{}", "negative": "no {}", "context_length": 77, "logit_scaling": "none"}
+XRV_VARIANTS = {
+    "torchxrayvision_mimic_ch": "mimic_ch",
+    "torchxrayvision_mimic_nb": "mimic_nb",
+}
+XRV_NATIVE_LABELS = {
+    "Atelectasis": "Atelectasis",
+    "Cardiomegaly": "Cardiomegaly",
+    "Consolidation": "Consolidation",
+    "Edema": "Edema",
+    "Pleural Effusion": "Effusion",
+}
 
 
 class EngineeringRunError(ValueError):
     """A preflight or run failure with no input identifiers in its message."""
+
+
+def _interrupt_run(signum, _frame):
+    """Turn scheduler termination into a persistable, sanitized run state."""
+    raise InterruptedError
+
+
+def _install_run_signal_handlers():
+    previous = {}
+    for name in ("SIGTERM", "SIGHUP"):
+        signum = getattr(signal, name, None)
+        if signum is None:
+            continue
+        try:
+            previous[signum] = signal.signal(signum, _interrupt_run)
+        except (OSError, ValueError):
+            # Python allows handlers only on the main thread. In that case the
+            # caller still receives normal exceptions and the manifest stays
+            # explicitly incomplete if the process is terminated externally.
+            continue
+    return previous
+
+
+def _restore_run_signal_handlers(previous):
+    for signum, handler in previous.items():
+        try:
+            signal.signal(signum, handler)
+        except (OSError, ValueError):
+            pass
+
+
+def _resource_usage(device: str) -> dict[str, int | None]:
+    """Capture bounded process/GPU peak memory metadata for the run record."""
+    result: dict[str, int | None] = {"process_peak_rss_bytes": None}
+    try:
+        # On Linux, ru_maxrss is reported in KiB.
+        if resource is not None:
+            peak_kib = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+            if isinstance(peak_kib, (int, float)) and peak_kib >= 0:
+                result["process_peak_rss_bytes"] = int(peak_kib * 1024)
+    except (AttributeError, OSError, ValueError):
+        pass
+    result["cuda_peak_allocated_bytes"] = None
+    result["cuda_peak_reserved_bytes"] = None
+    if isinstance(device, str) and device.startswith("cuda"):
+        try:
+            import torch
+            result["cuda_peak_allocated_bytes"] = int(torch.cuda.max_memory_allocated(device))
+            result["cuda_peak_reserved_bytes"] = int(torch.cuda.max_memory_reserved(device))
+        except Exception:
+            pass
+    return result
 
 
 def _digest(path: Path) -> str:
@@ -101,7 +171,7 @@ def _validate_config(config: dict) -> None:
     cohort_format = dataset.get("format", "chexpert_csv")
     if (
         cohort_format not in ("chexpert_csv", "prepared_manifest")
-        or dataset.get("selection") != "all_frontal"
+        or dataset.get("selection") not in ("all_frontal", "one_frontal_per_study")
         or dataset.get("aggregation") != "mean_score_per_study"
         or dataset.get("require_complete_study_coverage") is not True
         or dataset.get("primary_labels") != list(PRIMARY_LABELS)
@@ -120,6 +190,19 @@ def _validate_config(config: dict) -> None:
         or not HASH.fullmatch(dataset["label_map_sha256"])
     ):
         raise EngineeringRunError("Prepared cohorts require explicit identity and a reviewed, fingerprinted native-label mapping.")
+    if dataset.get("selection") == "one_frontal_per_study" and (
+        not isinstance(dataset.get("selection_rule_sha256"), str)
+        or not HASH.fullmatch(dataset["selection_rule_sha256"])
+    ):
+        raise EngineeringRunError("One-image-per-study selection requires a frozen selection-rule SHA-256.")
+    if dataset.get("registry_id") == "padchest" and (
+        cohort_format != "prepared_manifest"
+        or dataset.get("selection") != "one_frontal_per_study"
+        or not isinstance(dataset.get("selection_rule_sha256"), str)
+        or not HASH.fullmatch(dataset["selection_rule_sha256"])
+        or dataset.get("expected_selected_images") != dataset.get("expected_studies")
+    ):
+        raise EngineeringRunError("PadChest requires a frozen selection rule and exactly one selected frontal image per study.")
     reference_field = "manifest_sha256" if cohort_format == "prepared_manifest" else "csv_sha256"
     for field in (reference_field, "expected_image_inventory_sha256"):
         if not isinstance(dataset.get(field), str) or not HASH.fullmatch(dataset[field]):
@@ -130,8 +213,10 @@ def _validate_config(config: dict) -> None:
     model_id = model.get("registry_id")
     expected_commits = {
         "chexzero": SOURCE_COMMIT,
+        "chexzero_published_ensemble_10": SOURCE_COMMIT,
         "medclip": "9c3396f20d5d54e4fae241b8cb06ca45848e98c9",
         "cxr_clip": "31188857cc5e892c22c731b176080eb5d4484cf2",
+        **{name: "be1cefcc4967c1143520070fb7d760dc3d485e07" for name in XRV_VARIANTS},
     }
     if (
         not isinstance(model_id, str) or model_id not in expected_commits
@@ -144,9 +229,21 @@ def _validate_config(config: dict) -> None:
         or not HASH.fullmatch(model["checkpoint_sha256"])
     ):
         raise EngineeringRunError("The exact model source and checkpoint fingerprint must be fixed.")
-    if model_id == "chexzero":
+    if model_id in ("chexzero", "chexzero_published_ensemble_10"):
         if model.get("preprocessing") != PREPROCESSING or model.get("prompts") != PROMPTS:
             raise EngineeringRunError("CheXzero preprocessing and prompts must match its pinned contract.")
+    elif model_id in XRV_VARIANTS:
+        if (
+            version != "engineering-protocol-0.2.0"
+            or cohort_format != "prepared_manifest"
+            or model.get("variant") != XRV_VARIANTS[model_id]
+            or model.get("checkpoint_id") != f"{XRV_VARIANTS[model_id]}-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt"
+            or model.get("preprocessing") != XRV_PREPROCESSING
+            or model.get("native_label_by_output") != XRV_NATIVE_LABELS
+            or model.get("label_map_reviewed") is not True
+            or model.get("label_map_sha256") != output_mapping_sha256(PRIMARY_LABELS, XRV_NATIVE_LABELS)
+        ):
+            raise EngineeringRunError("XRV requires the pinned PNG16 transform, exact variant and reviewed output-map fingerprint.")
     elif (
         version != "engineering-protocol-0.2.0"
         or not isinstance(model.get("asset_config"), str) or not model["asset_config"].strip()
@@ -157,9 +254,9 @@ def _validate_config(config: dict) -> None:
         raise EngineeringRunError("This model requires a frozen local asset contract and its SHA-256.")
     if version == "engineering-protocol-0.2.0":
         expected_lineage = {
-            "chexpert": {"chexzero": "PRETRAIN_DEVELOPMENT", "medclip": "PRETRAIN_DEVELOPMENT", "cxr_clip": "REPORTED_TEST"},
+            "chexpert": {"chexzero": "PRETRAIN_DEVELOPMENT", "chexzero_published_ensemble_10": "PRETRAIN_DEVELOPMENT", "medclip": "PRETRAIN_DEVELOPMENT", "cxr_clip": "REPORTED_TEST", "torchxrayvision_mimic_ch": "UNKNOWN", "torchxrayvision_mimic_nb": "UNKNOWN"},
             "mimic_cxr_jpg_v2_1_0": {name: "PRETRAIN_DEVELOPMENT" for name in expected_commits},
-            "padchest": {"chexzero": "REPORTED_TEST", "medclip": "UNKNOWN", "cxr_clip": "UNKNOWN"},
+            "padchest": {"chexzero": "REPORTED_TEST", "chexzero_published_ensemble_10": "REPORTED_TEST", "medclip": "UNKNOWN", "cxr_clip": "UNKNOWN", "torchxrayvision_mimic_ch": "UNKNOWN", "torchxrayvision_mimic_nb": "UNKNOWN"},
         }[dataset["registry_id"]][model_id]
         if dataset.get("lineage_state") != expected_lineage:
             raise EngineeringRunError("Declare the reviewed lineage for this engineering model/cohort pair.")
@@ -181,10 +278,17 @@ def _validate_config(config: dict) -> None:
         or execution.get("allow_tf32") is not False
     ):
         raise EngineeringRunError("GPU-capable profiles require deterministic algorithms and TF32 disabled.")
+    if version == "engineering-protocol-0.2.0" and model.get("lineage_evidence_granularity") not in (
+        "checkpoint_specific", "publication_family", "unknown",
+    ):
+        raise EngineeringRunError("Declare the evidence granularity for this exact model/dataset pair.")
     expected_method = {
         "chexzero": "unscaled_positive_negative_prompt_softmax",
+        "chexzero_published_ensemble_10": "unscaled_positive_negative_prompt_softmax_ensemble_mean",
         "medclip": "scaled_similarity_logits",
         "cxr_clip": "binary_prompt_softmax",
+        "torchxrayvision_mimic_ch": "uncalibrated_sigmoid_raw_logit",
+        "torchxrayvision_mimic_nb": "uncalibrated_sigmoid_raw_logit",
     }[model_id]
     if (
         evaluation.get("probability_method") != expected_method
@@ -240,11 +344,28 @@ def _create_model(source_dir: Path, checkpoint_path: Path, config: dict):
         torch.backends.cudnn.allow_tf32 = False
         torch.backends.cudnn.benchmark = False
         torch.backends.cudnn.deterministic = True
+        torch.cuda.reset_peak_memory_stats(execution["device"])
     model_config = config["model"]
     if model_config["registry_id"] == "chexzero":
         from .adapters.chexzero import CheXzeroModel
         return CheXzeroModel(
             source_dir, checkpoint_path, model_config["checkpoint_sha256"],
+            device=execution["device"], threads=execution["threads"],
+        )
+    if model_config["registry_id"] == "chexzero_published_ensemble_10":
+        from .adapters.chexzero import CheXzeroEnsembleModel
+        return CheXzeroEnsembleModel(
+            source_dir, checkpoint_path, model_config["checkpoint_sha256"],
+            device=execution["device"], threads=execution["threads"],
+        )
+    if model_config["registry_id"] in XRV_VARIANTS:
+        from .adapters.torchxrayvision import TorchXRayVisionModel
+        return TorchXRayVisionModel(
+            checkpoint_path, model_config["checkpoint_sha256"],
+            variant=model_config["variant"], labels=PRIMARY_LABELS,
+            native_label_by_output=model_config["native_label_by_output"],
+            label_map_reviewed=model_config["label_map_reviewed"],
+            label_map_sha256=model_config["label_map_sha256"],
             device=execution["device"], threads=execution["threads"],
         )
     asset = Path(model_config["asset_config"])
@@ -274,6 +395,7 @@ def _cohort(config: dict, location: dict) -> tuple[list[dict], dict]:
                 Path(location["manifest_path"]), Path(location["image_root"]),
                 expected_manifest_sha256=dataset["manifest_sha256"], labels=PRIMARY_LABELS,
                 expected_studies=dataset["expected_studies"],
+                expected_selection_rule_sha256=dataset.get("selection_rule_sha256"),
             )
         except CohortManifestError as error:
             raise EngineeringRunError(str(error)) from None
@@ -286,6 +408,12 @@ def _cohort(config: dict, location: dict) -> tuple[list[dict], dict]:
             or {case["study"] for case in cases} != {case["study"] for case in all_cases}
         ):
             raise EngineeringRunError("Prepared cohort identity, counts or complete frontal coverage differ from the frozen protocol.")
+        if dataset["selection"] == "one_frontal_per_study" and (
+            len(cases) != dataset["expected_studies"]
+            or len({case["study"] for case in cases}) != dataset["expected_studies"]
+            or audit.get("selection_rule_sha256") != dataset.get("selection_rule_sha256", "").lower()
+        ):
+            raise EngineeringRunError("The prepared cohort does not contain exactly one image per study under the frozen selection rule.")
         return sorted(cases, key=lambda case: case["case_id"]), audit
     if location.get("located_variant") != "CheXpert-v1.0-small":
         raise EngineeringRunError("This engineering protocol is scoped to the located small variant.")
@@ -349,6 +477,13 @@ def _cohort(config: dict, location: dict) -> tuple[list[dict], dict]:
     if len(cases) != dataset["expected_selected_images"]:
         raise EngineeringRunError("The selected image count differs from the frozen protocol.")
     return sorted(cases, key=lambda case: case["relative"]), audit
+
+
+def _validate_model_image_format(model_id: str, cases: list[dict]) -> None:
+    """Reject a model/cohort format mismatch before loading any checkpoint."""
+    expected = "png16_grayscale" if model_id in XRV_VARIANTS else "jpeg"
+    if any(case.get("image_format", "jpeg") != expected for case in cases):
+        raise EngineeringRunError("The selected cohort image format does not match the model input contract.")
 
 
 def _software_versions() -> dict:
@@ -446,10 +581,13 @@ def run_engineering(
         ).encode()
         location, _ = _read_mapping(Path(location_path), yaml_format=False)
         cases, data_audit = _cohort(config, location)
+        _validate_model_image_format(config["model"]["registry_id"], cases)
         model = _create_model(Path(source_dir), Path(checkpoint_path), config)
         if model.checkpoint_sha256.lower() != config["model"]["checkpoint_sha256"].lower():
             raise EngineeringRunError("The model reports an unexpected checkpoint fingerprint.")
-        score_probabilities = config["model"]["registry_id"] != "medclip"
+        score_probabilities = config["model"]["registry_id"] in {
+            "chexzero", "chexzero_published_ensemble_10", "cxr_clip",
+        }
         score_semantics = config["evaluation"]["probability_method"]
         if (
             tuple(getattr(model, "labels", PRIMARY_LABELS)) != PRIMARY_LABELS
@@ -474,7 +612,7 @@ def run_engineering(
     reference_field = "label_manifest_sha256" if prepared else "label_csv_sha256"
     reference_hash = dataset["manifest_sha256"] if prepared else dataset["csv_sha256"]
     manifest = {
-        "schema_version": "engineering-run-0.2.0" if config["schema_version"] == "engineering-protocol-0.2.0" else "engineering-run-0.1.0",
+        "schema_version": "engineering-run-0.4.0",
         "run_id": run_id,
         "status": "running",
         "started_at_utc": started,
@@ -486,8 +624,10 @@ def run_engineering(
         "dataset": {
             "registry_id": dataset_id, "variant": dataset["variant"] if prepared else "CheXpert-v1.0-small",
             "split": dataset["split"], "lineage_state": dataset.get("lineage_state", "PRETRAIN_DEVELOPMENT"),
+            "selection_rule_sha256": dataset.get("selection_rule_sha256"),
             reference_field: reference_hash,
             "image_inventory_sha256": data_audit["image_audit"]["inventory_sha256"],
+            "source_image_inventory_sha256": data_audit.get("source_image_inventory_sha256", data_audit["image_audit"]["inventory_sha256"]),
             "source": dataset["source"] if prepared else "Local Kaggle mirror; Stanford archive equivalence is not established.",
             **({"label_map_sha256": dataset["label_map_sha256"], "label_map_reviewed": True} if prepared else {}),
         },
@@ -495,21 +635,30 @@ def run_engineering(
             "registry_id": config["model"]["registry_id"], "checkpoint_id": config["model"].get("checkpoint_id"),
             "checkpoint_sha256": model.checkpoint_sha256,
             "source_commit": config["model"]["source_commit"],
+            "lineage_evidence_granularity": config["model"].get("lineage_evidence_granularity", "unknown"),
             "source_hashes": model.source_hashes,
             "score_semantics": score_semantics,
             "probabilities": score_probabilities,
         },
         "task": {
             "primary_native_labels": list(PRIMARY_LABELS),
-            "selection": "all_frontal", "aggregation": "mean_score_per_study",
+            "selection": dataset.get("selection", "all_frontal"),
+            "selection_rule_sha256": dataset.get("selection_rule_sha256"),
+            "aggregation": "mean_score_per_study",
             "reference_policy": "Require binary primary labels; preserve the fingerprinted reference contract.",
         },
         "preprocessing": config["model"].get("preprocessing"),
         "execution": dict(config["execution"], software_versions=_software_versions()),
         "pseudonym_key_sha256": hashlib.sha256(key).hexdigest(),
+        "recovery": {
+            "resume_supported": False,
+            "analysis_requires_status": "complete",
+            "incomplete_run_action": "retain_directory_and_choose_a_new_output_path",
+        },
         "artifacts": {},
     }
     start_time = time.perf_counter()
+    previous_signal_handlers = _install_run_signal_handlers()
     try:
         _write_json(output_dir / "configuration.json", config)
         with (output_dir / "configuration.yaml").open("xb") as stream:
@@ -542,7 +691,9 @@ def run_engineering(
                     "case_id": _pseudonym(key, dataset_id + "-image-v1", case["case_id"] if prepared else case["relative"]),
                     "patient_group_id": _pseudonym(key, dataset_id + "-patient-v1", case["patient"]),
                     "study_id": study_id, "image_sha256": case["image_sha256"],
-                    "model_id": config["model"]["registry_id"], "dataset_id": dataset_id, "view": "frontal",
+                    "source_image_sha256": case.get("source_image_sha256", case["image_sha256"]),
+                    "model_id": config["model"]["registry_id"], "dataset_id": dataset_id,
+                    "view": case.get("view", "frontal"), "view_detail": case.get("view_detail"),
                     "outputs": [
                         {"label_id": label, "score": float(value), "probability": float(value) if score_probabilities else None,
                          "reference_label": reference}
@@ -604,12 +755,18 @@ def run_engineering(
         manifest.update(
             status="complete", finished_at_utc=datetime.now(timezone.utc).isoformat(),
             runtime_seconds=time.perf_counter() - start_time, counts=counts,
+            resource_usage=_resource_usage(config["execution"]["device"]),
         )
-        cohort_projection = [
-            {"case_id": item["case_id"], "image_sha256": item["image_sha256"],
-             "study_id": item["study_id"], "references": [entry["reference_label"] for entry in item["outputs"]]}
-            for item in image_records
-        ]
+        cohort_projection = sorted(
+            [
+                {"source_image_sha256": item["source_image_sha256"],
+                 "patient_group_id": item["patient_group_id"], "study_id": item["study_id"],
+                 "view": item["view"], "view_detail": item["view_detail"],
+                 "references": [entry["reference_label"] for entry in item["outputs"]]}
+                for item in image_records
+            ],
+            key=lambda item: (item["source_image_sha256"], item["study_id"]),
+        )
         manifest["cohort_sha256"] = hashlib.sha256(_json_bytes(cohort_projection)).hexdigest()
         manifest["artifacts"] = {
             path.name: {"sha256": _digest(path), "bytes": path.stat().st_size}
@@ -618,25 +775,34 @@ def run_engineering(
         temporary = output_dir / "run-manifest.complete.json"
         _write_json(temporary, manifest)
         temporary.replace(output_dir / "run-manifest.json")
-        return {
+        result = {
             "run_id": run_id, "status": "complete", "counts": counts,
             "configuration_sha256": config_hash, "manifest_sha256": _digest(output_dir / "run-manifest.json"),
             "artifacts": sorted(manifest["artifacts"]), "metrics": metrics,
             "claim_scope": "Development engineering on the declared cohort; no independent external validation.",
         }
-    except Exception:
+        _restore_run_signal_handlers(previous_signal_handlers)
+        return result
+    except (Exception, KeyboardInterrupt) as error:
         # Preserve the failed run, but never serialize an exception that may
         # contain source paths, third-party output or patient identifiers.
+        terminal_status = "interrupted" if isinstance(error, (InterruptedError, KeyboardInterrupt)) else "failed"
         try:
             _write_json(output_dir / "failure.json", {
-                "run_id": run_id, "status": "failed",
-                "reason": "Engineering inference failed; no completed benchmark result is available.",
+                "run_id": run_id, "status": terminal_status,
+                "reason": "Engineering inference did not complete; no benchmark result is available.",
             })
-            manifest["status"] = "failed"
+            manifest["status"] = terminal_status
             manifest["runtime_seconds"] = time.perf_counter() - start_time
-            temporary = output_dir / "run-manifest.failed.json"
+            manifest["finished_at_utc"] = datetime.now(timezone.utc).isoformat()
+            manifest["resource_usage"] = _resource_usage(config["execution"]["device"])
+            temporary = output_dir / f"run-manifest.{terminal_status}.json"
             _write_json(temporary, manifest)
             temporary.replace(output_dir / "run-manifest.json")
         except OSError:
             pass
+        finally:
+            _restore_run_signal_handlers(previous_signal_handlers)
+        if terminal_status == "interrupted":
+            raise EngineeringRunError("Engineering inference was interrupted; retain this directory and choose a new output path.") from None
         raise EngineeringRunError("Engineering inference failed; inspect the sanitized local failure record.") from None
