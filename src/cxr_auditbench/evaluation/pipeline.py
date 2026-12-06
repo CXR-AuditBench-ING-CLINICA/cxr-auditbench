@@ -13,6 +13,7 @@ from ..registry import StrictSafeLoader
 from ._validation import declared_name, explicit_boolean, finite_number, positive_integer
 from .classification import MAX_CALIBRATION_BINS, summarize_binary
 from .comparisons import summarize_external_gap, summarize_paired_shift, summarize_subgroups
+from .diagnostics import summarize_logistic_calibration, summarize_uncertainty_error
 from .reproducibility import MAX_MANIFEST_BYTES, _artifact, _identity, _json, _studies, compare_engineering_runs
 from .selective_prediction import summarize_selective_binary
 from .uncertainty import bootstrap_binary
@@ -87,6 +88,13 @@ def _validate_protocol(protocol):
     _require(isinstance(thresholds, dict) and set(thresholds) == set(labels), "One decision threshold per native label is required.")
     for value in thresholds.values():
         finite_number(value, "decision threshold")
+    for field in ("max_risk", "min_coverage"):
+        if field in selective:
+            values = selective[field]
+            _require(isinstance(values, dict) and set(values) == set(labels), "One operating point per label is required.")
+            for value in values.values():
+                number = finite_number(value, field)
+                _require(0 <= number <= 1 and (field != "min_coverage" or number > 0), "Operating point outside the supported range.")
     for section in (selective, protocol["support"]):
         positive_integer(section.get("min_samples"), "min_samples", minimum=2)
         positive_integer(section.get("min_class_count"), "min_class_count")
@@ -286,7 +294,22 @@ def analyze_run(run_dir: Path, protocol_path: Path, output_dir: Path) -> dict:
             uncertainty = bootstrap_binary(labels, scores, run["groups"], probabilities=protocol["probabilities"], bins=protocol["calibration"]["bins"], **protocol["bootstrap"])
             metrics["uncertainty"][label] = uncertainty
             threshold = protocol["selective"]["decision_thresholds"][label]
-            selective = summarize_selective_binary(labels, scores, [abs(score - threshold) for score in scores], decision_threshold=threshold, min_samples=protocol["selective"]["min_samples"], min_class_count=protocol["selective"]["min_class_count"])
+            selective_policy = protocol["selective"]
+            distances = [abs(score - threshold) for score in scores]
+            selective = summarize_selective_binary(
+                labels, scores, distances, decision_threshold=threshold,
+                min_samples=selective_policy["min_samples"], min_class_count=selective_policy["min_class_count"],
+                max_risk=selective_policy.get("max_risk", {}).get(label),
+                min_coverage=selective_policy.get("min_coverage", {}).get(label),
+            )
+            if labels:
+                selective["uncertainty_error_discrimination"] = summarize_uncertainty_error(
+                    labels, scores, [-distance for distance in distances], decision_threshold=threshold,
+                )
+            if protocol["probabilities"]:
+                baseline[label]["logistic_calibration"] = summarize_logistic_calibration(
+                    labels, scores, min_class_count=protocol["support"]["min_class_count"],
+                )
             metrics["selective_prediction"][label] = selective
             for metric in ("brier", "ece"):
                 dimension = "calibration" if metric in ("brier", "ece") else "external_generalization"

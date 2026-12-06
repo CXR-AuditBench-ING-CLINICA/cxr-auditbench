@@ -3,7 +3,7 @@ import math
 import unittest
 
 from cxr_auditbench.evaluation.diagnostics import (
-    box_iou, summarize_attribution_roi, summarize_mask_pair, summarize_ood,
+    box_iou, summarize_attribution_controls, summarize_attribution_roi, summarize_mask_pair, summarize_ood,
     summarize_logistic_calibration, summarize_pathology_intervention, summarize_uncertainty_error,
 )
 from cxr_auditbench.evaluation.reproducibility import _summary_differences
@@ -95,3 +95,12 @@ class DiagnosticMetricsTests(unittest.TestCase):
         separation = summarize_logistic_calibration([0, 0, 1, 1], [.1, .2, .8, .9], min_class_count=2)
         self.assertEqual(separation["reason"], "complete_or_quasi_separation")
         self.assertIsNone(separation["slope"])
+
+
+    def test_attribution_controls_check_signed_repeat_and_randomized_maps(self):
+        result = summarize_attribution_controls(
+            {(0, 0): -1}, {(0, 0): -3}, {(0, 1): 4}, frame_shape=(2, 2),
+            provenance={"attribution_method": "synthetic", "reference_run": "reference",
+                        "repeat_run": "repeated", "parameter_randomization_run": "randomized"})
+        self.assertEqual(result["repeat_cosine"], 1)
+        self.assertEqual(result["randomization_cosine"], 0)

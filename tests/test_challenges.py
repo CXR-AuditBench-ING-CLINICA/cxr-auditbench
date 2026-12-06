@@ -124,6 +124,24 @@ class ChallengeTests(unittest.TestCase):
                     self.assertNotIn("comment", image.info)
                     self.assertNotIn("exif", image.info)
 
+    def test_synthetic_brightness_and_field_crop_preserve_reviewed_case_identity(self):
+        for transform in ({"kind": "brightness", "factor": .5},
+                          {"kind": "center_field_crop", "retained_fraction": .5}):
+            with self.subTest(kind=transform["kind"]):
+                self.protocol["transform"] = transform
+                destination = self.root / transform["kind"]
+                self.assertEqual(self.run_challenge(destination)["status"], "complete")
+                with Image.open(destination / "control" / (self.rows[0]["case_id"] + ".jpg")) as control, \
+                     Image.open(destination / "transformed" / (self.rows[0]["case_id"] + ".jpg")) as changed:
+                    self.assertEqual(control.size, changed.size)
+                    self.assertNotEqual(control.tobytes(), changed.tobytes())
+                    if transform["kind"] == "brightness":
+                        point = (10, 10)
+                        self.assertTrue(all(a > b for a, b in zip(control.getpixel(point), changed.getpixel(point))))
+                row = json.loads((destination / "transformed.jsonl").read_text().splitlines()[0])
+                self.assertEqual(row["case_id"], self.rows[0]["case_id"])
+                self.assertEqual(row["reference_labels"]["Edema"], self.rows[0]["reference_labels"]["Edema"])
+
     def test_public_outputs_do_not_contain_raw_source_paths_or_rationale(self):
         result = self.run_challenge()
         for filename in ("controls.jsonl", "transformed.jsonl", "run-manifest.json"):

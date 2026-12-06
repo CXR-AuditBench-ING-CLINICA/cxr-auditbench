@@ -71,14 +71,18 @@ def _protocol(path: Path) -> tuple[dict, str]:
     if not isinstance(transform, dict) or not isinstance(transform.get("kind"), str):
         raise ChallengeError("An explicit supported image transform is required.")
     kind = transform["kind"]
-    field = {"jpeg_compression": "quality", "resolution": "long_side", "contrast": "factor", "mask_boxes": "fill"}.get(kind)
+    field = {
+        "jpeg_compression": "quality", "resolution": "long_side", "contrast": "factor",
+        "mask_boxes": "fill", "brightness": "factor", "center_field_crop": "retained_fraction",
+    }.get(kind)
     if field is None or set(transform) != {"kind", field}:
         raise ChallengeError("Transform parameters do not match the selected transform contract.")
     parameter = transform[field]
     valid = (
         type(parameter) is int and 1 <= parameter <= 94 if kind == "jpeg_compression" else
         type(parameter) is int and 1 <= parameter <= 8192 if kind == "resolution" else
-        type(parameter) in (int, float) and isfinite(parameter) and 0 <= parameter <= 4 and parameter != 1 if kind == "contrast" else
+        type(parameter) in (int, float) and isfinite(parameter) and 0 <= parameter <= 4 and parameter != 1 if kind in ("contrast", "brightness") else
+        type(parameter) in (int, float) and isfinite(parameter) and .25 <= parameter < 1 if kind == "center_field_crop" else
         type(parameter) is int and 0 <= parameter <= 255
     )
     if not valid:
@@ -116,6 +120,15 @@ def _transform(image: Image.Image, case: dict, specification: dict) -> Image.Ima
             return reduced.resize(image.size, Image.Resampling.LANCZOS)
     if kind == "contrast":
         return ImageEnhance.Contrast(image).enhance(specification["factor"])
+    if kind == "brightness":
+        return ImageEnhance.Brightness(image).enhance(specification["factor"])
+    if kind == "center_field_crop":
+        fraction = specification["retained_fraction"]
+        width, height = image.size
+        inner_width, inner_height = max(1, int(width * fraction)), max(1, int(height * fraction))
+        left, top = (width - inner_width) // 2, (height - inner_height) // 2
+        with image.crop((left, top, left + inner_width, top + inner_height)) as crop:
+            return crop.resize(image.size, Image.Resampling.BILINEAR)
     changed = image.copy()
     if kind == "mask_boxes":
         if not case.get("boxes"):

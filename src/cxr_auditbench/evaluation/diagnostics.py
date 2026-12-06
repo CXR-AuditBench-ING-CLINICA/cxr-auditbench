@@ -207,3 +207,36 @@ def summarize_logistic_calibration(y_true, probabilities, *, min_class_count):
         a += da/scale
         b += db/scale
     return dict(result, status="insufficient_evidence", reason="numerical_nonconvergence")
+
+
+def summarize_attribution_controls(reference, repeated, randomized, *, frame_shape, provenance):
+    """Compare precomputed repeat/randomization maps with explicit provenance.
+
+    Map generation and proof of model parameter randomization belong to the
+    experiment that supplies these artifacts. Cosine uses signed values.
+    """
+    if not isinstance(provenance, Mapping) or set(provenance) != {
+        "attribution_method", "reference_run", "repeat_run", "parameter_randomization_run",
+    } or not all(isinstance(v, str) and v.strip() for v in provenance.values()):
+        raise ValueError("Declare attribution method and distinct run provenance.")
+    ids = [provenance[key] for key in ("reference_run", "repeat_run", "parameter_randomization_run")]
+    if len(set(ids)) != 3:
+        raise ValueError("Attribution controls require three distinct run identities.")
+    shape = _shape(frame_shape)
+    if not all(isinstance(item, Mapping) for item in (reference, repeated, randomized)):
+        raise ValueError("Expected sparse pixel-to-attribution maps.")
+    vectors = []
+    for item in (reference, repeated, randomized):
+        _pixels(item, shape)
+        values = {key: finite_number(value, "attribution") for key, value in item.items()}
+        scale = max(map(abs, values.values()), default=0)
+        if not scale:
+            return dict(status="insufficient_evidence", provenance=dict(provenance),
+                        repeat_cosine=None, randomization_cosine=None)
+        scaled = {key: value / scale for key, value in values.items()}
+        norm = fsum(value * value for value in scaled.values()) ** .5
+        vectors.append({key: value / norm for key, value in scaled.items()})
+    first, repeat, control = vectors
+    return dict(status="descriptive", provenance=dict(provenance),
+                repeat_cosine=fsum(value * repeat.get(key, 0) for key, value in first.items()),
+                randomization_cosine=fsum(value * control.get(key, 0) for key, value in first.items()))

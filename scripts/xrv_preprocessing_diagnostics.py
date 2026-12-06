@@ -11,7 +11,7 @@ import torch
 from cxr_auditbench.adapters.torchxrayvision import preprocess_xrv_png16
 
 
-SIZES = [(450, 448), (450, 447), (451, 449), (511, 509)]
+SIZES = [(227, 225), (228, 226), (259, 257), (450, 448), (450, 447), (451, 449), (511, 509)]
 REFERENCE_ATOL = .03
 
 
@@ -51,7 +51,9 @@ def main():
                                  pixels_over_prespecified_atol=int(np.sum(difference > REFERENCE_ATOL)),
                                  max_fp64_abs=float(np.max(abs(fp64-ideal)))))
     print(json.dumps(dict(scope="synthetic preprocessing diagnosis only", torch=torch.__version__,
-                          numpy=np.__version__, atol=REFERENCE_ATOL, cases=rows), indent=2))
+                          numpy=np.__version__, atol=REFERENCE_ATOL,
+                          all_pairs_within_atol=all(row["pixels_over_prespecified_atol"] == 0 for row in rows),
+                          cases=rows), indent=2))
 
 
 if __name__ == "__main__":

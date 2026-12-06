@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import hashlib
+from copy import deepcopy
 import json
 import math
 from pathlib import Path
@@ -127,6 +128,24 @@ class ReproducibilityTests(unittest.TestCase):
         self.assertEqual(comparison["max_absolute_drift"], 0)
         self.assertEqual(comparison["n_differences"], 0)
         self.assertEqual(comparison["n_compared_scores"], 4)
+
+    def test_frozen_replay_compares_three_distinct_repetitions(self):
+        from cxr_auditbench.evaluation.replay_cache import verify_prediction_replay
+
+        folder = self.root / "run-3"
+        folder.mkdir()
+        self.directories.append(folder)
+        self.manifests.append(deepcopy(self.manifests[0]))
+        self.rows.append(deepcopy(self.rows[0]))
+        run_id = "cxr-engineering-0000000000000003"
+        self.manifests[3]["run_id"] = run_id
+        for row in self.rows[3]:
+            row["run_id"] = run_id
+        self.save(3)
+        expected = digest((self.directories[0] / "run-manifest.json").read_bytes())
+        verified = verify_prediction_replay(self.directories, expected_reference_sha256=expected, tolerable_absolute_drift=0)
+        self.assertEqual(verified["n_repeats"], 3)
+        self.assertTrue(verified["replay_within_tolerance"])
 
     def test_known_prediction_deltas(self):
         for output, value in zip(
