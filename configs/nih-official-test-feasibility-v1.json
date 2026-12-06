@@ -1,0 +1,107 @@
+{
+  "schema": "nih-xrv-official-test-1",
+  "scope": "RESEARCH_FEASIBILITY with official archive and weak image reference, exact checkpoint lineage unresolved",
+  "target": "Entire official test fingerprint, all 12 original archives",
+  "archives": [
+    {
+      "id": "001",
+      "box": 219764235225,
+      "bytes": 2008470987
+    },
+    {
+      "id": "002",
+      "box": 219767703471,
+      "bytes": 3952623504
+    },
+    {
+      "id": "003",
+      "box": 219770039352,
+      "bytes": 3929234850
+    },
+    {
+      "id": "004",
+      "box": 221185642661,
+      "bytes": 3838903983
+    },
+    {
+      "id": "005",
+      "box": 219776556743,
+      "bytes": 3935496531
+    },
+    {
+      "id": "006",
+      "box": 219777758783,
+      "bytes": 3986301172
+    },
+    {
+      "id": "007",
+      "box": 220610700915,
+      "bytes": 4016328426
+    },
+    {
+      "id": "008",
+      "box": 219776273384,
+      "bytes": 4018347353
+    },
+    {
+      "id": "009",
+      "box": 219782291318,
+      "bytes": 4111327929
+    },
+    {
+      "id": "010",
+      "box": 219781375034,
+      "bytes": 4181556296
+    },
+    {
+      "id": "011",
+      "box": 219777519815,
+      "bytes": 4187084020
+    },
+    {
+      "id": "012",
+      "box": 219778785923,
+      "bytes": 2914187733
+    }
+  ],
+  "source": "https://nihcc.app.box.com/v/ChestXray-NIHCC",
+  "selection": "Keep all eligible original frontal AP/PA test images with canonical PNG grayscale unsigned 8-bit and a well-formed weak reference. Sort lexically by source Image Index, retain first exact decoded duplicate. Conflicting duplicates across patient or reference contexts exclude all records of that duplicate group and report.",
+  "filters": [
+    "missing/unknown projection",
+    "malformed or missing weak reference",
+    "unsupported PNG encoding",
+    "unreadable file",
+    "duplicate encoded or decoded pixels"
+  ],
+  "labels": {
+    "Atelectasis": "Atelectasis",
+    "Cardiomegaly": "Cardiomegaly",
+    "Consolidation": "Consolidation",
+    "Edema": "Edema",
+    "Pleural Effusion": "Effusion"
+  },
+  "weak_reference": "Presence of a released positive token; absent token is negative relative to the released weak reference. No Finding is not clinical normality.",
+  "primary": "mimic_ch minus mimic_nb, image-weighted macro-AUROC across all five labels. Retain edema. Both scores bound to exact admitted tensors.",
+  "bootstrap": {
+    "iterations": 2000,
+    "seed": 20261206,
+    "confidence_level": 0.95,
+    "min_positive_patients": 15,
+    "min_negative_patients": 15,
+    "min_groups": 30,
+    "min_usable_fraction": 0.95,
+    "method": "paired patient-cluster multinomial, percentile interval; same sampled patient multiplicities for both variants, all labels and AP/PA contrasts"
+  },
+  "precision": {
+    "target_primary_ci_half_width": 0.04,
+    "planning_method": "Describe image/patient support and clustered design effect at ICC 0.05, 0.20 and 0.40. Precision target does not alter eligibility or select observations."
+  },
+  "sensitivities": {
+    "patient_weighting": "each patient contributes total weight 1 across eligible images, then draw patient clusters with replacement",
+    "projection": "AP minus PA of the paired contrast with shared patient draws",
+    "age": "metadata ages 18–39, 40–64, 65–100; outside/missing excluded only from age stratification",
+    "sex": "publisher-recorded F or M; missing/other excluded only from sex stratification",
+    "expert": "separate all-findings PA and four-findings test subsets; paired same scores under weak and expert, reader disagreement pairwise",
+    "calibration": "insufficient evidence without separate admissible fitting cohort"
+  }
+}
