@@ -143,7 +143,7 @@ def prepare(archives, metadata, selection_path, analysis_path, destination, key_
                 native_label_by_output=XRV_NATIVE_LABELS,label_map_reviewed=True,
                 label_map_sha256=output_mapping_sha256(PRIMARY_LABELS,XRV_NATIVE_LABELS),lineage_evidence_granularity="unknown"),
             execution=dict(device="cuda:0",batch_size=32,threads=4,seed=selection["bootstrap"]["seed"],
-                deterministic_algorithms=True,allow_tf32=False),
+                deterministic_algorithms=True,allow_tf32=False,profile_forward_timing=True),
             evaluation=dict(probability_method="uncalibrated_sigmoid_raw_logit",calibration_bins=10,uncertainty="not_estimated"))
         _validate_config(config)
         payload=encode(config)+b"\n"

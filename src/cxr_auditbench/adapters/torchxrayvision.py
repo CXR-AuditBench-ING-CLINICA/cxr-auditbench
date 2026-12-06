@@ -11,6 +11,7 @@ import hashlib
 import importlib.metadata
 import json
 from pathlib import Path
+from time import perf_counter
 import re
 
 from .image_audit import MAX_IMAGE_BYTES, audit_png8, audit_png16
@@ -204,7 +205,7 @@ class TorchXRayVisionModel:
         self, checkpoint_path: Path, checkpoint_sha256: str, *, variant: str,
         labels: Sequence[str], native_label_by_output: Mapping[str, str],
         label_map_reviewed: bool, label_map_sha256: str, device: str = "cpu", threads: int = 4,
-        source_dir: Path | None = None,
+        source_dir: Path | None = None, record_timing: bool = False,
     ):
         if variant not in ("mimic_ch", "mimic_nb"):
             raise TorchXRayVisionError("Choose the reviewed mimic_ch or mimic_nb checkpoint variant.")
@@ -223,6 +224,7 @@ class TorchXRayVisionModel:
             raise TorchXRayVisionError("The XRV output-label contract is invalid.") from None
         self.native_labels = native_labels
         self.variant = variant
+        self._forward_timings = [] if record_timing else None
         self.checkpoint_sha256 = checkpoint_sha256.lower() if isinstance(checkpoint_sha256, str) else ""
         self.label_map_sha256 = label_map_sha256.lower()
         self.source_hashes = {
@@ -346,10 +348,18 @@ class TorchXRayVisionModel:
                 for index, path in enumerate(paths)
             ]
             batch = torch.stack(images).to(self.device)
+            timing = getattr(self,"_forward_timings",None)
+            if timing is not None and self.device.type == "cuda":
+                torch.cuda.synchronize(self.device)
+            start = perf_counter() if timing is not None else None
             with torch.inference_mode():
                 features = self.model.features2(batch)
                 logits = self.model.classifier(features)
                 scores = torch.sigmoid(logits[:, self.output_indexes])
+            if timing is not None:
+                if self.device.type == "cuda":
+                    torch.cuda.synchronize(self.device)
+                timing.append((len(images),perf_counter()-start))
             if not torch.isfinite(scores).all():
                 raise TorchXRayVisionError("XRV produced non-finite output scores.")
             return scores.detach().cpu().tolist()
@@ -357,3 +367,13 @@ class TorchXRayVisionModel:
             raise
         except Exception:
             raise TorchXRayVisionError("XRV inference failed for the selected batch.") from None
+
+    def forward_profile(self) -> dict | None:
+        timing = self._forward_timings
+        if not timing:
+            return None
+        images, durations = zip(*timing)
+        seconds = sum(durations)
+        return {"images": sum(images), "batches": len(images), "batch_1_seconds": durations[0],
+                "seconds": seconds, "images_per_second": sum(images) / seconds,
+                "scope": "Synchronized network forward and score operation; excludes decoding, preprocessing and transfers."}

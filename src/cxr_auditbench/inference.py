@@ -386,6 +386,7 @@ def _create_model(source_dir: Path, checkpoint_path: Path, config: dict):
             label_map_sha256=model_config["label_map_sha256"],
             device=execution["device"], threads=execution["threads"],
             source_dir=source_dir if config["dataset"].get("unit") == "image" else None,
+            record_timing=execution.get("profile_forward_timing") is True,
         )
     asset = Path(model_config["asset_config"])
     if _digest(asset) != model_config["asset_config_sha256"].lower():
@@ -822,6 +823,8 @@ def run_engineering(
             runtime_seconds=time.perf_counter() - start_time, counts=counts,
             resource_usage=_resource_usage(config["execution"]["device"]),
         )
+        if config["execution"].get("profile_forward_timing") is True and hasattr(model,"forward_profile"):
+            manifest["model_forward_profile"] = model.forward_profile()
         cohort_projection = sorted(
             [
                 {"source_image_sha256": item["source_image_sha256"],
