@@ -313,15 +313,18 @@ class CheXzeroEnsembleModel:
                     device=self.device, threads=self.threads,
                 )
                 try:
-                    predictions.append(model.predict_images(paths, expected_sha256=expected_sha256))
+                    scores = np.asarray(model.predict_images(paths, expected_sha256=expected_sha256))
+                    if scores.shape != (len(paths), len(PRIMARY_LABELS)):
+                        raise CheXzeroError("An ensemble member returned an unexpected score shape.")
+                    if not np.isfinite(scores).all() or (scores < 0).any() or (scores > 1).any():
+                        raise CheXzeroError("An ensemble member returned invalid probability scores.")
+                    predictions.append(scores)
                 finally:
                     del model
                     gc.collect()
                     if self.device.startswith("cuda"):
                         import torch
                         torch.cuda.empty_cache()
-            if any(len(rows) != len(paths) for rows in predictions):
-                raise CheXzeroError("An ensemble member returned an unexpected batch size.")
             mean_scores = np.mean(np.asarray(predictions), axis=0)
             if mean_scores.shape != (len(paths), len(PRIMARY_LABELS)) or not np.isfinite(mean_scores).all():
                 raise CheXzeroError("The ensemble produced an invalid score matrix.")

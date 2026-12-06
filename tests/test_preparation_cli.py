@@ -2,6 +2,7 @@
 
 import builtins
 from contextlib import redirect_stderr, redirect_stdout
+import hashlib
 import io
 import json
 from pathlib import Path
@@ -26,7 +27,7 @@ class PreparationCliTests(unittest.TestCase):
 
     def test_execution_commands_refuse_before_importing_runtimes_or_opening_files(self):
         commands = (
-            ["run", "engineering", "--config", "/never-existing/protocol.yaml", "--checkpoint", "/never-existing/weights.pt", "--output", "/never-existing/output"],
+            ["run", "engineering", "--config", "/never-existing/protocol.yaml", "--checkpoint", "/never-existing/weights.pt", "--approved-protocol-sha256", "a" * 64, "--output", "/never-existing/output"],
             ["evaluate", "run", "--protocol", "/never-existing/analysis.yaml", "--run", "/never-existing/predictions", "--output", "/never-existing/output"],
             ["challenge", "generate", "--protocol", "/never-existing/challenge.yaml", "--manifest", "/never-existing/manifest.jsonl", "--image-root", "/never-existing/images", "--output", "/never-existing/output"],
         )
@@ -95,6 +96,53 @@ class PreparationCliTests(unittest.TestCase):
                     self.assertFalse(result["ok"])
                     self.assertNotIn(str(missing), result["error"])
                     self.assertFalse(output.exists())
+
+    def test_engineering_digest_gate_precedes_protected_reads(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            protocol = root / "protocol.yaml"
+            config = yaml.safe_load((PROJECT_ROOT / "configs/chexzero-chexpert-valid-engineering.yaml").read_text())
+            approved_bytes = yaml.safe_dump(config).encode()
+            approved = hashlib.sha256(approved_bytes).hexdigest()
+            command = ["run", "engineering", "--execute", "--format", "json",
+                       "--config", str(protocol), "--checkpoint", str(root / "weights.pt"),
+                       "--output", str(root / "output")]
+            with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as error:
+                main(command)
+            self.assertEqual(error.exception.code, 2)
+
+            from cxr_auditbench import inference
+            for digest, payload, expected_error, expected_reads in (
+                ("invalid", approved_bytes, "required", []),
+                (approved, approved_bytes + b"# modified\n", "differs", [protocol]),
+            ):
+                protocol.write_bytes(payload)
+                with self.subTest(digest=digest, expected_error=expected_error), \
+                     patch.object(inference, "_read_mapping", wraps=inference._read_mapping) as read, \
+                     patch.object(inference, "_cohort") as cohort, patch.object(inference, "_create_model") as model:
+                    code, result = self.invoke(command + ["--approved-protocol-sha256", digest])
+                    self.assertEqual(code, 2)
+                    self.assertIn(expected_error, result["error"])
+                    self.assertEqual([item.args[0] for item in read.call_args_list], expected_reads)
+                    cohort.assert_not_called()
+                    model.assert_not_called()
+            protocol.write_bytes(approved_bytes)
+            sentinel = inference.EngineeringRunError("synthetic location boundary")
+            read_mapping = inference._read_mapping
+
+            def only_protocol(path, *, yaml_format):
+                if path == protocol:
+                    return read_mapping(path, yaml_format=yaml_format)
+                raise sentinel
+
+            with patch.object(inference, "_read_mapping", side_effect=only_protocol) as read, \
+                 patch.object(inference, "_create_model") as model:
+                code, result = self.invoke(command + ["--approved-protocol-sha256", approved])
+                self.assertEqual(code, 2)
+                self.assertEqual(result["error"], str(sentinel))
+                self.assertEqual(read.call_count, 2)
+                model.assert_not_called()
+            self.assertFalse((root / "output").exists())
 
     def test_parser_requires_complete_preparation_arguments(self):
         for command in (["protocol", "freeze"], ["protocol", "validate"], ["evaluate", "prepare"], ["challenge", "generate"]):
