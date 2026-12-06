@@ -41,7 +41,8 @@ def selective_cluster_intervals(labels, scores, confidence, patients, *, thresho
     point = summarize_selective_binary(labels, scores, confidence, **policy)
     rng = Random(seed)
     keys = {"coverage_at_risk":"coverage", "risk_at_coverage":"risk"}
-    draws = {k: [] for k, value in keys.items() if point[k] is not None}
+    requested = {"coverage_at_risk": max_risk is not None, "risk_at_coverage": min_coverage is not None}
+    draws = {name: [] for name, declared in requested.items() if declared}
     support = min(sum(any(labels[i] == y for i in c) for c in clusters) for y in (0, 1))
     attempted = iterations if support >= min_class_patients and draws else 0
     for _ in range(attempted):
@@ -50,8 +51,14 @@ def selective_cluster_intervals(labels, scores, confidence, patients, *, thresho
                                              [confidence[i] for i in rows], **policy)
         for k in draws:
             draws[k].append(sampled[k][keys[k]] if sampled[k] else None)
-    return {k: {"point":point[k], **_interval(draws.get(k, []), attempted, min_usable_fraction)}
-            for k in keys}
+    result = {}
+    for name in keys:
+        recorded = draws.get(name, [])
+        interval = _interval(recorded, attempted if requested[name] else 0, min_usable_fraction)
+        if point[name] is None:
+            interval.update(status="insufficient_evidence", lower=None, upper=None)
+        result[name] = {"point":point[name], **interval}
+    return result
 
 
 def patient_weighted_auc(labels, scores, groups):
