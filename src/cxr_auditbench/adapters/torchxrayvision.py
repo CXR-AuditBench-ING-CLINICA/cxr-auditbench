@@ -248,6 +248,45 @@ class TorchXRayVisionModel:
         except Exception:
             raise TorchXRayVisionError("Unable to construct the pinned XRV model or load its tensor checkpoint.") from None
 
+    def attribution_experiment_png16(
+        self, path: Path, *, expected_sha256: str, output_label: str,
+        reference_roi, reference_sha256: str, seed: int,
+    ) -> dict:
+        """Generate CPU FP32 raw-logit gradient controls for one supported label.
+
+        Reference ROI coordinates are in the declared 224-by-224 model frame.
+        The caller independently verifies reference-region custody.
+        """
+        import torch
+        from ..evaluation.spatial_generation import gradient_attribution_experiment
+
+        if self.device.type != "cpu" or output_label not in self.labels:
+            raise TorchXRayVisionError("Attribution requires an accepted CPU model and supported output label.")
+        tensor = preprocess_xrv_png16(path, expected_sha256=expected_sha256)
+        image = audit_png16(path)
+        if image["encoded_sha256"] != expected_sha256.lower():
+            raise TorchXRayVisionError("The geometry source changed after verified preprocessing.")
+        height, width = image["height"], image["width"]
+        size = min(height, width)
+        y, x = height // 2 - size // 2, width // 2 - size // 2
+
+        class RawLogitModel(torch.nn.Module):
+            def __init__(self, trunk):
+                super().__init__()
+                self.trunk = trunk
+
+            def forward(self, pixels):
+                return self.trunk.classifier(self.trunk.features2(pixels))
+
+        return gradient_attribution_experiment(
+            RawLogitModel(self.model), tensor[None], reference_roi=reference_roi,
+            label_index=self.output_indexes[self.labels.index(output_label)],
+            randomize_submodule="trunk.classifier", seed=seed,
+            model_id="torchxrayvision_" + self.variant, checkpoint_sha256=self.checkpoint_sha256,
+            image_sha256=image["encoded_sha256"], reference_sha256=reference_sha256,
+            source_shape=(height, width), model_shape=(224, 224), crop=(y, x, y+size, x+size),
+        )
+
     def predict_images(
         self, paths: Sequence[Path], *, expected_sha256: Sequence[str] | None = None,
     ) -> list[list[float]]:

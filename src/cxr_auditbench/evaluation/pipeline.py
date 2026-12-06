@@ -17,6 +17,10 @@ from .comparisons import summarize_external_gap, summarize_paired_shift, summari
 from .diagnostics import summarize_logistic_calibration, summarize_uncertainty_error
 from .external_uncertainty import bootstrap_external_auroc_gap
 from .integrated import load_supplement, macro_auc, supplemental_suites, verify_registered_run, whole_patient_interval
+from .readiness import (
+    aggregate_domain_intervals, joint_multilabel_support, missing_reference_auc_bounds,
+    patient_weighted_auc, selective_cluster_intervals,
+)
 from .replay_cache import verify_prediction_replay
 from .reproducibility import MAX_MANIFEST_BYTES, _artifact, _identity, _json, _studies, compare_engineering_runs
 from .selective_prediction import summarize_selective_binary
@@ -355,6 +359,7 @@ def analyze_run(run_dir: Path, protocol_path: Path, output_dir: Path, *, approve
                 "authentication_scope": "Digest assertions depend on independent acquisition and custody.",
             }
             metrics["macro_discrimination"] = macro_auc(run, protocol["bootstrap"])
+            metrics["joint_reference_support"] = joint_multilabel_support(run["labels"], run["groups"])
         for label in protocol["labels"]:
             labels, scores = run["labels"][label], run["scores"][label]
             uncertainty = bootstrap_binary(labels, scores, run["groups"], probabilities=protocol["probabilities"], bins=protocol["calibration"]["bins"], **protocol["bootstrap"])
@@ -382,7 +387,18 @@ def analyze_run(run_dir: Path, protocol_path: Path, output_dir: Path, *, approve
                     evidence.append(_entry(protocol, "discrimination", metric, label,
                                            interval["estimate"] if interval["status"] == "estimated" else None,
                                            len(labels), interval=interval))
-                distance = [abs(score - threshold) for score in scores]
+                baseline[label]["patient_weighted_auroc_sensitivity"] = patient_weighted_auc(labels, scores, run["groups"])
+                if "max_risk" in selective_policy or "min_coverage" in selective_policy:
+                    bootstrap = protocol["bootstrap"]
+                    selective["operating_point_intervals"] = selective_cluster_intervals(
+                        labels, scores, distances, run["groups"], threshold=threshold,
+                        max_risk=selective_policy.get("max_risk", {}).get(label),
+                        min_coverage=selective_policy.get("min_coverage", {}).get(label),
+                        min_studies=selective_policy["min_samples"], min_class_studies=selective_policy["min_class_count"],
+                        iterations=bootstrap["iterations"], seed=bootstrap["seed"],
+                        min_class_patients=bootstrap["min_class_groups"], min_usable_fraction=bootstrap["min_usable_fraction"],
+                    )
+                distance = distances
                 def selective_draw(indices):
                     sample = summarize_selective_binary(
                         [labels[i] for i in indices], [scores[i] for i in indices],
@@ -435,6 +451,22 @@ def analyze_run(run_dir: Path, protocol_path: Path, output_dir: Path, *, approve
                             iterations=policy["iterations"], min_class_patients=policy["min_class_groups"],
                             min_usable_fraction=policy["min_usable_fraction"],
                         )
+                    design_values = set(integration["external_design"].values())
+                    if len(design_values) == 1:
+                        aggregate_inputs = {"@reference": cohort(reference)}
+                        aggregate_inputs.update({name: cohort(site) for name, site in external_inputs.items()})
+                        result["domain_aggregate_intervals"] = {
+                            weighting: aggregate_domain_intervals(
+                                aggregate_inputs, reference="@reference",
+                                design="matched" if "paired_clusters" in design_values else "independent",
+                                weighting=weighting, iterations=policy["iterations"], seed=policy["seed"],
+                                min_class_patients=policy["min_class_groups"],
+                                min_usable_fraction=policy["min_usable_fraction"],
+                            ) for weighting in ("study","patient")
+                        }
+                    else:
+                        result["domain_aggregate_intervals"] = {"status":"insufficient_evidence",
+                            "reason":"mixed_dependence_requires_a_frozen_joint_sampling_design"}
                 metrics["external_generalization"][label] = result
                 gaps = [item["egg"] for item in result["sites"].values() if item["egg"] is not None]
                 complete = result["status"] == "descriptive"
@@ -553,6 +585,13 @@ def analyze_run(run_dir: Path, protocol_path: Path, output_dir: Path, *, approve
                 data = load_supplement(_location(base, supplemental["path"]), supplemental["sha256"])
                 metrics["task_specific"] = supplemental_suites(run, data, intervention_predictions)
                 provenance["integrated_evidence"]["supplement_sha256"] = supplemental["sha256"]
+                if "reference_label_quality" in metrics["task_specific"]:
+                    exclusions = metrics["task_specific"]["reference_label_quality"]["excluded_cases"]
+                    metrics["missing_reference_sensitivity"] = {
+                        label: missing_reference_auc_bounds(run["labels"][label], run["scores"][label],
+                                                           unscored_studies=exclusions)
+                        for label in protocol["labels"]
+                    }
             else:
                 metrics["task_specific"] = {}
             for dimension, names in {
