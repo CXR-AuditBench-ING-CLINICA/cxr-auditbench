@@ -67,7 +67,7 @@ def _relative_parts(value: object) -> tuple[str, ...]:
     return tuple(value.split("/"))
 
 
-def _read_manifest(manifest_path: Path, expected_manifest_sha256: str) -> tuple[list[dict], str]:
+def _read_manifest(manifest_path: Path, expected_manifest_sha256: str, unit: str = "study") -> tuple[list[dict], str]:
     """Parse JSONL once; retained rows are internal and never an audit payload."""
     if not isinstance(expected_manifest_sha256, str) or not SHA256.fullmatch(expected_manifest_sha256):
         raise CohortManifestError("A fixed manifest SHA-256 is required.")
@@ -97,7 +97,8 @@ def _read_manifest(manifest_path: Path, expected_manifest_sha256: str) -> tuple[
             raise
         except (ValueError, TypeError, RecursionError):
             raise CohortManifestError("Manifest contains an invalid JSON record.") from None
-        if not isinstance(row, dict) or not REQUIRED_FIELDS.issubset(row) or set(row) - REQUIRED_FIELDS - OPTIONAL_FIELDS:
+        required = REQUIRED_FIELDS if unit == "study" else REQUIRED_FIELDS - {"study_id"}
+        if not isinstance(row, dict) or not required.issubset(row) or set(row) - required - OPTIONAL_FIELDS:
             raise CohortManifestError("Manifest record fields do not match the prepared-cohort contract.")
         rows.append(row)
     if not rows:
@@ -128,6 +129,7 @@ def load_prepared_cohort(
     expected_manifest_sha256: str,
     labels: Sequence[str],
     expected_studies: int | None = None,
+    unit: str = "study",
     expected_selection_rule_sha256: str | None = None,
 ) -> tuple[list[dict], dict]:
     """Verify declared JPEG/16-bit PNG inputs and return cases plus aggregate audit.
@@ -138,6 +140,8 @@ def load_prepared_cohort(
     this loader checks the derived model-input bytes, not the separate source
     image bytes. Paths and pseudonyms are internal and never public logs.
     """
+    if unit not in ("image", "study") or (unit == "image" and expected_studies is not None):
+        raise CohortManifestError("Invalid cohort observation unit or study count.")
     ordered_labels = _labels(labels)
     if expected_selection_rule_sha256 is not None and (
         not isinstance(expected_selection_rule_sha256, str)
@@ -146,7 +150,7 @@ def load_prepared_cohort(
         raise CohortManifestError("A valid frozen selection-rule SHA-256 is required.")
     if expected_studies is not None and (type(expected_studies) is not int or expected_studies <= 0):
         raise CohortManifestError("Expected study count must be a positive integer.")
-    rows, manifest_sha256 = _read_manifest(manifest_path, expected_manifest_sha256)
+    rows, manifest_sha256 = _read_manifest(manifest_path, expected_manifest_sha256, unit)
     try:
         anchor = Path(image_root).resolve(strict=True)
         if not anchor.is_dir():
@@ -159,8 +163,9 @@ def load_prepared_cohort(
     selection_rule_hashes = set()
     modes, resolutions, views, image_formats, view_details = Counter(), Counter(), Counter(), Counter(), Counter()
     for row in rows:
+        identity_fields = ("case_id", "study_id", "patient_group_id") if unit == "study" else ("case_id", "patient_group_id")
         if any(not isinstance(row[key], str) or not PSEUDONYM.fullmatch(row[key])
-               for key in ("case_id", "study_id", "patient_group_id")):
+               for key in identity_fields):
             raise CohortManifestError("Case, study and patient identifiers require canonical HMAC-shaped hex strings.")
         if row["case_id"] in case_ids:
             raise CohortManifestError("Duplicate case identifiers are not accepted.")
@@ -168,9 +173,9 @@ def load_prepared_cohort(
         parts = _relative_parts(row["relative_path"])
         relative = "/".join(parts)
         image_format = row.get("image_format", "jpeg")
-        if image_format not in ("jpeg", "png16_grayscale"):
+        if image_format not in ("jpeg", "png8_grayscale", "png16_grayscale"):
             raise CohortManifestError("Image format must be explicitly supported by the image audit contract.")
-        expected_suffix = ".png" if image_format == "png16_grayscale" else None
+        expected_suffix = ".png" if image_format in ("png8_grayscale", "png16_grayscale") else None
         if expected_suffix and not relative.lower().endswith(expected_suffix):
             raise CohortManifestError("Declared PNG images must use a .png path suffix.")
         if relative in paths:
@@ -210,10 +215,11 @@ def load_prepared_cohort(
             or any(type(value) is not int or value not in (0, 1) for value in references.values())
         ):
             raise CohortManifestError("Reference labels must contain binary integers for every requested label.")
-        study_contract = (row["patient_group_id"], references)
-        if row["study_id"] in studies and studies[row["study_id"]] != study_contract:
-            raise CohortManifestError("A study has conflicting patient membership or reference labels.")
-        studies[row["study_id"]] = study_contract
+        if unit == "study":
+            study_contract = (row["patient_group_id"], references)
+            if row["study_id"] in studies and studies[row["study_id"]] != study_contract:
+                raise CohortManifestError("A study has conflicting patient membership or reference labels.")
+            studies[row["study_id"]] = study_contract
         patients.add(row["patient_group_id"])
         try:
             image = anchor.joinpath(*parts).resolve(strict=True)
@@ -241,7 +247,7 @@ def load_prepared_cohort(
         source_images.add(source_image_sha256.lower())
         case = {
             "path": image, "relative": relative, "patient": row["patient_group_id"],
-            "study": row["study_id"], "references": [references[label] for label in ordered_labels],
+            "study": row.get("study_id"), "references": [references[label] for label in ordered_labels],
             "image_sha256": metadata["encoded_sha256"], "view": row["view"], "case_id": row["case_id"],
             "source_image_sha256": source_image_sha256.lower(),
             "image_format": image_format,
@@ -274,7 +280,7 @@ def load_prepared_cohort(
         "adapter": "prepared-cohort-jsonl", "adapter_version": "0.1.0",
         "manifest_sha256": manifest_sha256, "reference_fingerprint_matched": True,
         "selection_rule_sha256": next(iter(selection_rule_hashes), None),
-        "n_source_rows": len(cases), "n_images": len(cases), "n_studies": len(studies),
+        "n_source_rows": len(cases), "n_images": len(cases), "n_studies": len(studies) if unit == "study" else None,
         "n_patients": len(patients), "images_checked": True, "file_identity_checked": True,
         "image_decode_checked": True, "views": dict(views), "view_details": dict(view_details),
         "image_formats": dict(image_formats),

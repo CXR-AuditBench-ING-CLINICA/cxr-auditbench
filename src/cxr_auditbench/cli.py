@@ -78,6 +78,27 @@ def _compare_runs(args: argparse.Namespace) -> int:
     return 0
 
 
+def _paired_image_research(args: argparse.Namespace) -> int:
+    from .evaluation.image_research import digest, run_paired_image_analysis
+    try:
+        secondary = {}
+        for name, location, expected in args.secondary:
+            path = Path(location)
+            if not name.endswith(".json") or Path(name).name != name or name in secondary or digest(path) != expected:
+                raise ValueError("Secondary evidence name or digest differs.")
+            secondary[name] = path
+        result = run_paired_image_analysis(
+            args.first, args.second, args.selection_protocol, args.selection_sha256,
+            args.analysis_protocol, args.analysis_sha256, args.output,
+            args.demographics, args.demographics_sha256, secondary,
+        )
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        print(json.dumps({"ok":False,"error":str(error)},ensure_ascii=False))
+        return 2
+    print(json.dumps(result,indent=2))
+    return 0
+
+
 def _prepare_hpc(args: argparse.Namespace) -> int:
     from .hpc import HPCPreparationError, prepare_hpc_bundle
     try:
@@ -203,6 +224,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     engineering.add_argument("--progress-dir", type=Path)
     compare = run_actions.add_parser("compare", help="Compare repeatability of completed engineering evidence.")
     compare.add_argument("--runs", type=Path, nargs="+", required=True)
+    research = commands.add_parser("research", help="Analyze verified NIH image-level research results.")
+    research_actions = research.add_subparsers(dest="action", required=True)
+    paired_images = research_actions.add_parser("pair-images", help="Estimate paired patient-clustered image endpoints.")
+    for argument in ("first", "second", "selection-protocol", "analysis-protocol", "output"):
+        paired_images.add_argument("--"+argument,type=Path,required=True)
+    for argument in ("selection-sha256", "analysis-sha256"):
+        paired_images.add_argument("--"+argument,required=True)
+    paired_images.add_argument("--demographics",type=Path)
+    paired_images.add_argument("--demographics-sha256")
+    paired_images.add_argument("--secondary",action="append",nargs=3,metavar=("NAME","PATH","SHA256"),default=[])
     hpc = commands.add_parser("hpc", help="Prepare remote job files without connecting or executing.")
     hpc_actions = hpc.add_subparsers(dest="action", required=True)
     prepare = hpc_actions.add_parser("prepare", help="Render a manual Bash, Slurm or PBS job bundle.")
@@ -253,6 +284,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _benchmark_validate(args) if args.action == "validate" else _benchmark_comparison(args)
     if args.command == "challenge":
         return _challenge(args)
+    if args.command == "research":
+        if (args.demographics is None) != (args.demographics_sha256 is None):
+            parser.error("Provide demographic evidence and its SHA-256 together.")
+        return _paired_image_research(args)
     if args.command == "hpc":
         return _prepare_hpc(args)
     if args.command == "data":
