@@ -212,13 +212,14 @@ def load_tensor_state(torch: Any, payload: bytes, *, suffix: str, family: str, m
         raise ModelContractError("Restricted tensor loading failed. Stage a tensor-only safetensors/state_dict export and primitive JSON config; unrestricted pickle is disabled.") from None
 
 
-def preserve_legacy_bert_position_ids(embeddings, state, key: str) -> None:
+def preserve_legacy_bert_position_ids(bert, state, key: str) -> None:
     """Retain the exact deterministic buffer persisted by older Transformers."""
     if key not in state:
         return
     import torch
 
     observed = state[key]
+    embeddings = bert.embeddings
     expected = embeddings.position_ids
     if observed.shape != expected.shape or observed.dtype != expected.dtype or not torch.equal(observed, expected):
         raise ModelContractError("The legacy BERT position index does not match the pinned architecture.")

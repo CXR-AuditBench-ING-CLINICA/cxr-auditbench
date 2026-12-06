@@ -92,7 +92,7 @@ def _build_runtime(assets, checkpoint: bytes, suffix: str, device: str, threads:
     try:
         state = load_tensor_state(torch, checkpoint, suffix=suffix, family="medclip")
         model = NativeMedCLIP()
-        preserve_legacy_bert_position_ids(model.text_model.model.embeddings, state,
+        preserve_legacy_bert_position_ids(model.text_model.model, state,
                                          "text_model.model.embeddings.position_ids")
         # Every parameter and persistent buffer must come from the full artifact.
         model.load_state_dict(state, strict=True)

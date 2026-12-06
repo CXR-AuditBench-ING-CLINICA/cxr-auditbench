@@ -155,7 +155,7 @@ def _build_runtime(assets, checkpoint: bytes, suffix: str, device: str, threads:
         model = NativeCXRClip()
         if not any(key in state for key in ("image_encoder.resnet.fc.weight", "image_encoder.resnet.fc.bias")):
             del model.image_encoder.resnet.fc
-        preserve_legacy_bert_position_ids(model.text_encoder.text_encoder.embeddings, state,
+        preserve_legacy_bert_position_ids(model.text_encoder.text_encoder, state,
                                          "text_encoder.text_encoder.embeddings.position_ids")
         model.load_state_dict(state, strict=True)
         model = model.float().eval().to(selected)
