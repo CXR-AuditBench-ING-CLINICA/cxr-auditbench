@@ -361,6 +361,7 @@ def _create_model(source_dir: Path, checkpoint_path: Path, config: dict):
         torch.backends.cudnn.allow_tf32 = False
         torch.backends.cudnn.benchmark = False
         torch.backends.cudnn.deterministic = True
+        torch.cuda.init()
         torch.cuda.reset_peak_memory_stats(execution["device"])
     model_config = config["model"]
     if model_config["registry_id"] == "chexzero":
