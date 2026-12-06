@@ -31,6 +31,7 @@ LABELS = ("Atelectasis","Cardiomegaly","Consolidation","Edema","Pleural Effusion
 SOURCE_HEAD = "85f28118bdf76202f87f3c1929c3b09b05de2751"
 XRV_COMMIT = "ee645a046d0777bc620408de4f20a83d2603077d"
 PILOT_COMMIT = "7bd56e6d5297d5b5b9cabf2a6076a6583a07ac88"
+COHORTS.update(archive002="NIH archive002 · full partition", archive002_chex_shard="NIH archive002 · CheXzero operational shard", prompt_holdout="NIH archive003 · patient-disjoint holdout",border_control="NIH archive004 · controlled border signal")
 WEAK = "NIH released weak image labels"
 BOUNDARY = "Research feasibility under the declared source, endpoint and condition. Independent external and clinical claims require separate evidence."
 DEFINITIONS = {
@@ -61,12 +62,14 @@ class Register:
 
     def add(self, model, cohort, dimension, label, metric, value, source, pointer, *,
             interval=None, counts=None, condition="Frozen evaluation", estimand="Image-equal",
-            reference=WEAK, comparator=None, category="MEASURED_MODEL_LIMITATION", rule=None,
-            boundary=BOUNDARY, applicable=True, protocol=None, points=None, unit="unitless"):
+            reference=WEAK, comparator=None, category="NEUTRAL_MEASUREMENT", rule=None,
+            boundary=BOUNDARY, applicable=True, protocol=None, points=None, unit="unitless", confidence_level=.95, multiplicity=None):
         if value is not None and (not isinstance(value, (int,float)) or not math.isfinite(value)):
             raise ValueError("Non-finite quantitative evidence.")
         interval = interval or {}
         limits = interval.get("interval")
+        if not 0 < confidence_level < 1:
+            raise ValueError("Invalid confidence level.")
         if limits is not None and (len(limits) != 2 or not all(math.isfinite(v) for v in limits)
                                    or limits[0] > limits[1] or value is None):
             raise ValueError("Invalid evidence interval.")
@@ -75,7 +78,7 @@ class Register:
         statistical = ("SUPPORTED_INTERVAL" if limits is not None else "INSUFFICIENT_SUPPORT"
                        if interval.get("status") == "INSUFFICIENT_EVIDENCE" else
                        "DESCRIPTIVE_ONLY" if availability == "AVAILABLE" else "UNASSESSED")
-        if statistical == "INSUFFICIENT_SUPPORT" and category == "MEASURED_MODEL_LIMITATION":
+        if statistical == "INSUFFICIENT_SUPPORT" and category == "NEUTRAL_MEASUREMENT":
             category = "STATISTICAL_INSUFFICIENCY"
         if not applicable:
             category = "TASK_INCOMPATIBILITY"
@@ -89,13 +92,16 @@ class Register:
         record = dict(model=model, checkpoint_sha256=self.identities[model]["checkpoint_sha256"],
                       configuration_sha256=config, dataset="nih_chestxray14" if cohort != "fixture" else "generated_png16",
                       cohort=cohort, cohort_sha256=cohort_hash, experiment=f"{cohort}/{source}",
-                      dimension=dimension, limitation_category=category, metric=metric,
+                      dimension=dimension, limitation_category=category,
+                      limitation_validation="OBSERVED_ONLY" if category.startswith("OBSERVED_") else "NOT_CLAIMED",
+                      metric=metric,
                       metric_definition=DEFINITIONS.get(metric, f"{metric} under the stated protocol and condition."),
-                      label=label, point_estimate=value, interval_95=limits, support=counts, unit=unit,
+                      label=label, point_estimate=value, interval=limits, confidence_level=confidence_level if limits is not None or interval else None,
+                      support=counts, unit=unit,
                       bootstrap=dict(attempted=interval.get("attempted_replicates"), valid=interval.get("valid_replicates")),
                       statistical_assumptions=("Patient clusters are resampled as units; the point estimate follows the declared estimand."
                                                if interval.get("attempted_replicates") is not None else "Descriptive measurement."),
-                      multiplicity="Nominal intervals; cross-label and subgroup analyses are exploratory.",
+                      multiplicity=multiplicity or "Nominal intervals; cross-label and subgroup analyses are exploratory.",
                       estimand=estimand, comparator=comparator, reference=reference,
                       experimental_condition=condition, protocol_sha256=proto,
                       source_commit=commit, sources=[artifact], measurement_availability=availability,
@@ -144,6 +150,25 @@ def _bindings(s):
     drift_hash = s.records["drift"]["sha256"]
     for m in XRV:
         bindings[("fixture",m)] = (drift_hash,drift_hash,"808ede639a985cf4644108f8e2f9bfc5f6fb9681",drift_hash)
+    for cohort, info in s.json("archive002_cohorts").items():
+        for model in info["models"]:
+            bindings[(cohort,model)] = (info["protocol_sha256"],info["configuration_sha256"][model],
+                                       "b3796063053e97c0cfde5ae6f05b042834934752",info["cohort_sha256"])
+    if "prompt_holdout" in s.records:
+        info=s.json("prompt_holdout_cohort")
+        for model in info["models"]:
+            config=sha256(canonical([info["protocol_sha256"],model,identities[model]["checkpoint_sha256"]])).hexdigest()
+            bindings[("prompt_holdout",model)]=(info["protocol_sha256"],config,SOURCE_HEAD,info["cohort_sha256"])
+    if "common_full" in s.records:
+        info=s.json("common_full")
+        for model in info["models"]:
+            config=bindings[("pilot",model)][1]
+            bindings[("expanded",model)]=(info["protocol_sha256"],config,SOURCE_HEAD,info["cohort_sha256"])
+    if "border_control" in s.records:
+        info=s.json("border_control")
+        for model in info["models"]:
+            config=sha256(canonical([info["protocol_sha256"],model,identities[model]["checkpoint_sha256"]])).hexdigest()
+            bindings[("border_control",model)]=(info["protocol_sha256"],config,SOURCE_HEAD,info["cohort_sha256"])
     return identities, bindings
 
 def _xrv(r, s):
@@ -178,7 +203,7 @@ def _xrv(r, s):
                           "weighted" if dim=="estimand" and cohort=="expanded" else cohort,
                           f"{'/patient_equal' if dim=='estimand' and cohort=='expanded' else pointer}/labels/{label}/{key}",
                           interval=item[ci],counts=counts,estimand=estimand,condition=condition,comparator="mimic_nb",
-                          category="MEASURED_EVALUATION_METHOD_LIMITATION")
+                          category="METHOD_SENSITIVITY_MEASUREMENT")
             macro = group.get("primary_macro")
             if macro:
                 r.add("mimic_ch",cohort,"uncertainty" if dim=="discrimination" else dim,"All","paired macro-AUROC difference",
@@ -217,16 +242,21 @@ def build_register(s):
     r = Register(s,identities,bindings)
     _xrv(r,s)
     _originals(r,s)
+    _archive002(r,s)
+    _new_experiments(r,s)
+    _mvp_controls(r,s)
     from .secondary import add_secondary
     add_secondary(r,s)
-    for cohort in ("pilot","expanded"):
+    for cohort in ("pilot","expanded","archive002","archive002_chex_shard"):
         for m in MODELS:
             if (cohort,m) not in bindings:
                 continue
             recorded = {row["dimension"] for row in r.records.values() if row["cohort"]==cohort and row["model"]==m}
             for dim in DIMENSIONS.keys() - recorded:
                 experimental = dim in ("attribution","acquisition","reference","abstention","subgroups","uncertainty","efficiency","reproducibility")
-                r.add(m,cohort,dim,"All","Evidence availability",None,cohort,"/analysis",
+                r.add(m,cohort,dim,"All","Evidence availability",None,
+                      "archive002_cohorts" if cohort.startswith("archive002") else cohort,
+                      f"/{cohort}" if cohort.startswith("archive002") else "/analysis",
                       category="UNRESOLVED_INDEPENDENCE" if dim=="generalization" else "MISSING_EXPERIMENTAL_VALIDATION",
                       condition="No eligible measurement in this cohort" if experimental else "Validation remains open",
                       boundary={"generalization":"Exact checkpoint-specific external independence remains unresolved.",
@@ -237,7 +267,118 @@ def build_register(s):
     cohorts = {c:dict(name=COHORTS[c],images=s.json(c)["primary"]["images"],patients=s.json(c)["primary"]["patients"],
                       protocol_sha256=s.json(c)["analysis"]["protocol_sha256"]) for c in ("pilot","expanded")}
     cohorts["fixture"] = dict(name=COHORTS["fixture"],images=24,patients=None)
-    return dict(schema="cxr-observatory-evidence-1", cohorts=cohorts,
+    cohorts.update({key:dict(info,name=COHORTS[key]) for key,info in s.json("archive002_cohorts").items()})
+    if "prompt_holdout" in s.records:
+        cohorts["prompt_holdout"]=dict(s.json("prompt_holdout_cohort"),name=COHORTS["prompt_holdout"])
+    if "border_control" in s.records:
+        border=s.json("border_control")
+        cohorts["border_control"]={k:border[k] for k in ("images","patients","protocol_sha256","cohort_sha256")}
+        cohorts["border_control"]["name"]=COHORTS["border_control"]
+    return dict(schema="cxr-observatory-evidence-2", cohorts=cohorts,
                 models={key:dict(value,name=MODELS[key],cohorts=[c for c,m in bindings if m==key]) for key,value in identities.items()},
                 dimensions=DIMENSIONS, labels=LABELS, artifacts=s.records, lineage=lineage,
                 records=sorted(r.records.values(),key=lambda x:(x["cohort"],x["dimension"],x["label"],x["model"],x["metric"],x["experimental_condition"])))
+
+def _archive002(r,s):
+    source=s.json("common")
+    parents=s.json("archive002_cohorts")
+    confidence=source["analysis_policy"]["confidence_per_label"]
+    correction=source["analysis_policy"]["multiplicity"]
+    for model,digest in source["source_run_sha256"].items():
+        s.records["archive002_run_"+model] = dict(id="archive002_run_"+model,
+             name=f"Archived raw result for {model}",sha256=digest,bytes=None,
+             ingress_status="HASH_REFERENCE_ONLY",included_in_exports=False)
+    for i,block in enumerate(source["comparisons"]):
+        cohort=("archive002","archive002_chex_shard")[i]
+        frame=parents[cohort]
+        if (frame["protocol_sha256"],frame["parent_cohort_sha256"],frame["images"],frame["patients"])!=(
+                source["protocol_sha256"],source["source_cohort_sha256"],block["images"],block["patients"]):
+            raise ValueError("Archive002 analysis and cohort receipt differ.")
+        first,second=block["first"],block["second"]
+        for label,summary in block["labels"].items():
+            counts=support(block,summary)
+            for metric,result in summary["metrics"].items():
+                pointer=f"/comparisons/{i}/labels/{label}/metrics/{metric}"
+                for comparator,model in (("first",first),("second",second)):
+                    r.add(model,cohort,"discrimination",label,metric,result[comparator],"common",
+                          pointer+"/"+comparator,counts=counts,condition=block["frame"])
+                key=r.add(first,cohort,"uncertainty",label,"paired "+metric+" difference",result["difference"],"common",
+                          pointer,interval=result,counts=counts,condition=block["frame"],comparator=second,
+                          confidence_level=confidence,multiplicity=correction,
+                          category="NEUTRAL_MEASUREMENT")
+                r.records[key]["sources"].append(dict(s.records["archive002_cohorts"],id="archive002_cohorts",pointer="/"+cohort))
+                for model in (("medclip","cxr_clip") if i==0 else ("chexzero",)):
+                    artifact="archive002_run_"+model
+                    r.records[key]["sources"].append(dict(s.records[artifact],pointer="/records"))
+
+def _new_experiments(r,s):
+    if "prompt_holdout" in s.records:
+        data=s.json("prompt_holdout")
+        context=s.json("prompt_holdout_cohort")
+        if data["patient_overlap_with_archive001_archive002"] or data["protocol_sha256"]!=context["protocol_sha256"]:
+            raise ValueError("Prompt holdout or disjointness receipt differs.")
+        for model,conditions in data["models"].items():
+            for condition, metrics in conditions.items():
+                for label,row in metrics.items():
+                    counts=support(context,row)
+                    source=f"/models/{model}/{condition}/{label}"
+                    dim="acquisition" if condition=="native_png" else "prompts"
+                    r.add(model,"prompt_holdout",dim,label,"AUROC",row["auroc"],"prompt_holdout",source+"/auroc",
+                          counts=counts,condition=condition,boundary=data["scope"])
+                    if condition!="base":
+                        r.add(model,"prompt_holdout",dim,label,"paired AUROC difference",row["paired_auroc_difference"],
+                              "prompt_holdout",source+"/paired_auroc_difference",interval=row["auroc_interval"],counts=counts,
+                              confidence_level=.99,condition=condition,comparator="frozen baseline condition",
+                              multiplicity="99% per label; Bonferroni within each five-label contrast family.",
+                              boundary=data["scope"])
+                    if condition=="native_png":
+                        r.add(model,"prompt_holdout",dim,label,"median absolute score change",
+                              row["median_abs_score_difference"],"prompt_holdout",source+"/median_abs_score_difference",
+                              counts=counts,condition="Original PNG8 versus frozen Q95 JPEG",boundary=data["scope"])
+    if "common_full" in s.records:
+        data=s.json("common_full")
+        if (data["images"],data["patients"],data["cohort_sha256"])!=(25530,2792,s.json("cohort")["cohort_manifest_sha256"]):
+            raise ValueError("Admitted full-cohort analysis differs from the official NIH freeze.")
+        for model,group in data["models"].items():
+            sid="full_original_raw_"+model
+            s.records[sid]=dict(id=sid,name=f"Archived CEDIA keyed original predictions for {model}",
+                                sha256=group["source_result_sha256"],bytes=None,ingress_status="HASH_REFERENCE_ONLY",
+                                included_in_exports=False)
+            for label,row in group["labels"].items():
+                for key in ("AUROC","AP"):
+                    evidence_id=r.add(model,"expanded","discrimination",label,key,row[key],"common_full",
+                                      f"/models/{model}/labels/{label}/{key}",counts=support(data,row["support"]),
+                                      condition="Frozen official-test Q95 JPEG derivative",
+                                      protocol=data["protocol_sha256"])
+                    r.records[evidence_id]["sources"].append(dict(s.records[sid],pointer="/records"))
+        for pair,labels in data["comparisons"].items():
+            first,second=pair.split("/")
+            for label,row in labels.items():
+                for metric in ("AUROC","AP"):
+                    item=row[metric]
+                    r.add(first,"expanded","uncertainty",label,"paired "+metric+" difference",item["point"],
+                          "common_full",f"/comparisons/{pair.replace('/', '~1')}/{label}/{metric}",
+                          interval=item,counts=support(data,row["support"]),comparator=second,
+                          confidence_level=data["policy"]["confidence_level"],multiplicity=data["policy"]["correction"],
+                          condition="Frozen official-test Q95 JPEG derivative",protocol=data["protocol_sha256"])
+
+def _mvp_controls(r,s):
+    attribution=s.json("attribution_controls")
+    if attribution["source_artifact_sha256"]!=s.records["robust"]["sha256"]:
+        raise ValueError("Attribution analysis does not refer to the admitted maps.")
+    for model, labels in attribution["models"].items():
+        for label,row in labels.items():
+            for metric,result in row["metrics"].items():
+                r.add(model,"pilot","attribution",label,metric,result["point"],"attribution_controls",
+                      f"/models/{model}/{label}/metrics/{metric}",counts=support(row),interval=result,
+                      protocol=attribution["protocol_sha256"],condition="Frozen classifier-reset and spatial controls",
+                      boundary=attribution["scope"])
+    if "border_control" in s.records:
+        data=s.json("border_control")
+        for model,contrasts in data["models"].items():
+            for condition, labels in contrasts.items():
+                for label,row in labels.items():
+                    r.add(model,"border_control","shortcuts",label,"signed mean score difference",row["signed_mean"],
+                          "border_control",f"/models/{model}/{condition}/{label}",interval=row["interval"],
+                          counts=support(data),condition=condition,category="CONTROLLED_SENSITIVITY_MEASUREMENT",
+                          boundary=data["scope"])

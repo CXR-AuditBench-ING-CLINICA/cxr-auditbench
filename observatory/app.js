@@ -40,7 +40,7 @@ function heading(title,detail){
 function panel(title,detail,...nodes){return el("section",null,{class:"panel"},[el("div",null,{class:"panel-head"},[heading(title,detail)]),...nodes]);}
 function n(x,places=4){return x===null||x===undefined?"—":new Intl.NumberFormat("en-US",{maximumFractionDigits:places,minimumFractionDigits:0}).format(x);}
 function sci(x){return Math.abs(x)>0&&Math.abs(x)<1e-4?x.toExponential(3):n(x,5);}
-function interval(r){return r.interval_95?r.interval_95.map(x=>n(x)).join(" to "):"—";}
+function level(r){return r.confidence_level===null?"":n(100*r.confidence_level,1)+"%";} function interval(r){return r.interval?level(r)+" · "+r.interval.map(x=>n(x)).join(" to "):"—";}
 function evidenceLink(r,text){return anchor(text||r.metric,"#inspect/"+r.evidence_id);}
 function table(header,rows){
  const tr=arr=>el("tr",null,{},arr.map(v=>el("td",v instanceof Node?null:v,{},v instanceof Node?[v]:[])));
@@ -50,7 +50,7 @@ function table(header,rows){
  ])]);
 }
 function chips(r){
- return el("span",r.measurement_availability==="AVAILABLE"?(r.interval_95?"With 95% interval":"Measured"):
+ return el("span",r.measurement_availability==="AVAILABLE"?(r.interval?"With "+level(r)+" interval":"Measured"):
  "Unavailable",{class:"pill"+(r.measurement_availability==="AVAILABLE"?"":" warn")});
 }
 function filtered(dimensions){
@@ -106,11 +106,11 @@ function forest(rows,paired=true){
   const y=14+i*rowH, color=r.estimand==="Patient-equal"?"#a45b37":"#087e77";
   const caption=paired?r.label+(r.estimand==="Patient-equal"?" · patient-equal":""):data.models[r.model].name;
   chart.append(svg("text",{x:5,y:y+4},caption));
-  if(r.interval_95)chart.append(svg("line",{x1:map(r.interval_95[0]),x2:map(r.interval_95[1]),y1:y,y2:y,stroke:color,"stroke-width":3}));
+  if(r.interval)chart.append(svg("line",{x1:map(r.interval[0]),x2:map(r.interval[1]),y1:y,y2:y,stroke:color,"stroke-width":3}));
   if(r.point_estimate!==null){
    const a=svg("a",{href:"#inspect/"+r.evidence_id,"aria-label":caption+" "+n(r.point_estimate)});
    a.append(svg("circle",{cx:map(r.point_estimate),cy:y,r:4.6,fill:color}));
-   a.append(svg("title",{},n(r.point_estimate)+" | 95% "+interval(r)));
+   a.append(svg("title",{},n(r.point_estimate)+" | "+interval(r)));
    chart.append(a);
   }
  }
@@ -131,11 +131,11 @@ function overview(){
  const micro=el("div",null,{class:"grid"},[
   tile("Eligible images",n(cohort.images,0),cohort.name),
   tile("Patient groups",n(cohort.patients,0),"Clustered support"),
-  tile("Paired macro-AUROC",macro?n(macro.point_estimate):"—",macro?"95% interval "+interval(macro):"Not available for this selection")
+  tile("Paired macro-AUROC",macro?n(macro.point_estimate):"—",macro?"Interval "+interval(macro):"Not available for this selection")
  ]);
  const chart=pairs.length?forest(pairs):el("p","No paired estimate matches the current selection.",{class:"sub"});
  return [micro,el("div",null,{class:"grid two"},[
-  panel("Paired discrimination","mimic_ch − mimic_nb · image-equal · patient-clustered 95% intervals",chart,
+  panel("Paired discrimination","mimic_ch − mimic_nb · image-equal · patient-clustered intervals",chart,
         values(anchor("Explore uncertainty ↗","#uncertainty"))),
   panel("Evidence coverage",cohort.name+" · measurement and decision states",table(["Dimension","Measured"],Object.entries(data.dimensions)
         .slice(0,10).map(([k,v])=>[v,n(all.filter(r=>r.dimension===k&&r.measurement_availability==="AVAILABLE").length,0)])))
@@ -149,7 +149,7 @@ function overview(){
 function recordsTable(rows){
  const page=rows.slice(offset,offset+18);
  if(!page.length)return el("p","No verified measurement matches this selection.",{class:"alert"});
- const shown=table(["Model","Finding","Measurement","Condition","Estimate","95% interval","Availability","Decision"],
+ const shown=table(["Model","Finding","Measurement","Condition","Estimate","Confidence interval","Availability","Decision"],
  page.map(r=>[data.models[r.model].name,r.label,evidenceLink(r),r.experimental_condition,
   r.point_estimate===null&&r.series?"Series":sci(r.point_estimate),interval(r),chips(r),r.decision_status]));
  const back=el("button","Previous",{type:"button"}),next=el("button","Next",{type:"button"});
@@ -188,9 +188,9 @@ function inspector(id){
  ["Evidence identity",r.evidence_id],["Configuration",data.models[r.model].name],["Checkpoint",r.checkpoint_sha256],
  ["Configuration digest",r.configuration_sha256],["Dataset and cohort",r.dataset+" · "+data.cohorts[r.cohort].name],
  ["Cohort digest",r.cohort_sha256],["Experiment",r.experiment],["Dimension",data.dimensions[r.dimension]],
- ["Limitation category",r.limitation_category],["Metric definition",r.metric_definition],["Estimand",r.estimand],
+ ["Evidence category",r.limitation_category],["Limitation validation",r.limitation_validation],["Metric definition",r.metric_definition],["Estimand",r.estimand],
  ["Reference",r.reference],["Comparator",r.comparator||"—"],["Conditions",r.experimental_condition],
- ["Point estimate",sci(r.point_estimate)+" · "+r.unit],["95% interval",interval(r)],
+ ["Point estimate",sci(r.point_estimate)+" · "+r.unit],["Confidence interval",interval(r)],
  ["Support",Object.entries(r.support).map(([k,v])=>k.replaceAll("_"," ")+": "+n(v)).join(" · ")],
  ["Bootstrap",n(r.bootstrap.valid,0)+" valid / "+n(r.bootstrap.attempted,0)+" attempted"],
  ["Statistical assumptions",r.statistical_assumptions],["Multiplicity",r.multiplicity],
@@ -200,11 +200,11 @@ function inspector(id){
  ];
  return [panel(r.label+" · "+r.metric,r.experimental_condition,el("dl",null,{class:"meta"},items.flatMap(([k,v])=>[el("dt",k),el("dd",v)]))),
  panel("Verified source evidence","Open the audit card or locate the artifact and JSON pointer in the retained evidence package.",
-  table(["Artifact","Pointer","Verified SHA256"],r.sources.map(s=>[s.name,s.pointer,el("code",s.sha256)])),
+  table(["Artifact","Pointer","SHA256","Source verification"],r.sources.map(s=>[s.name,s.pointer||"—",el("code",s.sha256),s.ingress_status==="VERIFIED_SOURCE_BYTES"?"Bytes checked at build":"Hash reference only"])),
   values(anchor("Model Audit Card","UPDATED_MODEL_AUDIT_CARDS/"+r.model+"/card.html"),anchor("Aggregate evidence register","LIMITATION_EVIDENCE_REGISTER.json")))];
 }
 const dimensions={benchmark:["discrimination"],limitations:undefined,uncertainty:["uncertainty","estimand","reference"],subgroups:["subgroups","acquisition"],selective:["calibration","abstention"],ood:["ood","shortcuts","counterfactual","prompts","generalization"],attribution:["attribution"],compute:["reproducibility","efficiency"]};
-const figureNames={benchmark:["discrimination","average-precision","nihtest-roc","nihtest-pr"],uncertainty:["paired-forest","reference-sensitivity"],
+const figureNames={benchmark:["discrimination","average-precision","nihtest-roc","nihtest-pr"],uncertainty:["paired-forest","reference-sensitivity","archive002-paired","archive002_chex_shard-paired"],
  subgroups:["subgroup-performance","intensity-response","support-heatmap"],selective:["edema-risk-coverage","weak-calibration"],
  attribution:["attribution-"],compute:["device-drift","computational-profiles"]};
 function draw(){
@@ -235,7 +235,7 @@ function draw(){
    if(comparison.length)items.unshift(panel("Same-cohort comparison",data.cohorts[cohort].name+" · "+(state.label||"Atelectasis"),forest(comparison,false)));
   }
   const ids=new Set(rows.map(r=>r.evidence_id));
-  for(const f of data.figures)if((figureNames[route]||[]).some(x=>f.id.includes(x))&&f.evidence_ids.some(x=>ids.has(x)))items.push(figure(f));
+  for(const f of data.figures)if((figureNames[route]||[]).some(x=>f.id.includes(x))&&f.evidence_ids.length>0&&f.evidence_ids.every(x=>ids.has(x)))items.push(figure(f));
  }
  $("content").replaceChildren(...items);
 }
@@ -254,14 +254,19 @@ async function start(){
   }
   $("nav").append(nav);
  }
- manifest=await (await get("SCIENTIFIC_OBSERVATORY_MANIFEST.json")).json();
+ const trusted=new URL(location.href).searchParams.get("manifest_sha256");
+ if(!trusted||!/^[a-f0-9]{64}$/.test(trusted))throw new Error("An independently trusted manifest SHA256 is required.");
+ const source=await (await get("SCIENTIFIC_OBSERVATORY_MANIFEST.json")).arrayBuffer();
+ const identity=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",source)),b=>b.toString(16).padStart(2,"0")).join("");
+ if(identity!==trusted)throw new Error("Release manifest differs from the trusted digest.");
+ manifest=JSON.parse(new TextDecoder().decode(source));
  if(manifest.schema!=="cxr-observatory-manifest-1")throw new Error("Unsupported manifest");
  const payload=await (await get("LIMITATION_EVIDENCE_REGISTER.json")).arrayBuffer();
  const digest=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",payload)),b=>b.toString(16).padStart(2,"0")).join("");
  if(digest!==manifest.files["LIMITATION_EVIDENCE_REGISTER.json"])throw new Error("Evidence SHA256 differs");
  data=JSON.parse(new TextDecoder().decode(payload));
  records=new Map(data.records.map(r=>[r.evidence_id,r]));
- if(records.size!==data.records.length||records.size!==manifest.evidence_records||data.schema!=="cxr-observatory-evidence-1")throw new Error("Evidence identity differs");
+ if(records.size!==data.records.length||records.size!==manifest.evidence_records||data.schema!=="cxr-observatory-evidence-2")throw new Error("Evidence identity differs");
  $("integrity").textContent="SHA256 verified · "+n(data.records.length,0)+" records";
  window.addEventListener("hashchange",draw);
  draw();

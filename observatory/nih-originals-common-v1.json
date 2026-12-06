@@ -1,0 +1,30 @@
+{
+  "schema": "nih-originals-common-v1",
+  "cohort_sha256": "35157ed38ac7f77d9a720773337515a1557c30d71bd2864448e003c0be5056b8",
+  "images": 25530,
+  "patients": 2792,
+  "estimand": "Image-equal same-source paired AUROC and AP, weak NIH reference",
+  "comparisons": [
+    [
+      "medclip",
+      "cxr_clip"
+    ],
+    [
+      "chexzero_published_ensemble_10",
+      "chexzero_single"
+    ]
+  ],
+  "labels": [
+    "Atelectasis",
+    "Cardiomegaly",
+    "Consolidation",
+    "Edema",
+    "Pleural Effusion"
+  ],
+  "confidence_level": 0.995,
+  "correction": "Bonferroni over 10 comparisons within each endpoint family; AUROC and AP families reported separately",
+  "seed": 620031,
+  "replicates": 2000,
+  "patient_floor": 15,
+  "acquisition": "exact PNG8 source with separate frozen Q95 JPEG, image/reference identities exact; no clinical or external independence claim"
+}

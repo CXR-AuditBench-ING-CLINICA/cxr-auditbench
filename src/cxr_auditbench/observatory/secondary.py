@@ -50,7 +50,7 @@ def _expert(r,s):
                       "expert",f"/scored_comparison/labels/{label}/estimates/{metric}/pair_delta_by_reference/{ref}",
                       counts=support(row,positive_patients=counts["positive"],negative_patients=counts["negative"]),
                       interval=stats["ci"],reference=ref,comparator="mimic_nb",condition="Official All Findings PA panel",
-                      protocol=paired["protocol_sha256"],category="MEASURED_EVALUATION_METHOD_LIMITATION")
+                      protocol=paired["protocol_sha256"],category="METHOD_SENSITIVITY_MEASUREMENT")
                 for model in XRV:
                     r.add(model,"expanded","reference",label,metric,summary["model_values"][f"{model}_{ref}"],
                           "expert",f"/scored_comparison/labels/{label}/estimates/{metric}/model_values/{model}_{ref}",
@@ -60,7 +60,7 @@ def _expert(r,s):
                 r.add(model,"expanded","reference",label,f"{metric} expert minus weak",stats["point"],"expert",
                       f"/scored_comparison/labels/{label}/estimates/{metric}/expert_minus_weak_by_model/{model}",
                       counts=support(row),interval=stats["ci"],reference="Expert versus weak",condition="Identical scored images",
-                      protocol=paired["protocol_sha256"],category="MEASURED_EVALUATION_METHOD_LIMITATION")
+                      protocol=paired["protocol_sha256"],category="METHOD_SENSITIVITY_MEASUREMENT")
         for cell,count in row["contingency"].items():
             r.add("mimic_ch","expanded","reference",label,"reference contingency",count,"expert",
                   f"/scored_comparison/labels/{label}/contingency/{cell}",counts=support(row),
@@ -70,7 +70,7 @@ def _expert(r,s):
             r.add("mimic_ch","expanded","reference",label,"reader discordance",row["reader_pair_disagreement"],
                   "expert",f"/groups/all_findings_PA/labels/{label}/reader_pair_disagreement",
                   reference="Independent radiologist reads",condition=f"{row['reader_pair_count']} binary reader pairs",
-                  protocol=paired["protocol_sha256"],category="MEASURED_EVALUATION_METHOD_LIMITATION")
+                  protocol=paired["protocol_sha256"],category="METHOD_SENSITIVITY_MEASUREMENT")
     r.add("mimic_ch","expanded","reference","All","Four Findings paired scoring",None,"expert",
           "/four_findings_scoring_scope",applicable=False,reference="Official Four Findings panel",
           condition="Adjudicated endpoints lack exact equivalence to the five benchmark labels.")
@@ -154,6 +154,8 @@ def add_secondary(r,s):
     _robustness(r,s)
     _compute(r,s)
     _followups(r,s)
+    add_mvp_calibration(r,s)
+    add_observed_selective_weakness(r,s)
 
 def _followups(r,s):
     calibration=s.json("calibration")
@@ -180,3 +182,33 @@ def _followups(r,s):
               variant["median_absolute_change_vs_frozen"],"prompt_diagnostic",f"/variants/{key}",
               counts=support(images=prompt["images"]),condition=key,protocol=prompt["implementation_sha256"],
               reference="Frozen single positive prompt",boundary=prompt["scope"])
+
+def add_mvp_calibration(r,s):
+    data=s.json("calibration_secondary")
+    if data["prior_result_sha256"]!=s.records["calibration"]["sha256"] or data["patient_overlap"]:
+        raise ValueError("Calibration reproduction source or disjointness differs.")
+    for model, labels in data["models"].items():
+        for label,row in labels.items():
+            prefix=f"/models/{model}/{label}"
+            counts=support(row["evaluation"])
+            for name,value in row["points"].items():
+                r.add(model,"expanded","calibration",label,name,value,"calibration_secondary",prefix+"/points/"+name,
+                      interval=row["uncertainty"][name],counts=counts,protocol=data["protocol_sha256"],
+                      confidence_level=data["uncertainty_level"],condition="Patient-disjoint NIH weak-reference secondary analysis",
+                      boundary="Internal weak-reference experiment. Raw sigmoid is a score comparator and does not represent a clinical probability.")
+            for scoring,stats in row["slope_intercept"].items():
+                for name,value in stats.items():
+                    r.add(model,"expanded","calibration",label,"calibration "+name,value,"calibration_secondary",prefix+"/slope_intercept/"+scoring+"/"+name,
+                          counts=counts,protocol=data["protocol_sha256"],condition=scoring+" diagnostic on evaluation split",
+                          boundary="Descriptive diagnostic, conditional on results in this patient-disjoint weak-reference evaluation.")
+
+def add_observed_selective_weakness(r,s):
+    primary=s.json("expanded")["primary"]
+    row=primary["labels"]["Edema"]["models"]["mimic_ch"]["risk_coverage"]
+    weak=row["0.25"]["balanced_error"]-row["1.0"]["balanced_error"]
+    if weak>0:
+        r.add("mimic_ch","expanded","abstention","Edema","balanced error increase at 25% coverage",weak,
+              "expanded","/primary/labels/Edema/models/mimic_ch/risk_coverage",counts=support(
+                images=row["0.25"]["accepted"],positive_images=row["0.25"]["positive"],negative_images=row["0.25"]["negative"]),
+              condition="Observed comparison of 25% versus full coverage",category="OBSERVED_MODEL_WEAKNESS",
+              boundary="Descriptive increase in balanced error under this fixed NIH weak-reference selection rule. No decision threshold or inferential claim.")

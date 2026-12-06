@@ -1,7 +1,7 @@
 async (page) => {
  const verify=async (signal,message)=>{if(!await signal)throw Error(message)};
  const start=new URL(page.url());
- await page.goto(start.origin+"/?verification=overview#overview");
+ await page.goto(start.origin+"/?manifest_sha256="+start.searchParams.get("manifest_sha256")+"#overview");
  await page.reload();
  await page.getByText(/SHA256 verified/).waitFor();
  await verify(page.getByText("25,530",{exact:true}).isVisible(),"Expanded count missing");
@@ -23,7 +23,13 @@ async (page) => {
  await page.screenshot({path:"validation/observatory-inspector.png",fullPage:true});
  await page.locator("nav a[href='#benchmark']").click();
  await page.locator("#filter-cohort").selectOption("expanded");
- await verify(page.locator("#filter-model option").count().then(x=>x===3),"Unexecuted model is selectable in expanded NIH test");
+ await verify(page.locator("#filter-model option").count().then(x=>x===3||x===7),"Unexpected expanded NIH configurations");
+ await page.locator("nav a[href='#uncertainty']").click();
+ await page.locator("#filter-model").selectOption("");
+ await page.locator("#filter-label").selectOption("");
+ await page.locator("#filter-cohort").selectOption("archive002");
+ await page.getByText("With 99% interval").first().waitFor();
+ await page.locator("#filter-cohort").selectOption("expanded");
  for(const [route,heading] of [
   ["models","Model Intelligence"],["datasets","Dataset and Lineage"],["limitations","Limitation Evidence"],
   ["uncertainty","Statistical Uncertainty"],["subgroups","Subgroups and Acquisition"],
@@ -48,7 +54,9 @@ async (page) => {
  await page.reload();
  await page.getByText("Evidence rejected",{exact:true}).waitFor();
  await page.unroute("**/LIMITATION_EVIDENCE_REGISTER.json");
- await page.reload();
+ await page.goto(start.origin+"/?manifest_sha256="+"0".repeat(64));
+ await page.getByText("Evidence rejected",{exact:true}).waitFor();
+ await page.goto(start.origin+"/?manifest_sha256="+start.searchParams.get("manifest_sha256"));
  await page.getByText(/SHA256 verified/).waitFor();
  return {status:"PASS",navigation:14,corruptionRejected:true,nullSupportPreserved:true,cohortCompatibility:true,responsive:true};
 }

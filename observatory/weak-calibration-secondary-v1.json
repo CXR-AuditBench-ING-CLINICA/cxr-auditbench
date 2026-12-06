@@ -1,0 +1,14 @@
+{
+  "version": "mvp-v0.1-weak-calibration-secondary",
+  "fit_namespace": "cxr-observatory-calibration-v1:",
+  "fit_fraction": 0.4,
+  "classification_contract": "Fit on existing patient-disjoint split; target NIH weak reference",
+  "comparison": "Raw sigmoid score as sensitivity comparator only; calibrated weak-reference probability and fitting-set prevalence",
+  "bootstrap": {
+    "iterations": 2000,
+    "seed": 202612061,
+    "level": 0.95,
+    "scope": "conditional on each fitted calibrator; resample evaluation patient clusters"
+  },
+  "slope": "Logistic outcome on the logit of each fixed evaluated score, descriptive only"
+}

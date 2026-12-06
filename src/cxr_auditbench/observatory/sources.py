@@ -34,7 +34,7 @@ class Sources:
             data = real.read_bytes()
             if hash_bytes(data) != expected:
                 raise ValueError(f"Evidence digest differs for {key}.")
-            self.records[key] = {"name": name, "sha256": expected, "bytes": len(data)}
+            self.records[key] = {"name": name, "sha256": expected, "bytes": len(data), "ingress_status":"VERIFIED_SOURCE_BYTES", "included_in_exports":False}
             self.contents[key] = data
 
     def json(self, key):
