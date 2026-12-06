@@ -547,15 +547,15 @@ def _report(metrics: dict, counts: dict, model_id: str, score_semantics: str) ->
 def run_engineering(
     config_path: Path, location_path: Path, checkpoint_path: Path,
     source_dir: Path, output_dir: Path, key_file: Path, *,
-    approved_protocol_sha256: str,
+    approved_protocol_sha256: str, progress_dir: Path | None = None,
 ) -> dict:
     """Execute a frozen development protocol and save a new evidence directory.
 
     Patient, study and image keys are local HMAC pseudonyms. Input paths are not
     written to prediction tables, reports or manifests. An existing output is
     never overwritten. Failed runs retain a sanitized failure record. Execution
-    is supported only on Linux; incomplete runs are not resumable and are never
-    accepted by the downstream analysis loader.
+    is supported only on Linux. With a private progress directory, verified
+    batches can be reused in a new output directory after interruption.
     """
     if platform.system() != "Linux":
         raise EngineeringRunError("Engineering inference is supported only on Linux compute hosts.")
@@ -596,13 +596,24 @@ def run_engineering(
         ):
             raise EngineeringRunError("The adapter output contract does not match the frozen protocol.")
         key = _private_key(Path(key_file))
+        from .inference_progress import PredictionProgress, progress_identity
+
+        implementation = _implementation_sources()
+        execution = dict(config["execution"], software_versions=_software_versions())
+        identity = progress_identity({
+            "protocol": actual_protocol_sha256, "data_audit": data_audit,
+            "key": hashlib.sha256(key).hexdigest(), "implementation": implementation,
+            "model_sources": model.source_hashes, "execution": execution,
+            "machine": platform.node(), "machine_type": platform.machine(),
+        }) if progress_dir is not None else None
+        progress = PredictionProgress(progress_dir, identity) if identity is not None else None
         output_dir.mkdir(parents=True, exist_ok=False)
     except EngineeringRunError:
         raise
     except (OSError, RuntimeError, ValueError, TypeError, ImportError):
         raise EngineeringRunError("Engineering preflight failed; no performance result was produced.") from None
 
-    run_id = "cxr-engineering-" + secrets.token_hex(8)
+    run_id = "cxr-engineering-" + (identity[:16] if identity else secrets.token_hex(8))
     started = datetime.now(timezone.utc).isoformat()
     config_hash = hashlib.sha256(config_bytes).hexdigest()
     canonical_config_hash = hashlib.sha256(canonical_config_bytes).hexdigest()
@@ -620,7 +631,7 @@ def run_engineering(
         "independent_external_claim": False,
         "configuration_sha256": config_hash,
         "canonical_configuration_sha256": canonical_config_hash,
-        "implementation": _implementation_sources(),
+        "implementation": implementation,
         "dataset": {
             "registry_id": dataset_id, "variant": dataset["variant"] if prepared else "CheXpert-v1.0-small",
             "split": dataset["split"], "lineage_state": dataset.get("lineage_state", "PRETRAIN_DEVELOPMENT"),
@@ -648,10 +659,11 @@ def run_engineering(
             "reference_policy": "Require binary primary labels; preserve the fingerprinted reference contract.",
         },
         "preprocessing": config["model"].get("preprocessing"),
-        "execution": dict(config["execution"], software_versions=_software_versions()),
+        "execution": execution,
         "pseudonym_key_sha256": hashlib.sha256(key).hexdigest(),
         "recovery": {
-            "resume_supported": False,
+            "resume_supported": progress is not None,
+            "progress_identity_sha256": identity,
             "analysis_requires_status": "complete",
             "incomplete_run_action": "retain_directory_and_choose_a_new_output_path",
         },
@@ -668,12 +680,20 @@ def run_engineering(
         image_records = []
         groups: dict[str, list[dict]] = {}
         batch_size = config["execution"]["batch_size"]
+        reused_batches = computed_batches = 0
         for offset in range(0, len(cases), batch_size):
             batch = cases[offset:offset + batch_size]
-            scores = model.predict_images(
-                [case["path"] for case in batch],
-                expected_sha256=[case["image_sha256"] for case in batch],
-            )
+            batch_identity = progress_identity([
+                [case.get("case_id", case.get("relative")), case["image_sha256"],
+                 case["study"], case["patient"], case["references"]] for case in batch
+            ]) if progress is not None else None
+            scores = progress.load(offset, batch_identity) if progress is not None else None
+            cached = scores is not None
+            if not cached:
+                scores = model.predict_images(
+                    [case["path"] for case in batch],
+                    expected_sha256=[case["image_sha256"] for case in batch],
+                )
             if len(scores) != len(batch):
                 raise EngineeringRunError("Model output batch size does not match selected inputs.")
             for case, values in zip(batch, scores):
@@ -702,6 +722,13 @@ def run_engineering(
                 }
                 image_records.append(record)
                 groups.setdefault(study_id, []).append(record)
+            if cached:
+                reused_batches += 1
+            else:
+                computed_batches += 1
+                if progress is not None:
+                    progress.publish(offset, batch_identity, [[float(value) for value in row] for row in scores])
+        manifest["recovery"].update(reused_batches=reused_batches, computed_batches=computed_batches)
         study_records = []
         for study_id, records in sorted(groups.items()):
             if any(

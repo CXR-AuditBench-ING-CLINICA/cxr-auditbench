@@ -198,6 +198,11 @@ def generate_challenge(
                             "case_id": case["case_id"], "study_id": case["study"],
                             "patient_group_id": case["patient"], "relative_path": relative,
                             "image_sha256": digest, "view": case["view"],
+                            "source_image_sha256": case["source_image_sha256"],
+                            **{name: case[name] for name in ("view_detail",)
+                               if case.get(name) is not None},
+                            **({"selection_rule_sha256": source_audit["selection_rule_sha256"]}
+                               if source_audit.get("selection_rule_sha256") else {}),
                             "reference_labels": case["reference_labels"],
                         })
         manifest_hashes, audits = {}, {}

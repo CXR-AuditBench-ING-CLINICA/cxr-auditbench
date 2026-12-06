@@ -114,7 +114,8 @@ def _identity(manifest: dict) -> dict:
         recovery = manifest.get("recovery")
         _required(
             isinstance(recovery, dict)
-            and recovery.get("resume_supported") is False
+            and type(recovery.get("resume_supported")) is bool
+            and (not recovery["resume_supported"] or _hash(recovery.get("progress_identity_sha256")))
             and recovery.get("analysis_requires_status") == "complete"
             and recovery.get("incomplete_run_action") == "retain_directory_and_choose_a_new_output_path"
             and manifest.get("resource_usage", {}).get("process_peak_rss_bytes") is not None,
