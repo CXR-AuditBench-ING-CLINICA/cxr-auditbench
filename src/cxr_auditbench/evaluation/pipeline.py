@@ -134,7 +134,7 @@ def _validate_protocol(protocol):
             "external_generalization": {"egg", "wsp"},
             "calibration": {"brier", "ece"}, "selective_prediction": {"aurc"}, "subgroup": {"spr"},
             "shortcuts_counterfactuals": {"paired_comparison"}, "acquisition_robustness": {"paired_comparison"},
-            "reproducibility": {"rpd_median_absolute_drift", "max_absolute_drift"},
+            "reproducibility": {"rpd_median_absolute_drift", "p95_absolute_drift", "max_absolute_drift"},
         }
         for transform, item in transforms.items():
             target = "shortcuts_counterfactuals" if item["kind"] == "shortcuts" else "acquisition_robustness"
@@ -364,17 +364,18 @@ def analyze_run(run_dir: Path, protocol_path: Path, output_dir: Path) -> dict:
             metrics["reproducibility"] = repeated
             for manifest in repeated["runtime_manifest"]:
                 provenance["input_manifests"].append({"role": "repeat:" + str(manifest["run_index"]), "sha256": manifest["manifest_sha256"]})
-            for metric in ("rpd_median_absolute_drift", "max_absolute_drift"):
+            for metric in ("rpd_median_absolute_drift", "p95_absolute_drift", "max_absolute_drift"):
                 value = repeated["aggregate"][metric]
                 rationale = (
                     "Median absolute score drift pooled across study-label pairs and all declared repeats against the first run."
                     if metric == "rpd_median_absolute_drift"
-                    else "Maximum absolute score drift across study-label pairs and all declared repeats against the first run."
+                    else ("95th percentile" if metric == "p95_absolute_drift" else "Maximum")
+                    + " absolute score drift across study-label pairs and all declared repeats against the first run."
                 )
                 evidence.append(_entry(protocol, "reproducibility", metric, "all", value, repeated["n_studies"], rationale=rationale + " No uncertainty interval was estimated."))
         else:
             metrics["reproducibility"] = {"status": "insufficient_evidence", "reason": "completed_repeat_runs_not_supplied_or_unavailable"}
-            for metric in ("rpd_median_absolute_drift", "max_absolute_drift"):
+            for metric in ("rpd_median_absolute_drift", "p95_absolute_drift", "max_absolute_drift"):
                 evidence.append(_entry(protocol, "reproducibility", metric, "all", None, len(run["cases"]), rationale="At least two available completed controlled-repeat runs were not supplied."))
 
         meta = {"model_id": run["manifest"]["model"]["registry_id"], "dataset_id": run["manifest"]["dataset"]["registry_id"], "benchmark_version": protocol["benchmark_version"], "protocol_sha256": provenance["protocol_sha256"], "claim_scope": "Development-engineering analysis of supplied prediction artifacts; no clinical safety, fairness or independent external-validity conclusion."}
