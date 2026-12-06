@@ -9,6 +9,7 @@ from ._validation import binary_inputs, evidence_reasons, finite_number, finite_
 
 def summarize_selective_binary(
     y_true, scores, confidence, *, decision_threshold, min_samples=2, min_class_count=1,
+    max_risk=None, min_coverage=None,
 ) -> dict:
     """Accept larger supplied confidence first; never derive confidence or fit a threshold.
 
@@ -39,7 +40,23 @@ def summarize_selective_binary(
             "accepted": accepted, "errors": cumulative_errors, "coverage": accepted / len(labels), "risk": risk,
         })
         offset = end
+    if max_risk is not None:
+        max_risk = finite_number(max_risk, "max_risk")
+        if not 0 <= max_risk <= 1:
+            raise ValueError("max_risk must be between 0 and 1.")
+    if min_coverage is not None:
+        min_coverage = finite_number(min_coverage, "min_coverage")
+        if not 0 < min_coverage <= 1:
+            raise ValueError("min_coverage must be greater than 0 and at most 1.")
+    coverage_at_risk = next(
+        (row for row in reversed(curve) if row["risk"] <= max_risk), None,
+    ) if not reasons and max_risk is not None else None
+    risk_at_coverage = next(
+        (row for row in curve if row["coverage"] >= min_coverage), None,
+    ) if not reasons and min_coverage is not None else None
     return {
+        "prespecified_max_risk": max_risk, "prespecified_min_coverage": min_coverage,
+        "coverage_at_risk": coverage_at_risk, "risk_at_coverage": risk_at_coverage,
         "schema_version": "selective-binary-0.1.0",
         "metric_family": "ESTABLISHED_METRIC_WITH_DECLARED_DISCRETIZATION",
         "status": "descriptive" if not reasons else "insufficient_evidence", "reasons": reasons,

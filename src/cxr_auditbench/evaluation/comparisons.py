@@ -96,6 +96,7 @@ def summarize_external_gap(
         if ratio_meaningful and any(q is not None and q < 0 for q in (ref["q"], item["q"])):
             raise ValueError("PRR requires nonnegative ratio-scale quality inputs.")
         item["egg"] = _difference(ref["q"], item["q"]) if usable else None
+        item["absolute_gap"] = abs(item["egg"]) if item["egg"] is not None else None
         item["prr"] = item["q"] / ref["q"] if ratio_meaningful and usable and ref["q"] > 0 else None
         if item["prr"] is not None and not isfinite(item["prr"]):
             raise ValueError("PRR exceeds finite numeric support.")

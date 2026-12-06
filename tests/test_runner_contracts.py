@@ -20,6 +20,7 @@ class RunnerContractsTests(unittest.TestCase):
         self.config = self.fixture.config
         self.config.update(schema_version="engineering-protocol-0.2.0")
         self.config["dataset"]["lineage_state"] = "PRETRAIN_DEVELOPMENT"
+        self.config["model"]["lineage_evidence_granularity"] = "publication_family"
         self.config["execution"].update(device="cuda:0", deterministic_algorithms=True, allow_tf32=False)
 
     def test_explicit_cuda_contract_uses_injected_model_without_gpu(self):
@@ -27,8 +28,27 @@ class RunnerContractsTests(unittest.TestCase):
         self.assertEqual(result["status"], "complete")
         manifest = json.loads((self.fixture.output / "run-manifest.json").read_text())
         self.assertEqual(manifest["execution"]["device"], "cuda:0")
+        self.assertEqual(manifest["model"]["lineage_evidence_granularity"], "publication_family")
+        self.assertEqual(manifest["model"]["checkpoint_sha256"], self.config["model"]["checkpoint_sha256"])
         self.assertEqual(manifest["schema_version"], "engineering-run-0.4.0")
         _identity(manifest)
+
+    def test_missing_unrecognized_or_inconsistent_lineage_is_rejected(self):
+        model, dataset = self.config["model"], self.config["dataset"]
+        for granularity in (None, "invented"):
+            with self.subTest(granularity=granularity):
+                model.pop("lineage_evidence_granularity", None)
+                if granularity is not None:
+                    model["lineage_evidence_granularity"] = granularity
+                with self.assertRaisesRegex(EngineeringRunError, "evidence granularity"):
+                    _validate_config(self.config)
+        # Unknown evidence is valid in the engineering-only path and remains unknown.
+        model["lineage_evidence_granularity"] = "unknown"
+        _validate_config(self.config)
+        model["lineage_evidence_granularity"] = "publication_family"
+        dataset["lineage_state"] = "EXTERNAL_ELIGIBLE"
+        with self.assertRaisesRegex(EngineeringRunError, "reviewed lineage"):
+            _validate_config(self.config)
 
     def test_unfrozen_or_automatic_device_contract_is_rejected(self):
         for device in ("auto", "cuda:-1", "cuda:01", "cuda:1;touch /tmp/test", "mps", None):

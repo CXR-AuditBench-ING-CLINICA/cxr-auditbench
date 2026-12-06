@@ -23,7 +23,7 @@ SHA256 = re.compile(r"^[a-fA-F0-9]{64}$")
 PREPROCESSING_CONTRACT = {
     "source": "TorchXRayVision datasets.XRayCenterCrop and utils.fix_resolution at pinned commit",
     "decode": "single-channel unsigned PNG16; preserve stored pixel range",
-    "normalization": "(2 * (pixel / 65535 - 1)) * 1024",
+    "normalization": "(2 * (pixel / 65535) - 1) * 1024",
     "geometry": "center-crop-long-dimension-then-bilinear-resize-224-antialias-true",
     "resize_implementation": "torch.nn.functional.interpolate, align_corners=false",
 }

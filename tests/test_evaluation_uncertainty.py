@@ -141,28 +141,58 @@ class PairedMacroAurocBootstrapTests(unittest.TestCase):
         self.assertNotIn("study-0", json.dumps(first, allow_nan=False))
 
     def test_model_rows_and_patient_groups_must_match(self):
-        labels, scores_a, scores_b, study_ids, patient_ids = self.fixture()
+        labels, scores_a, scores_b, study_ids, model_a_ids, model_b_ids, patient_ids = self.fixture()
         scores_b["A"] = scores_b["A"][:-1]
         with self.assertRaises(ValueError):
             bootstrap_paired_macro_auroc(
-                labels, scores_a, scores_b, study_ids, patient_ids,
+                labels, scores_a, scores_b, study_ids, model_a_ids, model_b_ids, patient_ids,
                 label_names=["A"], model_a_id="model_a", model_b_id="model_b",
                 iterations=2000, min_groups=4, min_class_groups=2,
                 min_usable_fraction=0.5,
             )
 
     def test_minimum_bootstrap_iterations_and_required_support(self):
-        labels, scores_a, scores_b, study_ids, patient_ids = self.fixture()
+        labels, scores_a, scores_b, study_ids, model_a_ids, model_b_ids, patient_ids = self.fixture()
         for options in (
             {"iterations": 1999, "min_groups": 4, "min_class_groups": 2, "min_usable_fraction": 0.5},
             {"iterations": 2000, "min_groups": 1, "min_class_groups": 2, "min_usable_fraction": 0.5},
         ):
             with self.subTest(options=options), self.assertRaises(ValueError):
                 bootstrap_paired_macro_auroc(
-                    labels, scores_a, scores_b, study_ids, patient_ids,
+                    labels, scores_a, scores_b, study_ids, model_a_ids, model_b_ids, patient_ids,
                     label_names=["A"], model_a_id="model_a", model_b_id="model_b",
                     **options,
                 )
+
+    def test_keyed_permutation_restores_alignment_and_preserves_interval(self):
+        labels, a, b, ids, a_ids, b_ids, patients = self.fixture()
+        opts = dict(label_names=["A"], model_a_id="a", model_b_id="b",
+                    min_groups=4, min_class_groups=2, min_usable_fraction=0.5)
+        run = bootstrap_paired_macro_auroc
+        correct = run(labels, a, b, ids, a_ids, b_ids, patients, **opts)
+        reversed_scores = {"A": b["A"][::-1]}
+        positional_distortion = run(labels, a, reversed_scores, ids, a_ids, b_ids, patients, **opts)
+        self.assertNotEqual(correct["point_estimate"], positional_distortion["point_estimate"])
+        self.assertEqual(correct, run(labels, a, reversed_scores, ids, a_ids, b_ids[::-1], patients, **opts))
+
+    def test_duplicate_and_missing_model_keys_and_wrong_patient_length_are_rejected(self):
+        labels, a, b, ids, a_ids, b_ids, patients = self.fixture()
+        for bad_ids, groups in ((b_ids[:-1] + [b_ids[0]], patients),
+                                (b_ids[:-1] + ["absent"], patients), (b_ids, patients[:-1])):
+            with self.subTest(bad_ids=bad_ids, groups=groups), self.assertRaises(ValueError):
+                bootstrap_paired_macro_auroc(labels, a, b, ids, a_ids, bad_ids, groups,
+                    label_names=["A"], model_a_id="a", model_b_id="b",
+                    min_groups=4, min_class_groups=2, min_usable_fraction=0.5)
+
+    def test_support_counts_patients_and_blocks_both_rare_class_directions(self):
+        _, a, b, ids, a_ids, b_ids, patients = self.fixture()
+        for rare, name in ((1, "positive"), (0, "negative")):
+            labels = {"A": [rare, rare] + [1 - rare] * 6}
+            result = bootstrap_paired_macro_auroc(labels, a, b, ids, a_ids, b_ids, patients,
+                label_names=["A"], model_a_id="a", model_b_id="b",
+                min_groups=4, min_class_groups=2, min_usable_fraction=0.5)
+            self.assertIn(f"{name}_patient_cluster_support_below_minimum:A", result["interval"]["reasons"])
+            self.assertEqual(result["interval"]["usable_draws"], 0)
 
 
 if __name__ == "__main__":

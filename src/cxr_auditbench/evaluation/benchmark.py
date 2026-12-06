@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from math import isfinite
+from math import fsum, isfinite
 import os
 from pathlib import Path
 import re
@@ -20,6 +20,7 @@ from .reproducibility import (
     _json,
     _required,
     _studies,
+    _text,
 )
 from .uncertainty import bootstrap_paired_macro_auroc
 from ..registry import StrictSafeLoader
@@ -147,11 +148,14 @@ def validate_benchmark_protocol(path: Path) -> dict:
         raise BenchmarkComparisonError("Unable to validate the frozen comparison protocol.") from None
 
 
-def _image_source_identity(snapshot: bytes, manifest: dict, study_metadata: dict) -> dict:
+def _image_source_identity(snapshot: bytes, manifest: dict, study_metadata: dict, study_scores: dict) -> dict:
     """Verify each run's image-to-study mapping and return private pairing keys."""
     expected_labels = set(manifest["task"]["primary_native_labels"])
     model_id = manifest["model"]["registry_id"]
     dataset_id = manifest["dataset"]["registry_id"]
+    probabilities = manifest["model"].get("probabilities")
+    _required(type(probabilities) is bool, "The model probability semantics are missing.")
+    per_study_scores = {}
     cases, source_keys, source_hashes, by_study, view_by_source, cohort_projection = set(), set(), set(), {}, {}, []
     for line in snapshot.splitlines():
         record = _json(line)
@@ -190,7 +194,7 @@ def _image_source_identity(snapshot: bytes, manifest: dict, study_metadata: dict
         view_by_source[source_key] = view_detail
         outputs = record.get("outputs")
         _required(isinstance(outputs, list) and bool(outputs), "Image outputs are missing or invalid.")
-        references = {}
+        references, image_scores = {}, {}
         for output in outputs:
             _required(isinstance(output, dict), "An image output is invalid.")
             label = output.get("label_id")
@@ -201,7 +205,16 @@ def _image_source_identity(snapshot: bytes, manifest: dict, study_metadata: dict
                 and type(reference) is int and reference in (0, 1),
                 "Image score or reference metadata is invalid.",
             )
+            probability = output.get("probability")
+            _required(
+                "probability" in output and (
+                    type(probability) in (int, float) and 0 <= probability <= 1 and probability == score
+                    if probabilities else probability is None
+                ),
+                "Image probability semantics conflict with the frozen model contract.",
+            )
             references[label] = reference
+            image_scores[label] = score
         _required(set(references) == expected_labels, "Image outputs have a different or incomplete label set.")
         study_row = study_metadata.get(study)
         _required(
@@ -210,6 +223,7 @@ def _image_source_identity(snapshot: bytes, manifest: dict, study_metadata: dict
             "Image and study predictions disagree on patient, image membership or reference labels.",
         )
         by_study.setdefault(study, set()).add(case)
+        per_study_scores.setdefault(study, []).append(image_scores)
         cohort_projection.append({
             "source_image_sha256": source_sha256,
             "patient_group_id": patient,
@@ -222,6 +236,12 @@ def _image_source_identity(snapshot: bytes, manifest: dict, study_metadata: dict
     _required(set(by_study) == set(study_metadata), "Image and study predictions contain different study sets.")
     for study, study_row in study_metadata.items():
         _required(by_study[study] == set(study_row[1]), "Study image membership does not match image-level evidence.")
+        images = per_study_scores[study]
+        _required(
+            all(fsum(image[label] for image in images) / len(images) == study_scores[study][label]
+                for label in expected_labels),
+            "Study scores do not match the mean of their image scores.",
+        )
     cohort_projection.sort(key=lambda item: (item["source_image_sha256"], item["study_id"]))
     cohort_digest = hashlib.sha256((
         json.dumps(cohort_projection, indent=2, ensure_ascii=True, allow_nan=False) + "\n"
@@ -253,7 +273,7 @@ def _load_run(directory: Path) -> dict:
     image_predictions = _artifact(directory, manifest, "image-predictions.jsonl")
     study_predictions = _artifact(directory, manifest, "study-predictions.jsonl")
     predictions, metadata = _studies(study_predictions, manifest)
-    source_identity = _image_source_identity(image_predictions, manifest, metadata)
+    source_identity = _image_source_identity(image_predictions, manifest, metadata, predictions)
     return {
         "directory": directory,
         "manifest": manifest,
@@ -275,7 +295,7 @@ def compare_benchmark_runs(
     *,
     approved_protocol_sha256: str,
 ) -> dict:
-    """Compare two saved runs by study key and calculate the paired primary Δ.
+    """Compare two saved runs by study key and calculate the paired primary Î”.
 
     This function reads only completed prediction artifacts. It never invokes
     an image decoder or model. The approved protocol digest is checked before
@@ -395,7 +415,7 @@ def compare_benchmark_runs(
             f"Models: {protocol['models']['a']['registry_id']} minus {protocol['models']['b']['registry_id']}.",
             f"Studies: {len(study_ids)}. Primary metric: paired macro-AUROC difference.",
             f"Status: {estimate['status']}. No externality or formal equivalence claim is made.", "",
-            "| Model A macro-AUROC | Model B macro-AUROC | Δ (A − B) | 95% CI | Usable draws |",
+            "| Model A macro-AUROC | Model B macro-AUROC | Î” (A âˆ’ B) | 95% CI | Usable draws |",
             "| ---: | ---: | ---: | --- | ---: |",
         ]
         point = estimate["point_estimate"]

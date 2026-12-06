@@ -114,7 +114,8 @@ def _identity(manifest: dict) -> dict:
         recovery = manifest.get("recovery")
         _required(
             isinstance(recovery, dict)
-            and recovery.get("resume_supported") is False
+            and type(recovery.get("resume_supported")) is bool
+            and (not recovery["resume_supported"] or _hash(recovery.get("progress_identity_sha256")))
             and recovery.get("analysis_requires_status") == "complete"
             and recovery.get("incomplete_run_action") == "retain_directory_and_choose_a_new_output_path"
             and manifest.get("resource_usage", {}).get("process_peak_rss_bytes") is not None,
@@ -241,11 +242,15 @@ def _summary_differences(differences: list[float]) -> dict:
     count = len(ordered)
     midpoint = count // 2
     median = ordered[midpoint] if count % 2 else ordered[midpoint - 1] + (ordered[midpoint] - ordered[midpoint - 1]) / 2
+    rank = .95 * (count - 1)
+    lower_rank = int(rank)
+    p95 = ordered[lower_rank] + (rank - lower_rank) * (ordered[min(lower_rank + 1, count - 1)] - ordered[lower_rank])
     mean = fsum(value / count for value in ordered)
     _required(isfinite(mean), "Mean prediction drift exceeds finite numeric support.")
     return {
         "rpd_median_absolute_drift": median,
         "max_absolute_drift": ordered[-1],
+        "p95_absolute_drift": p95,
         "mean_absolute_drift": mean,
         "n_differences": sum(value != 0 for value in ordered),
         "n_compared_scores": count,
