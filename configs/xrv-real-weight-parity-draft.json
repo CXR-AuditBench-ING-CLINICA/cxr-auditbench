@@ -1,0 +1,72 @@
+{
+  "scope": "prospective engineering proposal, not authorization; freeze by approved digest before measurements",
+  "upstream_revision": "be1cefcc4967c1143520070fb7d760dc3d485e07",
+  "fixture_generator": "scripts/xrv_upstream_preprocessing_parity.py",
+  "preprocessing": {
+    "a_vs_b": {
+      "atol": 0,
+      "rtol": 0
+    },
+    "math_sensitivity_original_atol": 0.03,
+    "existing_oracle_max": 0.0474168,
+    "existing_pixels_over_atol": 264
+  },
+  "cpu_fp32_a_vs_b": {
+    "intermediate_features": {
+      "atol": 0.00001,
+      "rtol": 0.00001
+    },
+    "raw_logits": {
+      "atol": 0.00001,
+      "rtol": 0.00001
+    },
+    "sigmoid": {
+      "atol": 0.000002,
+      "rtol": 0.00001
+    },
+    "native_normalized": {
+      "atol": 0.000002,
+      "rtol": 0.00001
+    },
+    "exact": [
+      "fixture_order",
+      "native_output_order",
+      "supported_label_mask"
+    ]
+  },
+  "gpu_fp32_a_vs_b": {
+    "prerequisite": "CPU FP32 acceptance and same published fixture hashes; deterministic algorithms, TF32 disabled, operational CUDA preflight",
+    "intermediate_features": {
+      "atol": 0.0001,
+      "rtol": 0.0001
+    },
+    "raw_logits": {
+      "atol": 0.0001,
+      "rtol": 0.0001
+    },
+    "sigmoid": {
+      "atol": 0.00002,
+      "rtol": 0.0001
+    },
+    "native_normalized": {
+      "atol": 0.00002,
+      "rtol": 0.0001
+    },
+    "exact": [
+      "fixture_order",
+      "native_output_order",
+      "supported_label_mask"
+    ]
+  },
+  "scores": {
+    "ranking": "classify inversions as resolvable when the reference score gap exceeds twice the applicable per-score tolerance; report ties and near ties separately",
+    "auroc_ap": "same frozen synthetic reference labels and stable tie grouping; absolute point difference, per-label support and ambiguous pairs reported; no clinical criterion"
+  },
+  "math_sensitivity": "Report FP32 upstream relative to independent FP64 preprocessing followed by the same admitted model. Preserve errors and direction without reclassifying implementation parity.",
+  "approval_required": [
+    "artifact admission",
+    "tensor reader and equivalence",
+    "fixture and numerical protocol",
+    "CPU acceptance before GPU"
+  ]
+}
