@@ -50,6 +50,7 @@ def _run_engineering(args: argparse.Namespace) -> int:
             args.config, args.location, args.checkpoint,
             args.source_dir, args.output, args.key_file,
             approved_protocol_sha256=args.approved_protocol_sha256,
+            progress_dir=args.progress_dir,
         )
     except EngineeringRunError as error:
         if args.format == "json":
@@ -107,7 +108,7 @@ def _evaluation(args: argparse.Namespace) -> int:
     from .evaluation.pipeline import AnalysisError, analyze_run, prepare_analysis
     try:
         result = (prepare_analysis(args.protocol, args.output) if args.action == "prepare"
-                  else analyze_run(args.run_dir, args.protocol, args.output))
+                  else analyze_run(args.run_dir, args.protocol, args.output, approved_protocol_sha256=args.approved_protocol_sha256))
     except AnalysisError as error:
         print(json.dumps({"ok": False, "error": str(error)}))
         return 2
@@ -199,6 +200,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     engineering.add_argument("--format", choices=("text", "json"), default="text")
     engineering.add_argument("--execute", action="store_true", help="Explicitly execute on the intended compute host; omitted by preparation commands.")
+    engineering.add_argument("--progress-dir", type=Path)
     compare = run_actions.add_parser("compare", help="Compare repeatability of completed engineering evidence.")
     compare.add_argument("--runs", type=Path, nargs="+", required=True)
     hpc = commands.add_parser("hpc", help="Prepare remote job files without connecting or executing.")
@@ -222,6 +224,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if action == "run":
             evaluation.add_argument("--run", dest="run_dir", type=Path, required=True)
             evaluation.add_argument("--execute", action="store_true")
+            evaluation.add_argument("--approved-protocol-sha256")
     benchmark = commands.add_parser("benchmark", help="Run a keyed paired comparison over saved model predictions.")
     benchmark_actions = benchmark.add_subparsers(dest="action", required=True)
     benchmark_validate = benchmark_actions.add_parser("validate", help="Validate only a frozen comparison protocol and print its exact digest.")

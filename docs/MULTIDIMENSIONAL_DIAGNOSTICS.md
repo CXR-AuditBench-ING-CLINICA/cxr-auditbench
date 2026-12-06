@@ -1,0 +1,7 @@
+# Multidimensional diagnostic implementation
+
+The follow-on scientific worktree adds descriptive OOD, error discrimination, calibration slope/intercept, keyed pathology-intervention specificity, and spatial/attribution metrics. Each entry point consumes in-memory task-specific evidence and does not acquire datasets or model weights. The existing confirmatory authorization gates remain closed. Audit cards demonstrate independent decisions with source artifacts and thresholds labeled synthetic.
+
+OOD uses the declared score orientation, average precision under the OOD-positive definition, and the first tie-inclusive threshold with at least 95% TPR. OTRI takes the median absolute change per off-target label and averages across those labels. The directional target response is separate. Sparse 2D masks use one frame, explicit pixel spacing, four-neighbor boundaries and maximum of directed interpolated HD95 values. Empty-mask policies are explicit. Attribution uses absolute mass and equally credits tied top pixels. These APIs do not independently establish clinical relevance or intervention validity.
+
+The selective prediction API reports feasible prespecified operating points without splitting confidence ties. Reproducibility uses the pooled RPD and reports p95 and maximum. The current engine retains its existing contracts for generalization, calibration bins, subgroup, acquisition and shortcut comparisons. Inferential gaps, full attribution randomization and replay/cache/resumption remain in the research plan.
