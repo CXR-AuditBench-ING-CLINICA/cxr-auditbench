@@ -136,7 +136,7 @@ def write_figures(directory, register, sources, private):
         ("intensity-response","Archive001 · intensity response",dict(cohort="pilot",label="Atelectasis",metric="median absolute score change"),"Intensity multiplier","Median |score change|"),
         ("device-drift","Generated fixtures · CPU/CUDA drift",dict(cohort="fixture",metric="absolute CPU–CUDA drift distribution"),"Absolute score drift","Score elements"),
         ("reference-sensitivity","Expert versus weak reference · paired differences",dict(cohort="expanded",dimension="reference",metric="paired AUROC difference"),"Δ AUROC, mimic_ch − mimic_nb","Finding"),
-        ("subgroup-performance","NIH projection strata · discrimination",dict(cohort="expanded",dimension="subgroups",metric="AUROC",label="Edema"),"Cohort stratum","AUROC"),
+        ("subgroup-performance","NIH subgroups · edema discrimination",dict(cohort="expanded",dimension="subgroups",metric="AUROC",label="Edema"),"Age, sex or projection stratum","AUROC"),
         ("support-heatmap","NIH official test · patient support",dict(cohort="expanded",dimension="discrimination",metric="AUROC",model="mimic_ch"),"Finding","Reference class"),
         ("computational-profiles","SLURM 39659 · pipeline and forward",dict(cohort="expanded",dimension="efficiency"),"Measurement","Images per second")):
         fig,ax=plt.subplots(figsize=(8.6,4.4))
@@ -161,13 +161,39 @@ def write_figures(directory, register, sources, private):
                 for x,value in enumerate(line):
                     ax.text(x,y,str(value),ha="center",va="center",color="white" if value>1700 else "#173848")
         else:
+            categories = ("Runner", "Forward") if slug=="computational-profiles" else ("AP","PA","18–39","40–64","65–100","F","M")
             if slug=="computational-profiles":
                 selected=[r for r in selected if r["unit"]=="images/s"]
                 ax.set_yscale("log")
-            ax.scatter(range(len(selected)),[r["point_estimate"] for r in selected],color="#0c7772")
-            ax.set(xticks=range(len(selected)),xticklabels=[r["model"]+"\n"+(r["metric"] if slug=="computational-profiles" else r["experimental_condition"]) for r in selected])
+            for i,model in enumerate(("mimic_ch","mimic_nb")):
+                points = [r for r in selected if r["model"]==model and r["point_estimate"] is not None]
+                def category(row):
+                    if slug=="computational-profiles":
+                        return "Runner" if row["metric"]=="full runner throughput" else "Forward"
+                    return row["experimental_condition"]
+                positions=[categories.index(category(row))+(i-.5)*.18 for row in points]
+                color=("#137a74","#ad6744")[i]
+                ax.scatter(positions,[r["point_estimate"] for r in points],color=color,label=MODELS[model])
+                for x,row in zip(positions,points):
+                    if row["interval_95"]:
+                        ax.plot([x,x],row["interval_95"],color=color,lw=1.4)
+            ax.set(xticks=range(len(categories)),xticklabels=categories)
+            ax.legend(fontsize=8,loc="best")
         ax.set(xlabel=xlab,ylabel=ylab)
         save(slug,title,fig,selected,"Each measurement retains its source, protocol and denominator in the evidence inspector.")
+    for cohort,title in (("pilot","NIH archive001"),("expanded","NIH official test")):
+        chosen=select(cohort=cohort,dimension="discrimination",metric="AP")
+        fig,ax=plt.subplots(figsize=(9,4.8))
+        for model in dict.fromkeys(r["model"] for r in chosen):
+            group=[r for r in chosen if r["model"]==model]
+            ax.scatter([r["label"] for r in group],[r["point_estimate"] for r in group],label=MODELS[model])
+        baseline=[next(r["support"]["prevalence"] for r in chosen if r["label"]==label)
+                  for label in register["labels"]]
+        ax.plot(register["labels"],baseline,color="#647c86",ls="--",label="Weak-label prevalence")
+        ax.set(ylim=(0,1),ylabel="Average precision")
+        ax.legend(ncol=2,fontsize=8)
+        save(f"{cohort}-average-precision",title+" · per-label average precision",fig,chosen,
+             "Image-equal ranking. The weak-label prevalence supplies a descriptive PR baseline.")
     cal=select(cohort="expanded",dimension="calibration",label="Edema",metric="reliability curve")
     fig,ax=plt.subplots(figsize=(7,4.4))
     for row in cal:

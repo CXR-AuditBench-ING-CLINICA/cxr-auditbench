@@ -204,7 +204,7 @@ function inspector(id){
   values(anchor("Model Audit Card","UPDATED_MODEL_AUDIT_CARDS/"+r.model+"/card.html"),anchor("Aggregate evidence register","LIMITATION_EVIDENCE_REGISTER.json")))];
 }
 const dimensions={benchmark:["discrimination"],limitations:undefined,uncertainty:["uncertainty","estimand","reference"],subgroups:["subgroups","acquisition"],selective:["calibration","abstention"],ood:["ood","shortcuts","counterfactual","prompts","generalization"],attribution:["attribution"],compute:["reproducibility","efficiency"]};
-const figureNames={benchmark:["discrimination","nihtest-roc","nihtest-pr"],uncertainty:["paired-forest","reference-sensitivity"],
+const figureNames={benchmark:["discrimination","average-precision","nihtest-roc","nihtest-pr"],uncertainty:["paired-forest","reference-sensitivity"],
  subgroups:["subgroup-performance","intensity-response","support-heatmap"],selective:["edema-risk-coverage","weak-calibration"],
  attribution:["attribution-"],compute:["device-drift","computational-profiles"]};
 function draw(){
