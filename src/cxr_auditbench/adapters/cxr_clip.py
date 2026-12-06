@@ -14,7 +14,7 @@ from typing import Any
 
 from .model_contract import (
     PRIMARY_LABELS, ModelContractError, checked_rows, image_bytes, load_assets,
-    load_tensor_state, runtime_dependencies, validate_batch, validate_execution,
+    load_tensor_state, preserve_legacy_bert_position_ids, runtime_dependencies, validate_batch, validate_execution,
     validate_prompts, verified_bytes,
 )
 
@@ -93,7 +93,6 @@ def _build_runtime(assets, checkpoint: bytes, suffix: str, device: str, threads:
         def __init__(self):
             super().__init__()
             self.resnet = torchvision.models.resnet50(weights=None)
-            del self.resnet.fc
             self.resnet = nn.SyncBatchNorm.convert_sync_batchnorm(self.resnet)
 
         def forward(self, x):
@@ -154,6 +153,10 @@ def _build_runtime(assets, checkpoint: bytes, suffix: str, device: str, threads:
     try:
         state = load_tensor_state(torch, checkpoint, suffix=suffix, family="cxr_clip", model_config=config, text_max_length=assets.config["text_max_length"])
         model = NativeCXRClip()
+        if not any(key in state for key in ("image_encoder.resnet.fc.weight", "image_encoder.resnet.fc.bias")):
+            del model.image_encoder.resnet.fc
+        preserve_legacy_bert_position_ids(model.text_encoder.text_encoder.embeddings, state,
+                                         "text_encoder.text_encoder.embeddings.position_ids")
         model.load_state_dict(state, strict=True)
         model = model.float().eval().to(selected)
         if tokenizer.bos_token_id is None:

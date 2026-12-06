@@ -14,7 +14,7 @@ from typing import Any
 
 from .model_contract import (
     PRIMARY_LABELS, ModelContractError, checked_rows, image_bytes, load_assets,
-    load_tensor_state, runtime_dependencies, validate_batch, validate_execution,
+    load_tensor_state, preserve_legacy_bert_position_ids, runtime_dependencies, validate_batch, validate_execution,
     validate_prompts, verified_bytes,
 )
 
@@ -92,6 +92,8 @@ def _build_runtime(assets, checkpoint: bytes, suffix: str, device: str, threads:
     try:
         state = load_tensor_state(torch, checkpoint, suffix=suffix, family="medclip")
         model = NativeMedCLIP()
+        preserve_legacy_bert_position_ids(model.text_model.model.embeddings, state,
+                                         "text_model.model.embeddings.position_ids")
         # Every parameter and persistent buffer must come from the full artifact.
         model.load_state_dict(state, strict=True)
         model = model.float().eval().to(selected)
