@@ -1,0 +1,11 @@
+{
+  "version": "nih-weak-reference-calibration-feasibility-v1",
+  "split": "sha256(namespace + existing patient group key); first 40% fit, remaining 60% test",
+  "namespace": "cxr-observatory-calibration-v1:",
+  "input_score": "logit of frozen uncalibrated XRV sigmoid score clipped at 1e-6",
+  "fit": "Platt logistic calibration, LBFGS, C=1, max_iter=1000",
+  "bins": 10,
+  "min_positive_patients_per_split": 15,
+  "min_negative_patients_per_split": 15,
+  "scope": "Patient-disjoint calibration to the NIH weak image reference within the eligible NIH test frame. Checkpoint-level external independence unestablished; no clinical acceptance rule."
+}
