@@ -1,0 +1,31 @@
+{
+  "version": "archive002-original-pairs-v1",
+  "comparisons": [
+    [
+      "medclip",
+      "cxr_clip",
+      "full archive002"
+    ],
+    [
+      "chexzero_single",
+      "chexzero_published_ensemble_10",
+      "hash-ordered 128-image archive002 operational shard"
+    ]
+  ],
+  "labels": [
+    "Atelectasis",
+    "Cardiomegaly",
+    "Consolidation",
+    "Edema",
+    "Pleural Effusion"
+  ],
+  "unit": "image; paired multinomial patient-cluster resampling",
+  "replicates": 2000,
+  "seed": 20261206,
+  "minimum_positive_patients": 15,
+  "minimum_negative_patients": 15,
+  "minimum_valid_fraction": 0.95,
+  "confidence_per_label": 0.99,
+  "multiplicity": "Bonferroni within each AUROC or AP five-label family; contrasts are exploratory",
+  "scope": "Local public NIH weak reference. Analysis frozen before calculating paired differences; partition and shard have different eligibility frames."
+}
