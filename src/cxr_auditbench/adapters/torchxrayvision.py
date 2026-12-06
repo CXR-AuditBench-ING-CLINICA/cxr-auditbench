@@ -13,7 +13,7 @@ import json
 from pathlib import Path
 import re
 
-from .image_audit import audit_png16
+from .image_audit import MAX_IMAGE_BYTES, audit_png8, audit_png16
 from .model_contract import ModelContractError, load_tensor_state, validate_execution
 
 
@@ -26,6 +26,12 @@ PREPROCESSING_CONTRACT = {
     "normalization": "(2 * (pixel / 65535) - 1) * 1024",
     "geometry": "center-crop-long-dimension-then-bilinear-resize-224-antialias-true",
     "resize_implementation": "torch.nn.functional.interpolate, align_corners=false",
+}
+NIH_PREPROCESSING_CONTRACT = {
+    **PREPROCESSING_CONTRACT,
+    "source": "TorchXRayVision NIH_Dataset, XRayCenterCrop and fix_resolution at pinned commit",
+    "decode": "single-channel unsigned PNG8; preserve stored pixel range",
+    "normalization": "(2 * (pixel / 255) - 1) * 1024",
 }
 SENSITIVITY_OUTPUTS = ("Atelectasis", "Cardiomegaly", "Consolidation", "Edema", "Pleural Effusion")
 NATIVE_TARGET_NAMES = {
@@ -130,6 +136,15 @@ def preprocess_xrv_png16(path: Path, *, expected_sha256: str | None = None):
     The resize matches the model's pinned ``fix_resolution`` path. Applying it
     per image makes differently sized inputs batchable without changing IDs.
     """
+    return _preprocess_xrv_png(path, expected_sha256, audit_png16, 65535)
+
+
+def preprocess_xrv_png8(path: Path, *, expected_sha256: str | None = None):
+    """Apply the pinned NIH adapter's fixed 8-bit normalization."""
+    return _preprocess_xrv_png(path, expected_sha256, audit_png8, 255)
+
+
+def _preprocess_xrv_png(path: Path, expected_sha256, audit_input, max_value):
     try:
         import io
         import numpy as np
@@ -140,11 +155,14 @@ def preprocess_xrv_png16(path: Path, *, expected_sha256: str | None = None):
             not isinstance(expected_sha256, str) or not SHA256.fullmatch(expected_sha256)
         ):
             raise TorchXRayVisionError("A complete frozen image SHA-256 is required.")
-        payload = Path(path).read_bytes()
+        with Path(path).open("rb") as stream:
+            payload = stream.read(MAX_IMAGE_BYTES + 1)
+        if len(payload) > MAX_IMAGE_BYTES:
+            raise TorchXRayVisionError("Selected XRV image exceeds the encoded-byte limit.")
         payload_digest = hashlib.sha256(payload).hexdigest()
         if expected_sha256 is not None and payload_digest != expected_sha256.lower():
             raise TorchXRayVisionError("A selected image differs from its frozen SHA-256.")
-        audit = audit_png16(path)
+        audit = audit_input(path)
         if audit["encoded_sha256"] != payload_digest:
             raise TorchXRayVisionError("A selected image changed while it was being audited.")
         with Image.open(io.BytesIO(payload), formats=("PNG",)) as image:
@@ -152,11 +170,10 @@ def preprocess_xrv_png16(path: Path, *, expected_sha256: str | None = None):
             pixels = np.asarray(image)
         if pixels.ndim != 2 or pixels.dtype.kind not in "ui":
             raise TorchXRayVisionError("Expected a single-channel integer pixel array from the PNG decoder.")
-        if pixels.min() < 0 or pixels.max() > 65535:
+        if pixels.min() < 0 or pixels.max() > max_value:
             raise TorchXRayVisionError("Decoded PNG pixels exceed the unsigned 16-bit range.")
         tensor = torch.from_numpy(pixels.astype(np.float32, copy=True)).unsqueeze(0)
-        # Matches the pinned XRV normalize(img, maxval=65535) contract.
-        tensor = (2.0 * (tensor / 65535.0) - 1.0) * 1024.0
+        tensor = (2.0 * (tensor / max_value) - 1.0) * 1024.0
         height, width = tensor.shape[-2:]
         crop_size = min(height, width)
         start_x = width // 2 - crop_size // 2
@@ -173,7 +190,8 @@ def preprocess_xrv_png16(path: Path, *, expected_sha256: str | None = None):
     except ImportError:
         raise TorchXRayVisionError("Install the inference dependencies before decoding XRV inputs.") from None
     except Exception:
-        raise TorchXRayVisionError("Unable to decode the selected 16-bit XRV image.") from None
+        bits = max_value.bit_length()
+        raise TorchXRayVisionError(f"Unable to decode the selected {bits}-bit XRV image.") from None
 
 
 class TorchXRayVisionModel:
@@ -186,6 +204,7 @@ class TorchXRayVisionModel:
         self, checkpoint_path: Path, checkpoint_sha256: str, *, variant: str,
         labels: Sequence[str], native_label_by_output: Mapping[str, str],
         label_map_reviewed: bool, label_map_sha256: str, device: str = "cpu", threads: int = 4,
+        source_dir: Path | None = None,
     ):
         if variant not in ("mimic_ch", "mimic_nb"):
             raise TorchXRayVisionError("Choose the reviewed mimic_ch or mimic_nb checkpoint variant.")
@@ -211,10 +230,8 @@ class TorchXRayVisionModel:
             "output_map_sha256": self.label_map_sha256,
         }
         payload = _verified_checkpoint(checkpoint_path, checkpoint_sha256)
-        _require_pinned_distribution()
         try:
             import torch
-            import torchxrayvision as xrv
 
             torch.set_num_threads(threads)
             self.device = torch.device(device)
@@ -223,7 +240,16 @@ class TorchXRayVisionModel:
                 or (self.device.index is not None and self.device.index >= torch.cuda.device_count())
             ):
                 raise TorchXRayVisionError("The explicitly requested CUDA device is unavailable; automatic fallback is disabled.")
-            self._install_tensor_model(xrv.models.DenseNet, xrv.models.model_urls, payload)
+            if source_dir is None:
+                _require_pinned_distribution()
+                import torchxrayvision as xrv
+                factory, metadata = xrv.models.DenseNet, xrv.models.model_urls
+            else:
+                from .xrv_source import PIN, architecture
+                modules, _, _ = architecture(Path(source_dir))
+                factory, metadata = modules["DenseNet"], modules["model_urls"]
+                self.source_hashes.update({f"upstream_{name}_sha256": digest for name, digest in PIN.items()})
+            self._install_tensor_model(factory, metadata, payload)
         except TorchXRayVisionError:
             raise
         except ModelContractError:
@@ -303,14 +329,18 @@ class TorchXRayVisionModel:
 
     def predict_images(
         self, paths: Sequence[Path], *, expected_sha256: Sequence[str] | None = None,
+        image_format: str = "png16_grayscale",
     ) -> list[list[float]]:
         try:
             import torch
 
             if not paths or expected_sha256 is None or len(expected_sha256) != len(paths):
                 raise TorchXRayVisionError("Every nonempty XRV batch requires one image fingerprint per input.")
+            if image_format not in ("png8_grayscale", "png16_grayscale"):
+                raise TorchXRayVisionError("The declared XRV input format is unsupported.")
+            preprocess = preprocess_xrv_png8 if image_format == "png8_grayscale" else preprocess_xrv_png16
             images = [
-                preprocess_xrv_png16(
+                preprocess(
                     path, expected_sha256=expected_sha256[index] if expected_sha256 is not None else None,
                 )
                 for index, path in enumerate(paths)

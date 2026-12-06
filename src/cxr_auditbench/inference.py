@@ -31,7 +31,9 @@ import yaml
 
 from .adapters.chexpert import MAX_CSV_BYTES, _case_path, _safe_parts, inspect_chexpert
 from .adapters.image_audit import audit_jpeg
-from .adapters.torchxrayvision import PREPROCESSING_CONTRACT as XRV_PREPROCESSING, output_mapping_sha256
+from .adapters.torchxrayvision import (
+    NIH_PREPROCESSING_CONTRACT, PREPROCESSING_CONTRACT as XRV_PREPROCESSING, output_mapping_sha256,
+)
 from .evaluation.classification import summarize_binary
 from .registry import StrictSafeLoader
 
@@ -169,11 +171,22 @@ def _validate_config(config: dict) -> None:
     if any(not isinstance(item, dict) for item in (dataset, model, execution, evaluation)):
         raise EngineeringRunError("Dataset, model, execution and evaluation contracts are required.")
     cohort_format = dataset.get("format", "chexpert_csv")
+    is_nih = dataset.get("registry_id") == "nih_chestxray14"
+    if is_nih:
+        if (
+            dataset.get("unit") != "image" or dataset.get("aggregation") != "identity_per_image"
+            or "expected_studies" in dataset or dataset.get("require_complete_study_coverage") is not None
+            or dataset.get("selection") != "all_frontal" or cohort_format != "prepared_manifest"
+            or model.get("registry_id") not in XRV_VARIANTS
+        ):
+            raise EngineeringRunError("NIH requires an explicit image-level XRV cohort without study identifiers.")
+    elif dataset.get("unit", "study") != "study":
+        raise EngineeringRunError("Only the NIH feasibility path supports image-level observations.")
     if (
         cohort_format not in ("chexpert_csv", "prepared_manifest")
         or dataset.get("selection") not in ("all_frontal", "one_frontal_per_study")
-        or dataset.get("aggregation") != "mean_score_per_study"
-        or dataset.get("require_complete_study_coverage") is not True
+        or (not is_nih and dataset.get("aggregation") != "mean_score_per_study")
+        or (not is_nih and dataset.get("require_complete_study_coverage") is not True)
         or dataset.get("primary_labels") != list(PRIMARY_LABELS)
     ):
         raise EngineeringRunError("Unsupported dataset selection, aggregation or label contract.")
@@ -182,7 +195,7 @@ def _validate_config(config: dict) -> None:
             raise EngineeringRunError("The native CSV adapter supports CheXpert validation only.")
     elif (
         version != "engineering-protocol-0.2.0"
-        or dataset.get("registry_id") not in ("chexpert", "mimic_cxr_jpg_v2_1_0", "padchest")
+        or dataset.get("registry_id") not in ("chexpert", "mimic_cxr_jpg_v2_1_0", "padchest", "nih_chestxray14")
         or any(not isinstance(dataset.get(field), str) or not dataset[field].strip()
                for field in ("variant", "split", "source"))
         or dataset.get("label_map_reviewed") is not True
@@ -207,7 +220,10 @@ def _validate_config(config: dict) -> None:
     for field in (reference_field, "expected_image_inventory_sha256"):
         if not isinstance(dataset.get(field), str) or not HASH.fullmatch(dataset[field]):
             raise EngineeringRunError("Dataset fingerprints must be fixed before execution.")
-    for field in ("expected_images", "expected_selected_images", "expected_studies", "expected_patients"):
+    count_fields = ("expected_images", "expected_selected_images", "expected_patients")
+    if not is_nih:
+        count_fields += ("expected_studies",)
+    for field in count_fields:
         if not _positive_integer(dataset.get(field)):
             raise EngineeringRunError("Positive expected cohort counts are required.")
     model_id = model.get("registry_id")
@@ -238,12 +254,12 @@ def _validate_config(config: dict) -> None:
             or cohort_format != "prepared_manifest"
             or model.get("variant") != XRV_VARIANTS[model_id]
             or model.get("checkpoint_id") != f"{XRV_VARIANTS[model_id]}-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt"
-            or model.get("preprocessing") != XRV_PREPROCESSING
+            or model.get("preprocessing") != (NIH_PREPROCESSING_CONTRACT if is_nih else XRV_PREPROCESSING)
             or model.get("native_label_by_output") != XRV_NATIVE_LABELS
             or model.get("label_map_reviewed") is not True
             or model.get("label_map_sha256") != output_mapping_sha256(PRIMARY_LABELS, XRV_NATIVE_LABELS)
         ):
-            raise EngineeringRunError("XRV requires the pinned PNG16 transform, exact variant and reviewed output-map fingerprint.")
+            raise EngineeringRunError("XRV requires the pinned format-specific transform, exact variant and reviewed output-map fingerprint.")
     elif (
         version != "engineering-protocol-0.2.0"
         or not isinstance(model.get("asset_config"), str) or not model["asset_config"].strip()
@@ -256,6 +272,7 @@ def _validate_config(config: dict) -> None:
         expected_lineage = {
             "chexpert": {"chexzero": "PRETRAIN_DEVELOPMENT", "chexzero_published_ensemble_10": "PRETRAIN_DEVELOPMENT", "medclip": "PRETRAIN_DEVELOPMENT", "cxr_clip": "REPORTED_TEST", "torchxrayvision_mimic_ch": "UNKNOWN", "torchxrayvision_mimic_nb": "UNKNOWN"},
             "mimic_cxr_jpg_v2_1_0": {name: "PRETRAIN_DEVELOPMENT" for name in expected_commits},
+            "nih_chestxray14": {name: "UNKNOWN" for name in XRV_VARIANTS},
             "padchest": {"chexzero": "REPORTED_TEST", "chexzero_published_ensemble_10": "REPORTED_TEST", "medclip": "UNKNOWN", "cxr_clip": "UNKNOWN", "torchxrayvision_mimic_ch": "UNKNOWN", "torchxrayvision_mimic_nb": "UNKNOWN"},
         }[dataset["registry_id"]][model_id]
         if dataset.get("lineage_state") != expected_lineage:
@@ -367,6 +384,7 @@ def _create_model(source_dir: Path, checkpoint_path: Path, config: dict):
             label_map_reviewed=model_config["label_map_reviewed"],
             label_map_sha256=model_config["label_map_sha256"],
             device=execution["device"], threads=execution["threads"],
+            source_dir=source_dir if config["dataset"].get("unit") == "image" else None,
         )
     asset = Path(model_config["asset_config"])
     if _digest(asset) != model_config["asset_config_sha256"].lower():
@@ -383,7 +401,9 @@ def _create_model(source_dir: Path, checkpoint_path: Path, config: dict):
 
 def _cohort(config: dict, location: dict) -> tuple[list[dict], dict]:
     dataset = config["dataset"]
-    if location.get("authorized_access") != "user-reported":
+    is_nih = dataset["registry_id"] == "nih_chestxray14"
+    access = "public_attribution_nih" if is_nih else "user-reported"
+    if location.get("authorized_access") != access:
         raise EngineeringRunError("The local dataset access declaration is required.")
     if dataset.get("format") == "prepared_manifest":
         from .adapters.cohort_manifest import CohortManifestError, load_prepared_cohort
@@ -394,7 +414,7 @@ def _cohort(config: dict, location: dict) -> tuple[list[dict], dict]:
             all_cases, audit = load_prepared_cohort(
                 Path(location["manifest_path"]), Path(location["image_root"]),
                 expected_manifest_sha256=dataset["manifest_sha256"], labels=PRIMARY_LABELS,
-                expected_studies=dataset["expected_studies"],
+                expected_studies=dataset.get("expected_studies"), unit="image" if is_nih else "study",
                 expected_selection_rule_sha256=dataset.get("selection_rule_sha256"),
             )
         except CohortManifestError as error:
@@ -479,9 +499,11 @@ def _cohort(config: dict, location: dict) -> tuple[list[dict], dict]:
     return sorted(cases, key=lambda case: case["relative"]), audit
 
 
-def _validate_model_image_format(model_id: str, cases: list[dict]) -> None:
+def _validate_model_image_format(model_id: str, cases: list[dict], dataset_id: str | None = None) -> None:
     """Reject a model/cohort format mismatch before loading any checkpoint."""
     expected = "png16_grayscale" if model_id in XRV_VARIANTS else "jpeg"
+    if dataset_id == "nih_chestxray14" and model_id in XRV_VARIANTS:
+        expected = "png8_grayscale"
     if any(case.get("image_format", "jpeg") != expected for case in cases):
         raise EngineeringRunError("The selected cohort image format does not match the model input contract.")
 
@@ -525,10 +547,11 @@ def _write_json(path: Path, value: Any) -> None:
 
 
 def _report(metrics: dict, counts: dict, model_id: str, score_semantics: str) -> str:
+    unit = "study" if "studies" in counts else "image"
     lines = [
         f"# {model_id} development-engineering run", "",
-        f"Selected frontal images: {counts['selected_images']}; studies: {counts['studies']}; patients: {counts['patients']}.",
-        "", f"Score contract: {score_semantics}; scores are averaged within study.",
+        f"Selected frontal images: {counts['selected_images']}; {unit} observations: {counts.get('studies', counts['selected_images'])}; patients: {counts['patients']}.",
+        "", f"Score contract: {score_semantics}; observation unit: {unit}.",
         "This run uses a development-engineering cohort; no independent externality is established.",
         "Metrics are descriptive; confidence intervals have not been estimated.", "",
         "| Finding | Positive | Negative | AUROC | AP | Brier | ECE |",
@@ -581,7 +604,7 @@ def run_engineering(
         ).encode()
         location, _ = _read_mapping(Path(location_path), yaml_format=False)
         cases, data_audit = _cohort(config, location)
-        _validate_model_image_format(config["model"]["registry_id"], cases)
+        _validate_model_image_format(config["model"]["registry_id"], cases, config["dataset"]["registry_id"])
         model = _create_model(Path(source_dir), Path(checkpoint_path), config)
         if model.checkpoint_sha256.lower() != config["model"]["checkpoint_sha256"].lower():
             raise EngineeringRunError("The model reports an unexpected checkpoint fingerprint.")
@@ -622,6 +645,8 @@ def run_engineering(
     dataset = config["dataset"]
     prepared = dataset.get("format") == "prepared_manifest"
     dataset_id = dataset["registry_id"]
+    image_unit = dataset.get("unit") == "image"
+    unit = "image" if image_unit else "study"
     reference_field = "label_manifest_sha256" if prepared else "label_csv_sha256"
     reference_hash = dataset["manifest_sha256"] if prepared else dataset["csv_sha256"]
     manifest = {
@@ -657,7 +682,8 @@ def run_engineering(
             "primary_native_labels": list(PRIMARY_LABELS),
             "selection": dataset.get("selection", "all_frontal"),
             "selection_rule_sha256": dataset.get("selection_rule_sha256"),
-            "aggregation": "mean_score_per_study",
+            "aggregation": dataset["aggregation"],
+            **({"unit": "image"} if image_unit else {}),
             "reference_policy": "Require binary primary labels; preserve the fingerprinted reference contract.",
         },
         "preprocessing": config["model"].get("preprocessing"),
@@ -696,6 +722,7 @@ def run_engineering(
                 scores = model.predict_images(
                     [case["path"] for case in batch],
                     expected_sha256=[case["image_sha256"] for case in batch],
+                    **({"image_format": "png8_grayscale"} if image_unit else {}),
                 )
             if len(scores) != len(batch):
                 raise EngineeringRunError("Model output batch size does not match selected inputs.")
@@ -707,13 +734,14 @@ def run_engineering(
                            or score_probabilities and not 0 <= float(value) <= 1 for value in values)
                 ):
                     raise EngineeringRunError("Model output violates the declared probability-estimate contract.")
-                study_id = _pseudonym(key, dataset_id + "-study-v1", case["study"])
+                study_id = None if image_unit else _pseudonym(key, dataset_id + "-study-v1", case["study"])
                 record = {
                     "schema_version": "engineering-prediction-0.1.0",
                     "run_id": run_id, "unit": "image",
                     "case_id": _pseudonym(key, dataset_id + "-image-v1", case["case_id"] if prepared else case["relative"]),
                     "patient_group_id": _pseudonym(key, dataset_id + "-patient-v1", case["patient"]),
-                    "study_id": study_id, "image_sha256": case["image_sha256"],
+                    **({"study_id": study_id} if not image_unit else {}),
+                    "image_sha256": case["image_sha256"],
                     "source_image_sha256": case.get("source_image_sha256", case["image_sha256"]),
                     "model_id": config["model"]["registry_id"], "dataset_id": dataset_id,
                     "view": case.get("view", "frontal"), "view_detail": case.get("view_detail"),
@@ -724,7 +752,8 @@ def run_engineering(
                     ],
                 }
                 image_records.append(record)
-                groups.setdefault(study_id, []).append(record)
+                if not image_unit:
+                    groups.setdefault(study_id, []).append(record)
             validated_batch_images += len(batch)
             if cached:
                 reused_batches += 1
@@ -733,7 +762,8 @@ def run_engineering(
                 if progress is not None:
                     progress.publish(offset, batch_identity, [[float(value) for value in row] for row in scores])
         manifest["recovery"].update(reused_batches=reused_batches, computed_batches=computed_batches,
-                                     validated_images=validated_batch_images, completed_studies=len(groups))
+                                     validated_images=validated_batch_images,
+                                     **({"completed_studies": len(groups)} if not image_unit else {}))
         study_records = []
         for study_id, records in sorted(groups.items()):
             if any(
@@ -755,28 +785,30 @@ def run_engineering(
                     for index, label in enumerate(PRIMARY_LABELS)
                 ],
             })
-        if len(study_records) != config["dataset"]["expected_studies"]:
+        if not image_unit and len(study_records) != config["dataset"]["expected_studies"]:
             raise EngineeringRunError("Output study count violates the frozen complete-coverage contract.")
-        for filename, records in (
-            ("image-predictions.jsonl", image_records), ("study-predictions.jsonl", study_records),
-        ):
+        outputs = [("image-predictions.jsonl", image_records)]
+        if not image_unit:
+            outputs.append(("study-predictions.jsonl", study_records))
+        observations = image_records if image_unit else study_records
+        for filename, records in outputs:
             with (output_dir / filename).open("x", encoding="utf-8") as stream:
                 for record in records:
                     stream.write(json.dumps(record, allow_nan=False, separators=(",", ":")) + "\n")
         metrics = {
             label: summarize_binary(
-                [record["outputs"][index]["reference_label"] for record in study_records],
-                [record["outputs"][index]["score"] for record in study_records],
+                [record["outputs"][index]["reference_label"] for record in observations],
+                [record["outputs"][index]["score"] for record in observations],
                 probabilities=score_probabilities, bins=config["evaluation"]["calibration_bins"],
             )
             for index, label in enumerate(PRIMARY_LABELS)
         }
         counts = {
-            "selected_images": len(image_records), "studies": len(study_records),
-            "patients": len({record["patient_group_id"] for record in study_records}),
+            "selected_images": len(image_records), **({"studies": len(study_records)} if not image_unit else {}),
+            "patients": len({record["patient_group_id"] for record in observations}),
         }
         _write_json(output_dir / "metrics.json", {
-            "run_id": run_id, "unit": "study", "counts": counts,
+            "run_id": run_id, "unit": unit, "counts": counts,
             "score_semantics": score_semantics,
             "uncertainty": {"status": "not_estimated"},
             "claim_scope": "Development-engineering observations; no clinical safety or independent external-validity conclusion.",
@@ -792,12 +824,13 @@ def run_engineering(
         cohort_projection = sorted(
             [
                 {"source_image_sha256": item["source_image_sha256"],
-                 "patient_group_id": item["patient_group_id"], "study_id": item["study_id"],
+                 "patient_group_id": item["patient_group_id"],
+                 **({"case_id": item["case_id"]} if image_unit else {"study_id": item["study_id"]}),
                  "view": item["view"], "view_detail": item["view_detail"],
                  "references": [entry["reference_label"] for entry in item["outputs"]]}
                 for item in image_records
             ],
-            key=lambda item: (item["source_image_sha256"], item["study_id"]),
+            key=lambda item: (item["source_image_sha256"], item["case_id"] if image_unit else item["study_id"]),
         )
         manifest["cohort_sha256"] = hashlib.sha256(_json_bytes(cohort_projection)).hexdigest()
         manifest["artifacts"] = {
