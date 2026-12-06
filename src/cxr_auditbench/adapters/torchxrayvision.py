@@ -223,22 +223,7 @@ class TorchXRayVisionModel:
                 or (self.device.index is not None and self.device.index >= torch.cuda.device_count())
             ):
                 raise TorchXRayVisionError("The explicitly requested CUDA device is unavailable; automatic fallback is disabled.")
-            model = xrv.models.DenseNet(weights=None, apply_sigmoid=False)
-            metadata = xrv.models.model_urls.get(variant)
-            if not isinstance(metadata, dict) or metadata.get("labels") is None or metadata.get("op_threshs") is None:
-                raise TorchXRayVisionError("The pinned XRV source is missing the reviewed model metadata.")
-            targets = metadata["labels"]
-            if len(targets) != 18 or any(native not in targets for native in native_labels):
-                raise TorchXRayVisionError("The pinned XRV output labels do not match the reviewed map.")
-            model.targets = list(targets)
-            model.pathologies = model.targets
-            model.input_resolution = 224
-            model.op_threshs = torch.tensor(metadata["op_threshs"], dtype=torch.float32)
-            state = load_tensor_state(torch, payload, suffix=".safetensors", family="xrv")
-            model.load_state_dict(state, strict=True)
-            model.eval().to(self.device)
-            self.model = model
-            self.output_indexes = tuple(targets.index(native) for native in native_labels)
+            self._install_tensor_model(xrv.models.DenseNet, xrv.models.model_urls, payload)
         except TorchXRayVisionError:
             raise
         except ModelContractError:
@@ -247,6 +232,35 @@ class TorchXRayVisionModel:
             raise TorchXRayVisionError("Install the pinned TorchXRayVision and safetensors dependencies.") from None
         except Exception:
             raise TorchXRayVisionError("Unable to construct the pinned XRV model or load its tensor checkpoint.") from None
+
+    def _install_tensor_model(self, model_factory, model_metadata, payload):
+        """Bind a tensor-only state to an already provenance-verified architecture."""
+        import torch
+
+        model = model_factory(weights=None, apply_sigmoid=False)
+        metadata = model_metadata.get(self.variant)
+        if not isinstance(metadata, dict) or metadata.get("labels") is None or metadata.get("op_threshs") is None:
+            raise TorchXRayVisionError("The pinned XRV source is missing the reviewed model metadata.")
+        targets = metadata["labels"]
+        if len(targets) != 18 or any(native not in targets for native in self.native_labels):
+            raise TorchXRayVisionError("The pinned XRV output labels do not match the reviewed map.")
+        state = load_tensor_state(torch, payload, suffix=".safetensors", family="xrv")
+        expected = model.state_dict()
+        if state.keys() != expected.keys() or any(
+            state[name].shape != tensor.shape or state[name].dtype != tensor.dtype
+            for name, tensor in expected.items()
+        ):
+            raise TorchXRayVisionError("Checkpoint tensor names, shapes or dtypes differ from the pinned model.")
+        model.load_state_dict(state, strict=True)
+        model.targets = list(targets)
+        model.pathologies = model.targets
+        model.input_resolution = metadata["input_resolution"]
+        # The pinned upstream installs these publisher thresholds after loading
+        # the state dict. They are metadata, not serialized training tensors.
+        model.op_threshs = torch.tensor(metadata["op_threshs"], dtype=torch.float32)
+        model.eval().to(self.device)
+        self.model = model
+        self.output_indexes = tuple(targets.index(native) for native in self.native_labels)
 
     def attribution_experiment_png16(
         self, path: Path, *, expected_sha256: str, output_label: str,
