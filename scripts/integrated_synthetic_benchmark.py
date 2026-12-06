@@ -1,5 +1,7 @@
 """Reproduce the integrated scientific benchmark with generated JPEGs and injected adapters."""
 import argparse
+from contextlib import redirect_stdout
+import io
 from copy import deepcopy
 from hashlib import sha256
 import json
@@ -252,6 +254,39 @@ def exercise(root, destination):
     assert metrics["reproducibility"]["n_repeats"] == 3 and metrics["reproducibility"]["replay_within_tolerance"]
     assert metrics["task_specific"]["reference_label_quality"]["excluded_cases"] == 1
     assert read(destination / "model-b/metrics.json")["baseline"]["Edema"]["brier"] is None
+    assert metrics["external_generalization"]["Edema"]["cluster_intervals"]["simulated_shift"]["design"] == "independent_clusters"
+    assert metrics["paired"]["brightness"]["Edema"]["paired_auroc_gap_interval"]["attempted_draws"] == 2000
+    assert metrics["task_specific"]["otri"]["synthetic_edit"]["n_valid"] == 24
+    assert metrics["macro_discrimination"]["attempted_draws"] == 2000
+    assert metrics["selective_prediction"]["Edema"]["aurc_cluster_interval"]["attempted_draws"] == 2000
+
+    # A locally consistent, recomputed ledger cannot impersonate an approved run.
+    contaminated = deepcopy(read(root / "primary/run-manifest.json"))
+    contaminated["runtime_seconds"] += 123
+    substitute = root / "substitute"
+    substitute.mkdir()
+    dump(substitute / "run-manifest.json", contaminated)
+    blocked_protocol = root / "bound.yml"
+    blocked_sha = write_protocol(blocked_protocol, protocol)
+    stream = io.StringIO()
+    with redirect_stdout(stream):
+        denied = cli(["evaluate", "run", "--execute", "--run", str(substitute), "--protocol",
+                      str(blocked_protocol), "--approved-protocol-sha256", blocked_sha,
+                      "--output", str(root / "substitution-output")])
+    assert denied == 2 and "independently approved" in json.loads(stream.getvalue())["error"]
+    assert not (root / "substitution-output").exists()
+    primary_provenance = read(destination / "model-a/provenance.json")
+    external_denied = primary_provenance["integrated_evidence"]["primary_eligibility"]["external_eligibility"]
+    assert external_denied["eligible"] is False
+    batch = sorted(progress.glob("*/*.json"))[0]
+    batch.write_bytes(b"corrupted synthetic cache")
+    try:
+        infer(root, "bad-cache", source, key, progress=progress)
+    except EngineeringRunError:
+        assert read(root / "bad-cache/run-manifest.json")["status"] == "failed"
+    else:
+        raise AssertionError("The corrupted progress entry was accepted")
+
 
     # Coordinated byte changes can be internally consistent; the independent
     # manifest pin must stop substitution before the prediction reader is used.
@@ -271,6 +306,8 @@ def exercise(root, destination):
                      "artifacts": {name: digest(root / "resumed" / name) for name in
                                    ("image-predictions.jsonl", "study-predictions.jsonl", "configuration.yaml")}},
         "controlled_acquisition": challenge_report["transform"], "false_anchor_rejected": True,
+        "substitute_manifest_rejected": True, "corrupt_progress_rejected": True,
+        "external_eligibility_withheld": external_denied,
         "model_a": {"metrics": "model-a/metrics.json", "card": "model-a/card/card.json"},
         "model_b": {"metrics": "model-b/metrics.json", "card": "model-b/card/card.json"},
         "paired_model_comparison": "paired-models/primary-comparison.json",

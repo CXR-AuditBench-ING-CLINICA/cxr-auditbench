@@ -596,6 +596,8 @@ def run_engineering(
         ):
             raise EngineeringRunError("The adapter output contract does not match the frozen protocol.")
         key = _private_key(Path(key_file))
+        if progress_dir is not None and config["execution"].get("deterministic_algorithms") is not True:
+            raise EngineeringRunError("Recoverable inference requires an explicit deterministic execution contract.")
         from .inference_progress import PredictionProgress, progress_identity
 
         implementation = _implementation_sources()
@@ -681,6 +683,7 @@ def run_engineering(
         groups: dict[str, list[dict]] = {}
         batch_size = config["execution"]["batch_size"]
         reused_batches = computed_batches = 0
+        validated_batch_images = 0
         for offset in range(0, len(cases), batch_size):
             batch = cases[offset:offset + batch_size]
             batch_identity = progress_identity([
@@ -722,13 +725,15 @@ def run_engineering(
                 }
                 image_records.append(record)
                 groups.setdefault(study_id, []).append(record)
+            validated_batch_images += len(batch)
             if cached:
                 reused_batches += 1
             else:
                 computed_batches += 1
                 if progress is not None:
                     progress.publish(offset, batch_identity, [[float(value) for value in row] for row in scores])
-        manifest["recovery"].update(reused_batches=reused_batches, computed_batches=computed_batches)
+        manifest["recovery"].update(reused_batches=reused_batches, computed_batches=computed_batches,
+                                     validated_images=validated_batch_images, completed_studies=len(groups))
         study_records = []
         for study_id, records in sorted(groups.items()):
             if any(
@@ -813,6 +818,9 @@ def run_engineering(
     except (Exception, KeyboardInterrupt) as error:
         # Preserve the failed run, but never serialize an exception that may
         # contain source paths, third-party output or patient identifiers.
+        if "groups" in locals():
+            manifest["recovery"].update(reused_batches=reused_batches, computed_batches=computed_batches,
+                                         validated_images=validated_batch_images, observed_studies=len(groups))
         terminal_status = "interrupted" if isinstance(error, (InterruptedError, KeyboardInterrupt)) else "failed"
         try:
             _write_json(output_dir / "failure.json", {
