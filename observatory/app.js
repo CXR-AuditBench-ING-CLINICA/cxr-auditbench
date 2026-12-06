@@ -190,7 +190,7 @@ function inspector(id){
  ["Cohort digest",r.cohort_sha256],["Experiment",r.experiment],["Dimension",data.dimensions[r.dimension]],
  ["Evidence category",r.limitation_category],["Limitation validation",r.limitation_validation],["Metric definition",r.metric_definition],["Estimand",r.estimand],
  ["Reference",r.reference],["Comparator",r.comparator||"—"],["Conditions",r.experimental_condition],
- ["Point estimate",sci(r.point_estimate)+" · "+r.unit],["Confidence interval",interval(r)],
+ ["Point estimate",sci(r.point_estimate)+" · "+r.unit],["Confidence interval",interval(r)],["Prespecified confidence level",level(r)||"—"],
  ["Support",Object.entries(r.support).map(([k,v])=>k.replaceAll("_"," ")+": "+n(v)).join(" · ")],
  ["Bootstrap",n(r.bootstrap.valid,0)+" valid / "+n(r.bootstrap.attempted,0)+" attempted"],
  ["Statistical assumptions",r.statistical_assumptions],["Multiplicity",r.multiplicity],
@@ -205,7 +205,7 @@ function inspector(id){
 }
 const dimensions={benchmark:["discrimination"],limitations:undefined,uncertainty:["uncertainty","estimand","reference"],subgroups:["subgroups","acquisition"],selective:["calibration","abstention"],ood:["ood","shortcuts","counterfactual","prompts","generalization"],attribution:["attribution"],compute:["reproducibility","efficiency"]};
 const figureNames={benchmark:["discrimination","average-precision","nihtest-roc","nihtest-pr"],uncertainty:["paired-forest","reference-sensitivity","archive002-paired","archive002_chex_shard-paired"],
- subgroups:["subgroup-performance","intensity-response","support-heatmap"],selective:["edema-risk-coverage","weak-calibration"],
+ subgroups:["subgroup-performance","intensity-response","support-heatmap"],selective:["edema-risk-coverage","weak-calibration","weak-brier-skill"],
  attribution:["attribution-"],compute:["device-drift","computational-profiles"]};
 function draw(){
  const [page,id]=(location.hash.slice(1)||"overview").split("/");
@@ -225,7 +225,7 @@ function draw(){
  else if(route==="inspect")items=inspector(id);
  else if(route==="exports")items=[panel("Versioned aggregate package",manifest.scope,
   values(anchor("Evidence register JSON","LIMITATION_EVIDENCE_REGISTER.json"),anchor("Manifest SHA256","SCIENTIFIC_OBSERVATORY_MANIFEST.json"),
-   anchor("Archive002 aggregate comparisons","COMMON_COHORT_BENCHMARK_RESULTS.json"),anchor("Evidence CSV","SCIENTIFIC_TABLES/evidence.csv"),anchor("Paired LaTeX table","SCIENTIFIC_TABLES/paired_label_intervals.tex"))),...data.figures.map(figure)];
+   anchor("Archive002 aggregate comparisons","ARCHIVE002_BENCHMARK_RESULTS.json"),anchor("Common-cohort results","COMMON_COHORT_BENCHMARK_RESULTS.json"),anchor("Evidence CSV","SCIENTIFIC_TABLES/evidence.csv"),anchor("Paired LaTeX table","SCIENTIFIC_TABLES/paired_label_intervals.tex"))),...data.figures.map(figure)];
  else {
   const rows=filtered(dimensions[route]);
   items=[panel("Verified evidence","Use the measurement link to inspect the support, decision eligibility and source hash.",recordsTable(rows))];

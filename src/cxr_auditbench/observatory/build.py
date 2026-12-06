@@ -25,7 +25,10 @@ def build(repo,scale,pilot,followup,mvp,output,private):
             shutil.copyfile(static/name,root/name)
         result["figures"]=write_figures(root/"SCIENTIFIC_FIGURES",result,s,private)
         write_tables(root/"SCIENTIFIC_TABLES",result)
-        save_json(root/"COMMON_COHORT_BENCHMARK_RESULTS.json",s.json("common"))
+        if "reproduce_guide" in s.contents:
+            (root/"REPRODUCE_MVP.md").write_bytes(s.contents["reproduce_guide"])
+        save_json(root/"ARCHIVE002_BENCHMARK_RESULTS.json",s.json("common"))
+        save_json(root/"COMMON_COHORT_BENCHMARK_RESULTS.json",s.json("common_full" if "common_full" in s.records else "common"))
         write_cards(root/"UPDATED_MODEL_AUDIT_CARDS",result)
         save_json(root/"LIMITATION_EVIDENCE_REGISTER.json",result)
         files={p.relative_to(root).as_posix():hash_bytes(p.read_bytes()) for p in sorted(root.rglob("*")) if p.is_file()}

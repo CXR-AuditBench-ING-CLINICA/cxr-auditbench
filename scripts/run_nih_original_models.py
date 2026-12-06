@@ -61,23 +61,67 @@ def main(a):
     if len(members)!=10 or len({m["sha256"] for m in members})!=10:
         raise ValueError("Expected ten distinct official CheXzero members.")
 
-    def evaluate(name,checkpoint,config,make_model):
+
+    def build_chex_cache():
+        import cv2
+        import numpy as np
+        directory=a.jpeg/"chex-cache.npy"
+        torch.set_num_threads(1)
+        cv2.setNumThreads(1)
+        cache=np.lib.format.open_memmap(directory,mode="w+",dtype=np.float32,shape=(len(rows),224,224))
+        start=perf_counter()
+        from cxr_auditbench.adapters.chexzero import preprocess_jpeg
+        def decoded(pair):
+            position,(path,checksum)=pair
+            tensor=preprocess_jpeg(path,expected_sha256=checksum)
+            if not torch.equal(tensor[0],tensor[1]) or not torch.equal(tensor[0],tensor[2]):
+                raise ValueError("Grayscale cache would change CheXzero input.")
+            return position,tensor[0].numpy()
+        with ThreadPoolExecutor(max_workers=a.threads) as executor:
+            for offset in range(0,len(rows),256):
+                subset=enumerate(jobs[offset:offset+256],start=offset)
+                for index,value in executor.map(decoded,subset):
+                    cache[index]=value
+        cache.flush()
+        torch.set_num_threads(a.threads)
+        print(json.dumps(dict(stage="chex_exact_preprocess_cache",images=len(cache),
+                              seconds=perf_counter()-start,bytes=directory.stat().st_size)),flush=True)
+        return cache
+
+    def cached_chex_scores(model,cache,offset,end):
+        import numpy as np
+        value=torch.from_numpy(np.array(cache[offset:end],copy=True)).unsqueeze(1).repeat(1,3,1,1).to(model.device)
+        with torch.inference_mode():
+            encoding=model.model.encode_image(value)
+            cosine=(encoding/encoding.norm(dim=-1,keepdim=True))@model.text_features.T
+            return torch.sigmoid(cosine[:,:5]-cosine[:,5:]).cpu().tolist()
+
+    def evaluate(name,checkpoint,config,make_model,chex_cache=None):
         filename=a.output/(name+".json")
         expected=dict(cohort_sha256=a.sha256, checkpoint_sha256=checkpoint, configuration_sha256=config,
                       inference_source_sha256=identity,jpeg_inventory_sha256=jpeg_identity,torch=torch.__version__,
                       device=device,batch=a.batch)
         if filename.exists():
             saved=json.loads(filename.read_bytes())
-            if saved["identity"]!=expected or len(saved["scores"])!=len(rows):
+            earlier=dict(expected,inference_source_sha256=a.resume_source_sha256)
+            if saved["identity"] not in (expected,earlier) or len(saved["scores"])!=len(rows):
                 raise ValueError("Existing member results differ from the requested run identity.")
             print(name,"verified resume",flush=True)
             return saved["scores"]
         start=perf_counter()
         model=make_model()
         values=[]
+        if chex_cache is not None:
+            check=model.predict_images(paths[:a.batch],expected_sha256=derivatives[:a.batch])
+            if check!=cached_chex_scores(model,chex_cache,0,a.batch):
+                raise ValueError("Cached CheXzero scores differ from the production path.")
         for offset in range(0,len(rows),a.batch):
-            values.extend(model.predict_images(paths[offset:offset+a.batch],
-                                               expected_sha256=derivatives[offset:offset+a.batch]))
+            if chex_cache is None:
+                batch_values=model.predict_images(paths[offset:offset+a.batch],
+                                                  expected_sha256=derivatives[offset:offset+a.batch])
+            else:
+                batch_values=cached_chex_scores(model,chex_cache,offset,min(offset+a.batch,len(rows)))
+            values.extend(batch_values)
             if offset%(a.batch*32)==0:
                 print(name,len(values),flush=True)
         if len(values)!=len(rows):
@@ -106,12 +150,13 @@ def main(a):
     if digest(members_path)!=pinned_ensemble:
         raise ValueError("Ensemble manifest differs from historical run.")
     observed={}
+    cache=build_chex_cache() if a.cache_chex else None
     for member in members:
         checkpoint=member["sha256"]
         filename=member["filename"]
         observed[checkpoint]=evaluate("chex_"+checkpoint,checkpoint,pinned_ensemble,
             lambda:CheXzeroModel(a.root/"chex/source",a.root/"chex/weights"/filename,checkpoint,
-                                device=device,threads=a.threads))
+                                device=device,threads=a.threads),chex_cache=cache)
     outputs["chexzero_single"]=observed[single]
     outputs["chexzero_published_ensemble_10"]=[
         [fsum(source[i][j] for source in observed.values())/len(observed) for j in range(5)] for i in range(len(rows))]
@@ -129,4 +174,6 @@ if __name__=="__main__":
     cli.add_argument("--device",default="cuda:0")
     cli.add_argument("--batch",type=int,default=64)
     cli.add_argument("--threads",type=int,default=8)
+    cli.add_argument("--cache-chex",action="store_true")
+    cli.add_argument("--resume-source-sha256")
     main(cli.parse_args())

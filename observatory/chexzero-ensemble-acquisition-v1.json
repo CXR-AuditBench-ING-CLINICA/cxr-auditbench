@@ -1,0 +1,14 @@
+{
+  "schema": "nih-chexzero-ensemble-prompt-acquisition-1",
+  "holdout": "Same frozen patient-disjoint hash-ordered archive003 partition and 256-image ceiling",
+  "variants": [
+    "base Q95 with original label/no label",
+    "Q95 with fixed radiographic sentence pair",
+    "PNG8 with original label/no label"
+  ],
+  "comparison": "Per-member normalized cosine binary softmax before the pinned arithmetic aggregation. Same-image paired AUROC; 99% adjusted intervals across each five-label family",
+  "replicates": 2000,
+  "seed": 80219,
+  "minimum_positive_patients": 15,
+  "minimum_negative_patients": 15
+}

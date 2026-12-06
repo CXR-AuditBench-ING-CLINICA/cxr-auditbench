@@ -188,5 +188,30 @@
     "name": "mvp/validation/border-control.json",
     "sha256": "8ce881b23d48b338ea6a5f290b7558bfcd51ceb1e6ba035bc93c6280212a2f46",
     "id": "border_control"
+  },
+  {
+    "sha256": "a818190636578a8e1f303cf461b9be357fefa131120dc883be7f4cab643994c6",
+    "id": "common_xrv_reuse",
+    "name": "mvp/validation/common-xrv-reuse.json"
+  },
+  {
+    "name": "mvp/validation/chexzero-ensemble-acquisition.json",
+    "sha256": "c4172a7fc809018c0925a08be7ed5da752da49cef16e4b33f1e5121ec4882717",
+    "id": "chexzero_holdout"
+  },
+  {
+    "sha256": "c2b5fd3efacd4a2f0f5b442d26be583bb0acca9376bdac6bcd7cdbd10d09fdc9",
+    "id": "reproduce_guide",
+    "name": "mvp/REPRODUCE_MVP.md"
+  },
+  {
+    "name": "mvp/COMMON_COHORT_BENCHMARK_RESULTS.json",
+    "sha256": "4bc353b40e413a40ced30b7006569a12496b6e1a154028b1db2c307eeaf1f3e5",
+    "id": "common_full"
+  },
+  {
+    "name": "mvp/validation/full-run-telemetry.json",
+    "sha256": "eacd9aff6a1fb3d4b7cb7ea1d170e62167e91a7e51f6aa93382b3dcd608cf980",
+    "id": "full_telemetry"
   }
 ]

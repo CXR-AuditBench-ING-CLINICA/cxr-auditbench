@@ -163,12 +163,22 @@ def _bindings(s):
         info=s.json("common_full")
         for model in info["models"]:
             config=bindings[("pilot",model)][1]
-            bindings[("expanded",model)]=(info["protocol_sha256"],config,SOURCE_HEAD,info["cohort_sha256"])
+            if "full_telemetry" in s.records:
+                outputs=s.json("full_telemetry")["verified_outputs"]
+                key=model if model in outputs else "chex_"+identities["chexzero_single"]["checkpoint_sha256"]
+                config=outputs[key]["identity"]["configuration_sha256"]
+            bindings[("expanded",model)]=(info["protocol_sha256"],config,None,s.json("common_xrv_reuse")["scientific_cohort_sha256"])
     if "border_control" in s.records:
         info=s.json("border_control")
         for model in info["models"]:
             config=sha256(canonical([info["protocol_sha256"],model,identities[model]["checkpoint_sha256"]])).hexdigest()
             bindings[("border_control",model)]=(info["protocol_sha256"],config,SOURCE_HEAD,info["cohort_sha256"])
+    if "chexzero_holdout" in s.records:
+        h=s.json("chexzero_holdout")
+        for model in h["models"]:
+            if ("prompt_holdout",model) not in bindings:
+                config=sha256(canonical([h["protocol_sha256"],model,identities[model]["checkpoint_sha256"]])).hexdigest()
+                bindings[("prompt_holdout",model)]=(h["protocol_sha256"],config,None,h["cohort_sha256"])
     return identities, bindings
 
 def _xrv(r, s):
@@ -245,6 +255,8 @@ def build_register(s):
     _archive002(r,s)
     _new_experiments(r,s)
     _mvp_controls(r,s)
+    _chex_holdout(r,s)
+    _full_runtime(r,s)
     from .secondary import add_secondary
     add_secondary(r,s)
     for cohort in ("pilot","expanded","archive002","archive002_chex_shard"):
@@ -266,6 +278,8 @@ def build_register(s):
                for row in csv.DictReader(io.StringIO(s.contents["lineage"].decode("utf-8-sig")))]
     cohorts = {c:dict(name=COHORTS[c],images=s.json(c)["primary"]["images"],patients=s.json(c)["primary"]["patients"],
                       protocol_sha256=s.json(c)["analysis"]["protocol_sha256"]) for c in ("pilot","expanded")}
+    cohorts["expanded"].update(cohort_sha256=s.json("common_xrv_reuse")["scientific_cohort_sha256"],
+                               cohort_manifest_sha256=s.json("common_xrv_reuse")["manifest_sha256"])
     cohorts["fixture"] = dict(name=COHORTS["fixture"],images=24,patients=None)
     cohorts.update({key:dict(info,name=COHORTS[key]) for key,info in s.json("archive002_cohorts").items()})
     if "prompt_holdout" in s.records:
@@ -382,3 +396,55 @@ def _mvp_controls(r,s):
                           "border_control",f"/models/{model}/{condition}/{label}",interval=row["interval"],
                           counts=support(data),condition=condition,category="CONTROLLED_SENSITIVITY_MEASUREMENT",
                           boundary=data["scope"])
+
+def _chex_holdout(r,s):
+    if "chexzero_holdout" not in s.records:
+        return
+    data=s.json("chexzero_holdout")
+    cohort=s.json("prompt_holdout_cohort")
+    if data["cohort_sha256"]!=cohort["cohort_sha256"]:
+        raise ValueError("CheXzero acquisition holdout membership differs.")
+    for model,conditions in data["models"].items():
+        for condition,labels in conditions.items():
+            for label,item in labels.items():
+                dim="acquisition" if condition=="native_png" else "prompts"
+                scope=data["scope"]
+                pointer=f"/models/{model}/{condition}/{label}"
+                counts=support(cohort,item)
+                r.add(model,"prompt_holdout",dim,label,"AUROC",item["auroc"],"chexzero_holdout",pointer+"/auroc",
+                      counts=counts,protocol=data["protocol_sha256"],condition=condition,boundary=scope)
+                if condition!="base":
+                    r.add(model,"prompt_holdout",dim,label,"paired AUROC difference",item["paired_auroc_difference"],
+                          "chexzero_holdout",pointer+"/paired_auroc_difference",counts=counts,interval=item["auroc_interval"],
+                          protocol=data["protocol_sha256"],condition=condition,confidence_level=.99,
+                          multiplicity="99% per label within each five-label contrast family.",
+                          comparator="verified CheXzero frozen baseline condition",boundary=scope)
+                if condition=="native_png":
+                    r.add(model,"prompt_holdout",dim,label,"median absolute score change",
+                          item["median_abs_score_difference"],"chexzero_holdout",pointer+"/median_abs_score_difference",
+                          counts=counts,protocol=data["protocol_sha256"],condition="CheXzero PNG8 versus Q95 JPEG",
+                          boundary=scope)
+
+def _full_runtime(r,s):
+    if "full_telemetry" not in s.records:
+        return
+    telemetry=s.json("full_telemetry")
+    accepted=s.json("common_full")
+    if telemetry["complete"]["cohort_sha256"]!=accepted["cohort_sha256"] or telemetry["complete"]["images"]!=accepted["images"]:
+        raise ValueError("Full-cohort telemetry identity differs.")
+    outputs=telemetry["verified_outputs"]
+    model_files={"medclip":["medclip"],"cxr_clip":["cxr_clip"],
+                 "chexzero_single":["chex_"+r.identities["chexzero_single"]["checkpoint_sha256"]],
+                 "chexzero_published_ensemble_10":[key for key in outputs if key.startswith("chex_")]}
+    if len(model_files["chexzero_published_ensemble_10"])!=10:
+        raise ValueError("Expected ten distinct CheXzero timing records.")
+    for model,keys in model_files.items():
+        if any(outputs[key]["images"]!=accepted["images"] for key in keys):
+            raise ValueError("Runtime coverage differs.")
+        elapsed=sum(outputs[key]["elapsed_seconds"] for key in keys)
+        evidence_id=r.add(model,"expanded","efficiency","All","observed model-phase time",elapsed,"full_telemetry",
+                          f"/verified_outputs/{keys[0]}",counts=support(accepted),unit="s",
+                          condition="Full official NIH test, verified GPU execution",
+                          boundary="Model-phase wall time including inference-side preparation held in that phase. Shared staging and cache construction are outside this measure. The ensemble sums member phases across the verified execution attempts.")
+        for key in keys[1:]:
+            r.records[evidence_id]["sources"].append(dict(s.records["full_telemetry"],id="full_telemetry",pointer=f"/verified_outputs/{key}"))
