@@ -136,7 +136,9 @@ def _bindings(s):
             run = repro["expanded_runs"][m] if cohort=="expanded" else {}
             old = s.json(m) if m not in XRV else {}
             pilot_run = s.json("pilot_cfg_"+m) if cohort=="pilot" and m in XRV else {}
-            config = run.get("configuration_sha256") or pilot_run.get("configuration_sha256") or old.get("protocol_sha256")
+            config = run.get("configuration_sha256") or pilot_run.get("configuration_sha256") or old.get("protocol_sha256") or old.get("ensemble_artifact_sha256")
+            if not config:
+                raise ValueError(f"Missing configuration digest for {m}.")
             commit = XRV_COMMIT if cohort=="expanded" else PILOT_COMMIT if m in XRV else SOURCE_HEAD
             bindings[(cohort,m)] = (old.get("protocol_sha256") or analysis["protocol_sha256"],config,commit,analysis["cohort_sha256"])
     drift_hash = s.records["drift"]["sha256"]
