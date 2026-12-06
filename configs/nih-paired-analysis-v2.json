@@ -1,0 +1,11 @@
+{
+  "schema": "nih-image-analysis-2",
+  "method": "paired_patient_multinomial_percentile",
+  "reference": "weak NIH image labels",
+  "precision_interpretation": "Prospective 0.04 primary interval half-width on official expanded test. Archive001 reanalysis is a consolidation check.",
+  "checkpoint_sha256": {
+    "mimic_ch": "315f382bb8e1433ba36b0a51c70cfc1697319990f6879291441c17362e200bf5",
+    "mimic_nb": "26c50b2f2b86ed5fdbb4688f166503557adb092799d59f19d68aa32fdf3b35cc"
+  },
+  "secondary": "risk coverage with a 0.5 diagnostic cut fixed prospectively, whole confidence ties; evidence artifacts tracked by digest"
+}

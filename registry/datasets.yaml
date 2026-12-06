@@ -101,3 +101,23 @@ datasets:
   access_status: not_confirmed
   evidence_file: registry/sources/datasets.json
   checked_on: '2026-11-09'
+- dataset_id: nih_chestxray14
+  status: metadata_reviewed
+  doi: 10.1109/CVPR.2017.369
+  doi_kind: publication_only_release_doi_unresolved
+  publication_doi: 10.1109/CVPR.2017.369
+  doi_verified: true
+  role: additional image-level research feasibility cohort
+  version: NIH Box Data_Entry_2017_v2020 and archive images_001
+  access_policy: Public NIH Clinical Center distribution with attribution
+  access_status: granted
+  institution_country: NIH Clinical Center, United States
+  patient_split: Official train_val_list and test_list; source patient IDs used for clustered analysis.
+  reference_standard: Weak image-level references mined from reports; expert data follow a separate access and reference contract.
+  native_labels: Only the five frozen pilot mappings are admitted to the common score analysis.
+  image_format: Original unsigned grayscale PNG8 for eligible archive 001 images
+  license: NIH public use with NIH source link, data provider acknowledgment and Wang et al. citation
+  license_review_status: verified
+  limitations: Archive-scoped feasibility cohort; actual study IDs and exact checkpoint-specific NIH involvement are unresolved.
+  evidence_file: registry/sources/datasets.json
+  checked_on: '2026-12-06'

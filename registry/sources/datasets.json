@@ -157,6 +157,22 @@
       "kind": "primary_publication_full_text",
       "retrieval_status": "readable",
       "note": "CheXzero reports 39,053 images in its manual PadChest evaluation cohort."
+    },
+    {
+      "source_id": "nih_chestxray14_provider",
+      "url": "https://nihcc.app.box.com/v/ChestXray-NIHCC",
+      "checked_on": "2026-12-06",
+      "kind": "official_release",
+      "retrieval_status": "readable",
+      "note": "Official Box folder 36938765345; metadata file 219760887468 and original archive 219764235225."
+    },
+    {
+      "source_id": "nih_chestxray14_terms",
+      "url": "https://docs.cloud.google.com/healthcare-api/docs/resources/public-datasets/nih-chest",
+      "checked_on": "2026-12-06",
+      "kind": "official_distribution_documentation",
+      "retrieval_status": "readable",
+      "note": "Acknowledgment, provider link and CVPR citation required; this pilot used the original NIH distribution."
     }
   ],
   "datasets": [
