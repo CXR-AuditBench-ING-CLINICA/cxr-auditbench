@@ -17,12 +17,14 @@ def write_tables(directory, register):
     columns=("evidence_id","cohort","model","label","dimension","metric","point_estimate",
              "interval","confidence_level","support","bootstrap","estimand","reference","protocol_sha256",
              "measurement_availability","statistical_sufficiency","decision_status","sources")
+    if any("engineering_replay" in record for record in register["records"]):
+        columns += ("scientific_decision_eligibility", "engineering_replay")
     with (directory/"evidence.csv").open("w",encoding="utf-8",newline="") as stream:
         writer=csv.writer(stream)
         writer.writerow(columns)
         for record in register["records"]:
-            writer.writerow([json.dumps(record[k],ensure_ascii=False) if isinstance(record[k],(list,dict))
-                             else record[k] for k in columns])
+            writer.writerow([json.dumps(v,ensure_ascii=False) if isinstance(v,(list,dict)) else v
+                             for v in (record.get(k) for k in columns)])
     def tex(value):
         mapping = {"\\":r"\textbackslash{}", "&":r"\&","%":r"\%","_":r"\_","#":r"\#","{":r"\{","}":r"\}","$":r"\$"}
         return "".join(mapping.get(char,char) for char in str(value))
@@ -78,9 +80,13 @@ def write_cards(directory, register):
             for r in dim["evidence"]:
                 estimate=r["point_estimate"]
                 value=f"{estimate:.9g}" if estimate is not None else "aggregate series" if "series" in r else "unavailable"
-                interval=f" · {r['confidence_level']:.0%} interval "+" to ".join(f"{x:.9g}" for x in r["interval"]) if r["interval"] else ""
+                interval=f" · {r['confidence_level']:.1%} interval "+" to ".join(f"{x:.9g}" for x in r["interval"]) if r["interval"] else ""
                 detail=(f'{r["label"]} · {r["metric"]} · {r["cohort"]} · {r["experimental_condition"]} · '
                         f'{value}{interval} · {r["statistical_sufficiency"]} · {r["decision_status"]}')
+                if "engineering_replay" in r:
+                    replay = r["engineering_replay"]
+                    detail += (f' · Engineering replay {replay["status"]} · SLURM {replay["slurm_job_id"]}'
+                               f' · per-member tolerance {replay["per_member_atol"]:.6g}')
                 ref=r["sources"][0]
                 provenance=f'{ref["name"]} {ref["pointer"]} · SHA256 {ref["sha256"]}'
                 html.append(f'<li id="{r["evidence_id"]}">{escape(detail)}<br><small>{escape(provenance)}</small></li>')
@@ -146,7 +152,7 @@ def write_figures(directory, register, sources, private):
     ax.axvline(0,ls="--",color="#78939b")
     ax.set(yticks=range(len(pairs)),yticklabels=[r["label"]+" · "+r["estimand"] for r in pairs],xlabel="Δ AUROC, mimic_ch − mimic_nb")
     save("paired-forest","NIH official test · estimand sensitivity",fig,pairs,
-         f"Nominal {pairs[0]['confidence_level']:.0%} patient-clustered intervals. The two estimands weight patients differently.")
+         f"Nominal {pairs[0]['confidence_level']:.1%} patient-clustered intervals. The two estimands weight patients differently.")
     for metric,slug,xlab,ylab in (
         ("ROC curve","nihtest-roc","False positive rate","True positive rate"),
         ("Precision–recall curve","nihtest-pr","Recall","Precision"),
@@ -280,4 +286,28 @@ def write_figures(directory, register, sources, private):
             selected=select(cohort="pilot",dimension="attribution",label="Atelectasis",model=model)
             save(f"attribution-{model}","Attribution-only maps · "+MODELS[model],fig,selected,
                  "Reference, deterministic repeat and randomized classifier. Per-map normalization. Orange rectangle denotes annotated region.")
+    for cohort, metric, slug, title, xlabel in (
+        ("nih_matched_projection_scores", "Mean paired AP minus PA score", "matched-projection-sensitivity",
+         "Matched AP/PA within NIH", "Mean AP minus PA score"),
+        ("nih_gpu_replay_profile", "Paired time difference", "ensemble-matched-time",
+         "Matched A100 timing by trial", "Time for ten minus nine members (seconds)"),
+        ("nih_metric_oracle", "AUROC implementation difference", "metric-oracle-audit",
+         "Independent AUROC implementation check", "scikit-learn minus registered AUROC"),
+    ):
+        evidence = select(cohort=cohort, metric=metric)
+        if not evidence:
+            continue
+        fig, ax = plt.subplots(figsize=(8, max(2.6, .27*len(evidence)+1.5)))
+        y = np.arange(len(evidence))
+        for at, row in zip(y, evidence, strict=True):
+            value = row["point_estimate"]
+            if row["interval"]:
+                ax.hlines(at, *row["interval"], color="#175758", lw=1.5)
+            ax.scatter(value, at, color="#175758", s=18)
+        ax.axvline(0, color="#6b7679", linestyle="--", lw=.8)
+        ax.set(yticks=y, yticklabels=[f'{r["label"]} · {r["model"]}' if r["label"] != "All"
+                                    else r["experimental_condition"] for r in evidence],
+               xlabel=xlabel)
+        ax.invert_yaxis()
+        save(slug, title, fig, evidence, "Aggregate companion measurement under the declared comparator and source.")
     return figures

@@ -32,6 +32,6 @@ Run `python -m unittest discover -s tests`. To exercise navigation, cohort gatin
 
 ## Scientific evidence edition
 
-Supply `--validation <aggregate-json-directory>` to build `v0.1.0-evidence.2`. Input names and bytes are pinned by `sources-validation-v1.json`, and procedure identities accompany the inputs. This builds into a new directory using the existing register, manifest and card format. The omitted flag selects the original edition. Where a source does not publish a membership digest, the new cohort record declares an evidence-scope identity explicitly. The acquisition-shift cohorts are NIH; an external OOD conclusion requires its own admitted evidence.
+Supply `--validation <aggregate-json-directory>` to build `v0.1.0-evidence.3`. Input names and bytes are pinned by `sources-validation-v1.json`, and procedure identities accompany the inputs. This builds into a new directory using the existing register, manifest and card format. The omitted flag selects the original edition. Where a source does not publish a membership digest, the new cohort record declares an evidence-scope identity explicitly. The acquisition-shift cohorts are NIH; an external OOD conclusion requires its own admitted evidence.
 
 Compare the generated records against the audited frozen release by evidence ID. The pinned JSON accompanying each new record is included under `VALIDATION_EVIDENCE`. Build without `--private` for the aggregate dissemination candidate.

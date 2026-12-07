@@ -1,0 +1,255 @@
+{
+  "scope": "NIH official-test boxes, patient-disjoint from archive001. Classification attribution only.",
+  "cohort_sha256": "c04eb32a46aca7f9839eafb247f1fa0581a23bf18ec0a9eabb4f42335c8e4121",
+  "source_manifest_sha256": "35157ed38ac7f77d9a720773337515a1557c30d71bd2864448e003c0be5056b8",
+  "reference_sha256": "0bbfea9d4c4e9771481b3023b1bc9f0df9dea924453b12986beb29b0c4d0c95b",
+  "procedure_sha256": "d620d79f55f31db9aeecf9fe904f72d5ab529a01aa8fb35eeb3ae1f9cff18da1",
+  "images": 49,
+  "patients": 49,
+  "support": {
+    "Atelectasis": {
+      "eligible_boxes": 163,
+      "selected_patients": 18
+    },
+    "Cardiomegaly": {
+      "eligible_boxes": 134,
+      "selected_patients": 18
+    },
+    "Consolidation": {
+      "eligible_boxes": 0,
+      "selected_patients": 0
+    },
+    "Edema": {
+      "eligible_boxes": 0,
+      "selected_patients": 0
+    },
+    "Pleural Effusion": {
+      "eligible_boxes": 152,
+      "selected_patients": 18
+    }
+  },
+  "models": {
+    "mimic_ch": {
+      "Atelectasis": {
+        "images": 18,
+        "patients": 18,
+        "metrics": {
+          "mass_minus_area_matched_translation": {
+            "point": 0.03876397134001537,
+            "status": "ESTIMATED",
+            "interval": [
+              0.01661396312624084,
+              0.06890983909582026
+            ],
+            "attempted_replicates": 2000,
+            "valid_replicates": 2000
+          },
+          "pointing_minus_area_matched_translation": {
+            "point": 0.19148079388480588,
+            "status": "ESTIMATED",
+            "interval": [
+              0.01924558508702201,
+              0.4103974781894034
+            ],
+            "attempted_replicates": 2000,
+            "valid_replicates": 2000
+          },
+          "trained_minus_reset_mass_enrichment": {
+            "point": 0.026109553408036678,
+            "status": "ESTIMATED",
+            "interval": [
+              0.007752438088472965,
+              0.05171211320657575
+            ],
+            "attempted_replicates": 2000,
+            "valid_replicates": 2000
+          }
+        }
+      },
+      "Cardiomegaly": {
+        "images": 18,
+        "patients": 18,
+        "metrics": {
+          "mass_minus_area_matched_translation": {
+            "point": 0.13188806787425816,
+            "status": "ESTIMATED",
+            "interval": [
+              0.09085451107466055,
+              0.17093261429868237
+            ],
+            "attempted_replicates": 2000,
+            "valid_replicates": 2000
+          },
+          "pointing_minus_area_matched_translation": {
+            "point": 0.3604780892952999,
+            "status": "ESTIMATED",
+            "interval": [
+              0.17476462753604693,
+              0.5264017139919273
+            ],
+            "attempted_replicates": 2000,
+            "valid_replicates": 2000
+          },
+          "trained_minus_reset_mass_enrichment": {
+            "point": 0.056821416030683324,
+            "status": "ESTIMATED",
+            "interval": [
+              0.03335076255841965,
+              0.08487434339895017
+            ],
+            "attempted_replicates": 2000,
+            "valid_replicates": 2000
+          }
+        }
+      },
+      "Pleural Effusion": {
+        "images": 18,
+        "patients": 18,
+        "metrics": {
+          "mass_minus_area_matched_translation": {
+            "point": 0.03223524074097785,
+            "status": "ESTIMATED",
+            "interval": [
+              0.007501590807013196,
+              0.055123125359564415
+            ],
+            "attempted_replicates": 2000,
+            "valid_replicates": 2000
+          },
+          "pointing_minus_area_matched_translation": {
+            "point": 0.16588100211667647,
+            "status": "ESTIMATED",
+            "interval": [
+              -0.01905023767896734,
+              0.3610429930674179
+            ],
+            "attempted_replicates": 2000,
+            "valid_replicates": 2000
+          },
+          "trained_minus_reset_mass_enrichment": {
+            "point": 0.0017236651087183623,
+            "status": "ESTIMATED",
+            "interval": [
+              -0.013549650882715479,
+              0.018263037028935
+            ],
+            "attempted_replicates": 2000,
+            "valid_replicates": 2000
+          }
+        }
+      }
+    },
+    "mimic_nb": {
+      "Atelectasis": {
+        "images": 18,
+        "patients": 18,
+        "metrics": {
+          "mass_minus_area_matched_translation": {
+            "point": 0.039249587284613946,
+            "status": "ESTIMATED",
+            "interval": [
+              0.018271663084064336,
+              0.06439525434762947
+            ],
+            "attempted_replicates": 2000,
+            "valid_replicates": 2000
+          },
+          "pointing_minus_area_matched_translation": {
+            "point": 0.12722276850981815,
+            "status": "ESTIMATED",
+            "interval": [
+              -0.02398539849901955,
+              0.2947119571095197
+            ],
+            "attempted_replicates": 2000,
+            "valid_replicates": 2000
+          },
+          "trained_minus_reset_mass_enrichment": {
+            "point": 0.008024444667773321,
+            "status": "ESTIMATED",
+            "interval": [
+              -0.003768356067368291,
+              0.01976179783858541
+            ],
+            "attempted_replicates": 2000,
+            "valid_replicates": 2000
+          }
+        }
+      },
+      "Cardiomegaly": {
+        "images": 18,
+        "patients": 18,
+        "metrics": {
+          "mass_minus_area_matched_translation": {
+            "point": 0.169265732770469,
+            "status": "ESTIMATED",
+            "interval": [
+              0.13117183419903725,
+              0.20503367583208154
+            ],
+            "attempted_replicates": 2000,
+            "valid_replicates": 2000
+          },
+          "pointing_minus_area_matched_translation": {
+            "point": 0.49901388323298845,
+            "status": "ESTIMATED",
+            "interval": [
+              0.28701064057238546,
+              0.6601228423381768
+            ],
+            "attempted_replicates": 2000,
+            "valid_replicates": 2000
+          },
+          "trained_minus_reset_mass_enrichment": {
+            "point": 0.07214594720077745,
+            "status": "ESTIMATED",
+            "interval": [
+              0.04551751513016709,
+              0.09283314313457568
+            ],
+            "attempted_replicates": 2000,
+            "valid_replicates": 2000
+          }
+        }
+      },
+      "Pleural Effusion": {
+        "images": 18,
+        "patients": 18,
+        "metrics": {
+          "mass_minus_area_matched_translation": {
+            "point": 0.038814346127211824,
+            "status": "ESTIMATED",
+            "interval": [
+              0.005395478726789955,
+              0.07629711422642367
+            ],
+            "attempted_replicates": 2000,
+            "valid_replicates": 2000
+          },
+          "pointing_minus_area_matched_translation": {
+            "point": 0.10543875603758043,
+            "status": "ESTIMATED",
+            "interval": [
+              -0.06015586542515349,
+              0.29886528186552885
+            ],
+            "attempted_replicates": 2000,
+            "valid_replicates": 2000
+          },
+          "trained_minus_reset_mass_enrichment": {
+            "point": -0.006337616632367444,
+            "status": "ESTIMATED",
+            "interval": [
+              -0.026218819738752168,
+              0.011850477513551201
+            ],
+            "attempted_replicates": 2000,
+            "valid_replicates": 2000
+          }
+        }
+      }
+    }
+  },
+  "replicates": 2000,
+  "seed": 260611
+}

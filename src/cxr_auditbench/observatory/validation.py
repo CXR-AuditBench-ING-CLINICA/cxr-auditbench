@@ -184,7 +184,7 @@ def add_validation(register, sources):
         cohort = "nih_expanded_box_controls"
         attach(cohort, "NIH official test · expanded box attribution controls", art, XRV,
                {field: source[field] for field in ("images", "patients")}, membership=source["cohort_sha256"],
-               source_commit=None)
+               source_commit="998d88925db48e7701dcfa0c1d4f4e3742b69c2a")
         for model, labels in source["models"].items():
             for label, row in labels.items():
                 for metric, summary in row["metrics"].items():
@@ -193,4 +193,76 @@ def add_validation(register, sources):
                         condition="Expanded patient-disjoint box controls",
                         reference="NIH radiologist bounding boxes", interval=summary,
                         boundary="Classification attribution against boxes. The cohort excludes patients from archive001.")
+    art = "validation_metric_oracle"
+    if art in sources.records:
+        oracle = sources.json(art)
+        cohort = "nih_metric_oracle"
+        attach(cohort, "NIH official test · independent metric implementation", art, oracle["models"],
+               {key: oracle[key] for key in ("images", "patients")}, membership=oracle["cohorts_sha256"])
+        for model, labels in oracle["models"].items():
+            for label, row in labels.items():
+                for metric, delta in row["delta"].items():
+                    add(cohort, model, "reproducibility", label, metric + " implementation difference", delta,
+                        art, f"/models/{model}/{label}/delta/{metric}",
+                        condition="scikit-learn minus CXR-AuditBench on verified fixed scores", reference=weak,
+                        boundary="Identical-input numerical agreement. This is a comparison of metric implementations.")
+
+    for artifact, cohort, title in (
+        ("validation_gpu_profile", "nih_gpu_replay_profile", "NIH archive005 · GPU matched profile"),
+        ("validation_gpu_diagnostic", "nih_gpu_historical_runtime", "NIH archive005 · historical-runtime replay"),
+    ):
+        if artifact not in sources.records:
+            continue
+        profile = sources.json(artifact)
+        counts = {key: profile[key] for key in ("images", "patients")}
+        attach(cohort, title, artifact, (ENSEMBLE,), counts, membership=profile["subset_sha256"],
+               source_commit=None)
+        for i, trial in enumerate(profile["trials"]):
+            for size, observations in trial["profiles"].items():
+                condition = f"SLURM {profile['slurm_job_id']}, trial {i+1}, {size} members"
+                for field, metric, unit, dim in (
+                    ("seconds", "Elapsed time", "s", "efficiency"),
+                    ("peak_cuda_allocated_bytes", "Peak CUDA tensor allocation", "bytes", "efficiency"),
+                    ("image_to_member_max_absolute_delta", "Maximum absolute member score drift", "unitless", "reproducibility"),
+                    ("ensemble_max_absolute_delta", "Maximum absolute ensemble score drift", "unitless", "reproducibility"),
+                ):
+                    exhibit = register.add(ENSEMBLE, cohort, dim, "All", metric, observations[field],
+                        artifact, f"/trials/{i}/profiles/{size}/{field}", counts=support(counts),
+                        condition=condition, reference="Historical verified CheXzero scores",
+                        unit=unit, estimand="Engineering measurement on one GPU allocation",
+                        boundary="Off-configuration replay exceeded the per-member tolerance."
+                        if not profile["replay_pass"] else
+                        "Historical-runtime replay matched the selected subset. Full-cohort reproduction remains unverified.")
+                    record = register.records[exhibit]
+                    if dim == "reproducibility":
+                        record["engineering_replay"] = {
+                            "status": "PASS" if profile["replay_pass"] else "FAILED_TOLERANCE",
+                            "per_member_atol": profile["atol"], "slurm_job_id": profile["slurm_job_id"]}
+            if "9" in trial["profiles"] and "10" in trial["profiles"]:
+                register.add(ENSEMBLE, cohort, "efficiency", "All", "Paired time difference",
+                             trial["profiles"]["10"]["seconds"] - trial["profiles"]["9"]["seconds"],
+                             artifact, f"/trials/{i}/profiles", counts=support(counts), unit="s",
+                             condition=f"Trial {i+1}, ten minus nine members", reference="Matched A100 profile",
+                             estimand="Observed within-allocation paired wall-clock difference",
+                             boundary="Three matched trials characterize this allocation and workflow.")
+
+    art = "validation_projection_scores"
+    if art in sources.records:
+        projection = sources.json(art)
+        cohort = "nih_matched_projection_scores"
+        counts = dict(images=2 * projection["pairs"], patients=projection["patients"], pairs=projection["pairs"])
+        attach(cohort, "NIH official test · matched-pair AP/PA score sensitivity", art, XRV, counts,
+               membership=projection["membership_sha256"])
+        for model, labels in projection["models"].items():
+            for label, row in labels.items():
+                for name, metric, bounds in (
+                    ("signed_mean", "Mean paired AP minus PA score", row),
+                    ("median_absolute_change", "Median absolute paired score change", None),
+                ):
+                    add(cohort, model, "acquisition", label, metric, row[name], art,
+                        f"/models/{model}/{label}/{name}", counts=counts, interval=bounds,
+                        confidence=projection["confidence_level"], reference="Matched NIH records with the same weak-reference vector",
+                        multiplicity=projection["multiplicity"], estimand="Pair-equal observational comparison",
+                        condition="AP versus PA within patient",
+                        boundary="Observational acquisition sensitivity. Projection was observed without an assigned intervention.")
     return cohorts

@@ -1,0 +1,220 @@
+{
+  "scope": "Same inputs and estimand. Metric implementation comparison with scikit-learn.",
+  "scikit_learn": "1.9.0",
+  "images": 25530,
+  "patients": 2792,
+  "until_verified_metrics_seconds": 0.6213144000212196,
+  "reference_sha256": "4bc353b40e413a40ced30b7006569a12496b6e1a154028b1db2c307eeaf1f3e5",
+  "cohorts_sha256": "35157ed38ac7f77d9a720773337515a1557c30d71bd2864448e003c0be5056b8",
+  "tolerance": 2e-12,
+  "models": {
+    "medclip": {
+      "Atelectasis": {
+        "oracle_estimate": {
+          "AUROC": 0.37997090627202734,
+          "AP": 0.09930691584761435
+        },
+        "delta": {
+          "AUROC": -5.551115123125783e-17,
+          "AP": 1.3877787807814457e-17
+        }
+      },
+      "Cardiomegaly": {
+        "oracle_estimate": {
+          "AUROC": 0.4226313340222547,
+          "AP": 0.03266545170709105
+        },
+        "delta": {
+          "AUROC": 5.551115123125783e-17,
+          "AP": 0.0
+        }
+      },
+      "Consolidation": {
+        "oracle_estimate": {
+          "AUROC": 0.501083945532375,
+          "AP": 0.0671314146939233
+        },
+        "delta": {
+          "AUROC": 1.1102230246251565e-16,
+          "AP": 0.0
+        }
+      },
+      "Edema": {
+        "oracle_estimate": {
+          "AUROC": 0.4595614348634157,
+          "AP": 0.030775484242018182
+        },
+        "delta": {
+          "AUROC": 0.0,
+          "AP": 3.469446951953614e-18
+        }
+      },
+      "Pleural Effusion": {
+        "oracle_estimate": {
+          "AUROC": 0.18472583182222954,
+          "AP": 0.10799466687843937
+        },
+        "delta": {
+          "AUROC": 0.0,
+          "AP": -2.7755575615628914e-17
+        }
+      }
+    },
+    "cxr_clip": {
+      "Atelectasis": {
+        "oracle_estimate": {
+          "AUROC": 0.726903891569096,
+          "AP": 0.2764512386696351
+        },
+        "delta": {
+          "AUROC": 1.1102230246251565e-16,
+          "AP": 0.0
+        }
+      },
+      "Cardiomegaly": {
+        "oracle_estimate": {
+          "AUROC": 0.8166215605507149,
+          "AP": 0.22698724269813436
+        },
+        "delta": {
+          "AUROC": 0.0,
+          "AP": 0.0
+        }
+      },
+      "Consolidation": {
+        "oracle_estimate": {
+          "AUROC": 0.694950342787419,
+          "AP": 0.12272813334393694
+        },
+        "delta": {
+          "AUROC": 0.0,
+          "AP": 0.0
+        }
+      },
+      "Edema": {
+        "oracle_estimate": {
+          "AUROC": 0.7875593480977273,
+          "AP": 0.11374620735762841
+        },
+        "delta": {
+          "AUROC": 0.0,
+          "AP": -1.3877787807814457e-17
+        }
+      },
+      "Pleural Effusion": {
+        "oracle_estimate": {
+          "AUROC": 0.7807772686957547,
+          "AP": 0.43465188675171046
+        },
+        "delta": {
+          "AUROC": 0.0,
+          "AP": 0.0
+        }
+      }
+    },
+    "chexzero_published_ensemble_10": {
+      "Atelectasis": {
+        "oracle_estimate": {
+          "AUROC": 0.7109706747433032,
+          "AP": 0.2746189097127407
+        },
+        "delta": {
+          "AUROC": 0.0,
+          "AP": 0.0
+        }
+      },
+      "Cardiomegaly": {
+        "oracle_estimate": {
+          "AUROC": 0.8332862986214857,
+          "AP": 0.2330554870813496
+        },
+        "delta": {
+          "AUROC": 0.0,
+          "AP": 0.0
+        }
+      },
+      "Consolidation": {
+        "oracle_estimate": {
+          "AUROC": 0.7010953574477803,
+          "AP": 0.1254742888491731
+        },
+        "delta": {
+          "AUROC": 0.0,
+          "AP": 0.0
+        }
+      },
+      "Edema": {
+        "oracle_estimate": {
+          "AUROC": 0.819825035310547,
+          "AP": 0.1432250516141394
+        },
+        "delta": {
+          "AUROC": 0.0,
+          "AP": 0.0
+        }
+      },
+      "Pleural Effusion": {
+        "oracle_estimate": {
+          "AUROC": 0.7884873784332624,
+          "AP": 0.4462879380021397
+        },
+        "delta": {
+          "AUROC": 0.0,
+          "AP": 5.551115123125783e-17
+        }
+      }
+    },
+    "chexzero_single": {
+      "Atelectasis": {
+        "oracle_estimate": {
+          "AUROC": 0.6722248126761119,
+          "AP": 0.2260571987815997
+        },
+        "delta": {
+          "AUROC": 0.0,
+          "AP": -5.551115123125783e-17
+        }
+      },
+      "Cardiomegaly": {
+        "oracle_estimate": {
+          "AUROC": 0.829817224760101,
+          "AP": 0.23842488325424885
+        },
+        "delta": {
+          "AUROC": 1.1102230246251565e-16,
+          "AP": 2.7755575615628914e-17
+        }
+      },
+      "Consolidation": {
+        "oracle_estimate": {
+          "AUROC": 0.6987136881392679,
+          "AP": 0.12269062789790379
+        },
+        "delta": {
+          "AUROC": 0.0,
+          "AP": 0.0
+        }
+      },
+      "Edema": {
+        "oracle_estimate": {
+          "AUROC": 0.8133903985055025,
+          "AP": 0.13747288454887377
+        },
+        "delta": {
+          "AUROC": 0.0,
+          "AP": 0.0
+        }
+      },
+      "Pleural Effusion": {
+        "oracle_estimate": {
+          "AUROC": 0.7886705131763809,
+          "AP": 0.44672802835201597
+        },
+        "delta": {
+          "AUROC": 0.0,
+          "AP": 1.1102230246251565e-16
+        }
+      }
+    }
+  }
+}

@@ -40,5 +40,29 @@
     "name": "validation/NIH_SPATIAL_EXPANSION.json",
     "sha256": "3560eaeef5ec77026e14414d89b1070f60d9a4f357d3847a37188027bc1c42ed",
     "procedure_sha256": "d620d79f55f31db9aeecf9fe904f72d5ab529a01aa8fb35eeb3ae1f9cff18da1"
+  },
+  {
+    "id": "validation_metric_oracle",
+    "name": "validation/NIH_METRIC_ORACLE_COMPARISON.json",
+    "sha256": "355d4859361560278a13e532d8eda42c0cc63a1ec2c173d1bad88ab17950f109",
+    "procedure_sha256": "d9ef576e767ed020fcd7b624e94a01cae16d1eb8108b646cfbeb170651659998"
+  },
+  {
+    "id": "validation_gpu_profile",
+    "name": "validation/NIH_GPU_REPLAY_PROFILE.json",
+    "sha256": "f468d319d5f7c7a528808e362122c9ec97ddfd64a6390453a01e98ad5d57880a",
+    "procedure_sha256": "b0211a86ca240efd88a9c6528095d9590c1a1c10ad155816112670b995fbef18"
+  },
+  {
+    "id": "validation_gpu_diagnostic",
+    "name": "validation/NIH_GPU_REPLAY_DIAGNOSTIC.json",
+    "sha256": "a6842cb4dad673fc357b41cf2aa9bc20dd22c4f406520768b51a3b39b2b6bd27",
+    "procedure_sha256": "22a50fb46a73cdbc146651ce261a32f9741d1fe19b8c3cddc59ee233076b4ae4"
+  },
+  {
+    "id": "validation_projection_scores",
+    "name": "validation/NIH_MATCHED_PROJECTION_SCORE_CHANGE.json",
+    "sha256": "abb48667b57e84620f606169e037f5e12ec4b26a41633321d8d138b12b9cf906",
+    "procedure_sha256": "91ea9f6187e67fcf09ec1daa04cfefb1a8e58c71e07f1f78f793a496ff13687d"
   }
 ]

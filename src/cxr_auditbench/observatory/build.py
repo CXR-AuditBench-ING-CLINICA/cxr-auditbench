@@ -24,7 +24,7 @@ def build(repo,scale,pilot,followup,mvp,output,private,validation=None):
         s.records.update(added.records)
         s.contents.update(added.contents)
     result=build_register(s)
-    release = "v0.1.0-evidence.2" if validation is not None else "v0.1.0-rc.1"
+    release = "v0.1.0-evidence.3" if validation is not None else "v0.1.0-rc.1"
     if validation is not None:
         result["release"] = release
     result["release_scope"]="private research evidence; attribution-only maps" if private else "sanitized aggregate public-facing export"

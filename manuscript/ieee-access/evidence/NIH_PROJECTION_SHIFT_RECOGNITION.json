@@ -1,0 +1,74 @@
+{
+  "run_manifest_sha256": [
+    "cee37591afcf5cab8669ba1b965445ec8b890e9663c1ff3ccda601a2adb36ae8",
+    "52b89a052d714b3da2dfab5ed9fcd12e3198c8d47ae315959f0f12ccc78ee243"
+  ],
+  "source_manifest_sha256": [
+    "cee37591afcf5cab8669ba1b965445ec8b890e9663c1ff3ccda601a2adb36ae8",
+    "52b89a052d714b3da2dfab5ed9fcd12e3198c8d47ae315959f0f12ccc78ee243"
+  ],
+  "independent_shift_definition": "Acquisition projection recorded in NIH metadata; PA is reference and AP is target. Mean binary entropy of uncalibrated sigmoid scores is a fixed projection-shift recognition score.",
+  "support": {
+    "images": 25530,
+    "patients": 2792,
+    "AP": 14455,
+    "PA": 11075,
+    "matched_pairs": 4223,
+    "matched_patients": 959
+  },
+  "matched_rule": "One-to-one pairing without replacement within patient and identical five-label weak-reference vector, ordered by source SHA256; no timing or disease equivalence claimed.",
+  "replicates": 2000,
+  "seed_unmatched": 260411,
+  "seed_matched": 260419,
+  "models": {
+    "mimic_ch": {
+      "recognition_auc": 0.7585105046954314,
+      "auc_uncertainty": {
+        "status": "ESTIMATED",
+        "interval": [
+          0.7414209986419137,
+          0.7742807194812638
+        ],
+        "attempted_replicates": 2000,
+        "valid_replicates": 2000
+      },
+      "matched_AP_higher_entropy_concordance": 0.7589391427894862,
+      "matched_uncertainty": {
+        "status": "ESTIMATED",
+        "interval": [
+          0.7386595007283139,
+          0.7770344714709395
+        ],
+        "attempted_replicates": 2000,
+        "valid_replicates": 2000
+      },
+      "median_entropy_AP": 0.5203654181112884,
+      "median_entropy_PA": 0.35917296065283344
+    },
+    "mimic_nb": {
+      "recognition_auc": 0.6995630964939061,
+      "auc_uncertainty": {
+        "status": "ESTIMATED",
+        "interval": [
+          0.6810217961359848,
+          0.7167178954975759
+        ],
+        "attempted_replicates": 2000,
+        "valid_replicates": 2000
+      },
+      "matched_AP_higher_entropy_concordance": 0.7272081458678664,
+      "matched_uncertainty": {
+        "status": "ESTIMATED",
+        "interval": [
+          0.7063757391964819,
+          0.7467501203659124
+        ],
+        "attempted_replicates": 2000,
+        "valid_replicates": 2000
+      },
+      "median_entropy_AP": 0.5020795808281299,
+      "median_entropy_PA": 0.38401627438556074
+    }
+  },
+  "scope": "Within-dataset acquisition-shift recognition, not external OOD validation or causal isolation of projection."
+}

@@ -66,3 +66,7 @@ La especificación técnica entregada al proyecto está en **Contexto/CXR_AuditB
 ## Licencia
 
 Pendiente de decisión. Las licencias de modelos y datasets son independientes de la licencia que se elija para este repositorio.
+
+## Scientific evidence and manuscript
+
+See the [versioned evidence and reproducibility guide](docs/research/SCIENTIFIC_RELEASE.md), [Scientific Observatory](observatory/README.md), and [IEEE Access private manuscript source](manuscript/ieee-access/README.md). The approved scientific specification remains the scope authority.

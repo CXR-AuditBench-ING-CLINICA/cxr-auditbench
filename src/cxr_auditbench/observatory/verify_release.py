@@ -16,9 +16,9 @@ def verify(directory, trusted):
         raise ValueError("Release manifest differs from the independently trusted SHA256.")
     data=json.loads(raw)
     release = data.get("release")
-    if data.get("schema") != "cxr-observatory-manifest-1" or release not in ("v0.1.0-rc.1", "v0.1.0-evidence.2"):
+    if data.get("schema") != "cxr-observatory-manifest-1" or release not in ("v0.1.0-rc.1", "v0.1.0-evidence.2", "v0.1.0-evidence.3"):
         raise ValueError("Unrecognized release manifest.")
-    if release == "v0.1.0-evidence.2" and (
+    if release in ("v0.1.0-evidence.2", "v0.1.0-evidence.3") and (
         data.get("base_release") != "v0.1.0-rc.1"
         or not DIGEST.fullmatch(data.get("validation_source_manifest_sha256", ""))
     ):

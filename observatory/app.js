@@ -188,7 +188,7 @@ function inspector(id){
  ["Evidence identity",r.evidence_id],["Configuration",data.models[r.model].name],["Checkpoint",r.checkpoint_sha256],
  ["Configuration digest",r.configuration_sha256],["Dataset and cohort",r.dataset+" · "+data.cohorts[r.cohort].name],
  ["Cohort digest",r.cohort_sha256],["Experiment",r.experiment],["Dimension",data.dimensions[r.dimension]],
- ["Evidence category",r.limitation_category],["Limitation validation",r.limitation_validation],["Metric definition",r.metric_definition],["Estimand",r.estimand],
+ ["Engineering replay",r.engineering_replay?JSON.stringify(r.engineering_replay):"—"],["Evidence category",r.limitation_category],["Limitation validation",r.limitation_validation],["Metric definition",r.metric_definition],["Estimand",r.estimand],
  ["Reference",r.reference],["Comparator",r.comparator||"—"],["Conditions",r.experimental_condition],
  ["Point estimate",sci(r.point_estimate)+" · "+r.unit],["Confidence interval",interval(r)],["Prespecified confidence level",level(r)||"—"],
  ["Support",Object.entries(r.support).map(([k,v])=>k.replaceAll("_"," ")+": "+n(v)).join(" · ")],
@@ -205,8 +205,8 @@ function inspector(id){
 }
 const dimensions={benchmark:["discrimination"],limitations:undefined,uncertainty:["uncertainty","estimand","reference"],subgroups:["subgroups","acquisition"],selective:["calibration","abstention"],ood:["ood","shortcuts","counterfactual","prompts","generalization"],attribution:["attribution"],compute:["reproducibility","efficiency"]};
 const figureNames={benchmark:["discrimination","average-precision","nihtest-roc","nihtest-pr"],uncertainty:["paired-forest","reference-sensitivity","archive002-paired","archive002_chex_shard-paired"],
- subgroups:["subgroup-performance","intensity-response","support-heatmap"],selective:["edema-risk-coverage","weak-calibration","weak-brier-skill"],
- attribution:["attribution-"],compute:["device-drift","computational-profiles"]};
+ subgroups:["subgroup-performance","intensity-response","support-heatmap","matched-projection-sensitivity"],selective:["edema-risk-coverage","weak-calibration","weak-brier-skill"],
+ attribution:["attribution-"],compute:["device-drift","computational-profiles","ensemble-matched-time","metric-oracle-audit"]};
 function draw(){
  const [page,id]=(location.hash.slice(1)||"overview").split("/");
  const next=routes.has(page)?page:"overview";

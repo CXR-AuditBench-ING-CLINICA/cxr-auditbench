@@ -1,0 +1,83 @@
+{
+  "scope": "Fresh within-NIH image-to-score engineering replay. No diagnostic performance estimate.",
+  "cohort_sha256": "35157ed38ac7f77d9a720773337515a1557c30d71bd2864448e003c0be5056b8",
+  "source_code_sha256": "b0211a86ca240efd88a9c6528095d9590c1a1c10ad155816112670b995fbef18",
+  "subset_sha256": "a4822f6fc7ea480c3a24e0f98039b439de703ef67d37c670d8c3af962d82fa74",
+  "derivative_inventory_sha256": "9c844d22883a004336e274319ecc113628ee7a4bb1dfe26da9ea7b45ef037449",
+  "member_manifest_sha256": "092f0dfacbbac113103b987356ff1d6b87d46dacd72fc4adbb7b509bef1b5738",
+  "omitted_checkpoint": "c1ec95b173e8dcd007320e6c33c2ae29023f5f38efc208add99702150c0a72f7",
+  "omission_rule": "Lexicographically largest checkpoint SHA256, independent of outcomes.",
+  "images": 128,
+  "patients": 54,
+  "preprocessing_seconds": 15.756712563335896,
+  "trials": [
+    {
+      "order": [
+        9,
+        10
+      ],
+      "profiles": {
+        "9": {
+          "seconds": 67.08012751489878,
+          "peak_cuda_allocated_bytes": 740554240,
+          "image_to_member_max_absolute_delta": 2.491474151611328e-05,
+          "ensemble_max_absolute_delta": 8.748637305378004e-06
+        },
+        "10": {
+          "seconds": 54.30797480046749,
+          "peak_cuda_allocated_bytes": 740554240,
+          "image_to_member_max_absolute_delta": 2.491474151611328e-05,
+          "ensemble_max_absolute_delta": 8.55922698972389e-06
+        }
+      }
+    },
+    {
+      "order": [
+        10,
+        9
+      ],
+      "profiles": {
+        "10": {
+          "seconds": 51.841149888932705,
+          "peak_cuda_allocated_bytes": 740554240,
+          "image_to_member_max_absolute_delta": 2.491474151611328e-05,
+          "ensemble_max_absolute_delta": 8.55922698972389e-06
+        },
+        "9": {
+          "seconds": 45.46259004622698,
+          "peak_cuda_allocated_bytes": 740554240,
+          "image_to_member_max_absolute_delta": 2.491474151611328e-05,
+          "ensemble_max_absolute_delta": 8.748637305378004e-06
+        }
+      }
+    },
+    {
+      "order": [
+        9,
+        10
+      ],
+      "profiles": {
+        "9": {
+          "seconds": 45.33056548982859,
+          "peak_cuda_allocated_bytes": 740554240,
+          "image_to_member_max_absolute_delta": 2.491474151611328e-05,
+          "ensemble_max_absolute_delta": 8.748637305378004e-06
+        },
+        "10": {
+          "seconds": 51.07389897108078,
+          "peak_cuda_allocated_bytes": 740554240,
+          "image_to_member_max_absolute_delta": 2.491474151611328e-05,
+          "ensemble_max_absolute_delta": 8.55922698972389e-06
+        }
+      }
+    }
+  ],
+  "atol": 1e-05,
+  "comparison_scope": "Same GPU and code. Includes weight validation/loading, JPEG decode, forward and aggregation. Shared archive and PNG preparation measured separately.",
+  "torch": "2.10.0+cu128",
+  "cuda": "12.8",
+  "gpu": "NVIDIA A100-SXM4-40GB",
+  "libjpeg": "6.2",
+  "slurm_job_id": "39775",
+  "replay_pass": false
+}
