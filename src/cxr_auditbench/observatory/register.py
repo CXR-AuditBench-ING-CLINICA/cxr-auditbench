@@ -283,7 +283,8 @@ def build_register(s):
     cohorts["fixture"] = dict(name=COHORTS["fixture"],images=24,patients=None)
     cohorts.update({key:dict(info,name=COHORTS[key]) for key,info in s.json("archive002_cohorts").items()})
     if "prompt_holdout" in s.records:
-        cohorts["prompt_holdout"]=dict(s.json("prompt_holdout_cohort"),name=COHORTS["prompt_holdout"])
+        cohorts["prompt_holdout"]=dict(s.json("prompt_holdout_cohort"),name=COHORTS["prompt_holdout"],
+                                     models=[model for model in MODELS if ("prompt_holdout",model) in bindings])
     if "border_control" in s.records:
         border=s.json("border_control")
         cohorts["border_control"]={k:border[k] for k in ("images","patients","protocol_sha256","cohort_sha256")}
