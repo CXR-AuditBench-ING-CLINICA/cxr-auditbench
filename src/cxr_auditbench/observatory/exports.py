@@ -61,9 +61,14 @@ def write_cards(directory, register):
                              measured_records=sum(r["measurement_availability"]=="AVAILABLE" for r in by_dim[dim]))
                               for dim,name in register["dimensions"].items()},
                   boundary="Research feasibility. Evaluate each dimension under its own evidence and decision rule.")
+        if "release" in register:
+            card["release"] = register["release"]
         save_json(path/"card.json",card)
         html=[f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>{escape(title)}</title><style>body{{font:16px system-ui;max-width:1040px;margin:2rem auto;padding:0 1rem}}section{{margin-bottom:1rem}}details{{padding:.75rem;background:#f0f6f7}}li{{margin:.4rem}}</style><h1>{escape(title)}</h1><p>{escape(card["boundary"])}</p>']
         md=[f"# {title}","",card["boundary"]]
+        if "release" in card:
+            html.append(f'<p>Evidence release {escape(card["release"])}</p>')
+            md.extend([f'Evidence release {card["release"]}', ""])
         for dim in card["dimensions"].values():
             html.append(f'<section><details><summary>{escape(dim["label"])} · {dim["measured_records"]} measured</summary><ul>')
             md.extend(["",f'## {dim["label"]}',""])

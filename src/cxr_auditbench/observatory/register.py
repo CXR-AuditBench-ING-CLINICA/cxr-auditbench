@@ -289,6 +289,9 @@ def build_register(s):
         border=s.json("border_control")
         cohorts["border_control"]={k:border[k] for k in ("images","patients","protocol_sha256","cohort_sha256")}
         cohorts["border_control"]["name"]=COHORTS["border_control"]
+    if "validation_bootstrap" in s.records:
+        from .validation import add_validation
+        cohorts.update(add_validation(r, s))
     return dict(schema="cxr-observatory-evidence-2", cohorts=cohorts,
                 models={key:dict(value,name=MODELS[key],cohorts=[c for c,m in bindings if m==key]) for key,value in identities.items()},
                 dimensions=DIMENSIONS, labels=LABELS, artifacts=s.records, lineage=lineage,

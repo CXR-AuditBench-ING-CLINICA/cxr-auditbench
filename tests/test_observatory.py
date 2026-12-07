@@ -83,6 +83,20 @@ class ObservatoryTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"independently trusted"):
                 verify(root,anchor)
 
+    def test_evidence_edition_requires_its_source_manifest_pin(self):
+        from cxr_auditbench.observatory.verify_release import verify, MANIFEST
+
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            manifest = root / MANIFEST
+            data = dict(schema="cxr-observatory-manifest-1", release="v0.1.0-evidence.2", files={})
+            manifest.write_text(json.dumps(data), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "edition provenance"):
+                verify(root, hash_bytes(manifest.read_bytes()))
+            data.update(base_release="v0.1.0-rc.1", validation_source_manifest_sha256="a" * 64)
+            manifest.write_text(json.dumps(data), encoding="utf-8")
+            self.assertEqual(verify(root, hash_bytes(manifest.read_bytes())), 0)
+
     def test_explicit_adjusted_interval_is_not_nominal_95(self):
         key=self.r.add("m","pilot","discrimination","Edema","AUROC",.45,"data","/v",
                        confidence_level=.99,interval={"interval":[.25,.67]})

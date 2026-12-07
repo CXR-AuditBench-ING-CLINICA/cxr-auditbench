@@ -29,3 +29,9 @@ Input roots must contain the paths declared in `sources-v1.json`. The follow-up 
 ## Validation
 
 Run `python -m unittest discover -s tests`. To exercise navigation, cohort gating, the measured-but-insufficient-support case, responsive layout and corrupt evidence handling in a real browser, open the local release with Playwright CLI and run `playwright-cli run-code --filename observatory/interaction-check.js`. The browser checks write screenshots to a pre-existing `validation` directory under the CLI working directory.
+
+## Scientific evidence edition
+
+Supply `--validation <aggregate-json-directory>` to build `v0.1.0-evidence.2`. Input names and bytes are pinned by `sources-validation-v1.json`, and procedure identities accompany the inputs. This builds into a new directory using the existing register, manifest and card format. The omitted flag selects the original edition. Where a source does not publish a membership digest, the new cohort record declares an evidence-scope identity explicitly. The acquisition-shift cohorts are NIH; an external OOD conclusion requires its own admitted evidence.
+
+Compare the generated records against the audited frozen release by evidence ID. The pinned JSON accompanying each new record is included under `VALIDATION_EVIDENCE`. Build without `--private` for the aggregate dissemination candidate.

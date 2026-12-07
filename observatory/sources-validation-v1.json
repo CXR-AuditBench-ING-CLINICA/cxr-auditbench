@@ -1,0 +1,44 @@
+[
+  {
+    "id": "validation_bootstrap",
+    "name": "validation/NIH_BOOTSTRAP_STABILITY.json",
+    "sha256": "086c954de0dbf2a2cf05366c0dc04fd001930fe2a26ce247eaa7453716fdbe18",
+    "procedure_sha256": "9545a1508775024dcd04613581de3910575a5fee8ec81295b61f1810d7581d0b"
+  },
+  {
+    "id": "validation_projection",
+    "name": "validation/NIH_PROJECTION_SHIFT_RECOGNITION.json",
+    "sha256": "90fcc55b27bfc4ff44f946313a38890952e7af95d361ec4e699e5ec1fda9287d",
+    "procedure_sha256": "10112485ea71be93fa620d28170e83d3ed2f4b53c8f1fab323a04e7b31f5463c"
+  },
+  {
+    "id": "validation_border",
+    "name": "validation/NIH_BORDER_CONTROL_REPLICATION.json",
+    "sha256": "14488ee44b93f90555ff794c2dc5257a5154738f33e2c2127167b24213a5c7a5",
+    "procedure_sha256": "fa14bb929de8639a6d4bbe3253c30f016994c1af8da24541e719fb21fe614230"
+  },
+  {
+    "id": "validation_spatial",
+    "name": "validation/NIH_ATTRIBUTION_LOCALIZATION.json",
+    "sha256": "a81f2829ea06ca6b6e66dc4e8cd93144031330a52b04f9c0847049d0a738459e",
+    "procedure_sha256": "09c3f4a7d7b52944ccd5184c4666b9b2e916d7bf1e2be6c3719795deaf070136"
+  },
+  {
+    "id": "validation_calibration",
+    "name": "validation/NIH_CALIBRATION_REFIT_UNCERTAINTY.json",
+    "sha256": "77097d9bde1a2469f01dcf9b457b6ff5203464c6b1bcc00b923d021391179feb",
+    "procedure_sha256": "4c211939e7d9c290f9badc7a34ad28123e93975dcb83dcd677ea309c4a9e850a"
+  },
+  {
+    "id": "validation_ensemble",
+    "name": "validation/NIH_ENSEMBLE_BENEFIT_COST.json",
+    "sha256": "d446026754d63742a06f77e578b18e6e6b1588cf204536e3c295832691287e9a",
+    "procedure_sha256": "ec560d6b5809b5077d4bf747f25e9473b70e9a04fd0a18fe675f3ea9114444f7"
+  },
+  {
+    "id": "validation_spatial_expanded",
+    "name": "validation/NIH_SPATIAL_EXPANSION.json",
+    "sha256": "3560eaeef5ec77026e14414d89b1070f60d9a4f357d3847a37188027bc1c42ed",
+    "procedure_sha256": "d620d79f55f31db9aeecf9fe904f72d5ab529a01aa8fb35eeb3ae1f9cff18da1"
+  }
+]

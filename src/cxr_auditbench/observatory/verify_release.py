@@ -15,8 +15,14 @@ def verify(directory, trusted):
     if not hmac.compare_digest(hash_bytes(raw),trusted):
         raise ValueError("Release manifest differs from the independently trusted SHA256.")
     data=json.loads(raw)
-    if data.get("schema")!="cxr-observatory-manifest-1" or data.get("release")!="v0.1.0-rc.1":
+    release = data.get("release")
+    if data.get("schema") != "cxr-observatory-manifest-1" or release not in ("v0.1.0-rc.1", "v0.1.0-evidence.2"):
         raise ValueError("Unrecognized release manifest.")
+    if release == "v0.1.0-evidence.2" and (
+        data.get("base_release") != "v0.1.0-rc.1"
+        or not DIGEST.fullmatch(data.get("validation_source_manifest_sha256", ""))
+    ):
+        raise ValueError("Unrecognized evidence edition provenance.")
     listed=data["files"]
     for name,digest in listed.items():
         if (not DIGEST.fullmatch(digest) or PurePosixPath(name).is_absolute() or "\\" in name or ":" in name

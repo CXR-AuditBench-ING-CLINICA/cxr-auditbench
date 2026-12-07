@@ -35,6 +35,11 @@ class Sources:
             if hash_bytes(data) != expected:
                 raise ValueError(f"Evidence digest differs for {key}.")
             self.records[key] = {"name": name, "sha256": expected, "bytes": len(data), "ingress_status":"VERIFIED_SOURCE_BYTES", "included_in_exports":False}
+            if "procedure_sha256" in item:
+                procedure = item["procedure_sha256"]
+                if not DIGEST.fullmatch(procedure):
+                    raise ValueError("Invalid evidence procedure digest.")
+                self.records[key]["procedure_sha256"] = procedure
             self.contents[key] = data
 
     def json(self, key):
