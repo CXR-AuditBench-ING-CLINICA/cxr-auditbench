@@ -1,0 +1,38 @@
+\begin{table*}[!t]
+\centering
+\caption{Official NIH test. AUROC / AP. P and N are patients with a positive or negative image; they can overlap.}
+\label{tab:primary}
+\footnotesize
+\begin{tabular}{@{}lrrcccccc@{}}
+\toprule
+Finding & P / N & Prev. (\%) & XRV-CH & XRV-NB & CZ1 & CZ10 & MedCLIP & CXR-CLIP\\
+\midrule
+Atelectasis & 799/2768 & 12.83 & 0.6013 / 0.1702 & 0.5842 / 0.1567 & 0.6722 / 0.2261 & 0.7110 / 0.2746 & 0.3800 / 0.0993 & 0.7269 / 0.2765\\
+Cardiomegaly & 335/2755 & 4.17 & 0.6007 / 0.0562 & 0.6254 / 0.0612 & 0.8298 / 0.2384 & 0.8333 / 0.2331 & 0.4226 / 0.0327 & 0.8166 / 0.2270\\
+Consolidation & 533/2782 & 7.09 & 0.6255 / 0.0988 & 0.6111 / 0.0918 & 0.6987 / 0.1227 & 0.7011 / 0.1255 & 0.5011 / 0.0671 & 0.6950 / 0.1227\\
+Edema & 325/2788 & 3.60 & 0.6785 / 0.0626 & 0.7281 / 0.0737 & 0.8134 / 0.1375 & 0.8198 / 0.1432 & 0.4596 / 0.0308 & 0.7876 / 0.1137\\
+Pleural Effusion & 772/2774 & 18.20 & 0.6967 / 0.3228 & 0.6934 / 0.3023 & 0.7887 / 0.4467 & 0.7885 / 0.4463 & 0.1847 / 0.1080 & 0.7808 / 0.4347\\
+Macro mean & -- & -- & 0.6405 / 0.1421 & 0.6484 / 0.1371 & 0.7606 / 0.2343 & 0.7707 / 0.2445 & 0.3896 / 0.0676 & 0.7614 / 0.2349\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[!t]
+\centering
+\caption{Closest related-work capabilities and limits of the comparison.}
+\label{tab:comparison}
+\footnotesize
+\begin{tabular}{lp{.31\textwidth}p{.32\textwidth}}
+\toprule
+Framework & Verified overlap & Scope of this comparison\\
+\midrule
+TorchXRayVision & Cohort/model interfaces and domain shift & Reference and configuration identity\\
+CheXbench & Shared chest-radiograph evaluation tasks & Different task estimands\\
+MedPerf & Container and site benchmark provenance & Different execution model\\
+MEDFAIR & Subgroup tests on standard tasks & Different scientific endpoints\\
+SUDO & Evaluation under incomplete target labels & Different proxy estimand\\
+CheXlocalize & Expert spatial references & Localization versus prediction fidelity\\
+scikit-learn & AUROC and AP & Same-input numerical agreement\\
+\bottomrule
+\end{tabular}
+\end{table*}

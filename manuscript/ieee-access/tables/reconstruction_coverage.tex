@@ -1,0 +1,29 @@
+\begin{table*}[!t]
+\centering
+\caption{Cross-configuration experimental coverage. M=measured; P=partially evaluated; I=insufficient statistical evidence; U=unexecuted; N=not applicable to the configured output. Coverage describes evidence availability.}
+\label{tab:coverage}
+\footnotesize
+\begin{tabular}{lcccccc}
+\toprule
+Experiment & XRV-CH & XRV-NB & CZ1 & CZ10 & MedCLIP & CXR-CLIP\\
+\midrule
+Common discrimination (image and patient) & M & M & M & M & M & M\\
+Prespecified paired contrasts & M & M & M & M & M & M\\
+Matched weak versus expert & M & M & M & M & M & M\\
+AP and PA strata & M & M & M & M & M & M\\
+Age and sex strata (edema and effusion) & P & P & P & P & P & P\\
+Matched AP/PA change & M & M & M & M & M & M\\
+Projection recognition inside NIH & M & M & U & U & U & U\\
+Fixed-fit probability and abstention & M & M & M & M & M & M\\
+Calibration refit uncertainty & M & M & U & U & U & U\\
+Attenuation and native-codec comparisons & P & P & P & P & P & P\\
+Controlled border intervention & U & U & U & U & M & M\\
+Prompt sensitivity & N & N & M & M & M & M\\
+Ensemble construction and member effects & N & N & N & M & N & N\\
+Spatial localization and classifier reset & P & P & U & U & U & U\\
+Pleural effusion box support, original pilot & I & I & U & U & U & U\\
+Matched nine/ten time and historical replay & N & N & N & M & N & N\\
+Independent external validation & U & U & U & U & U & U\\
+Clinical pathology counterfactual & U & U & U & U & U & U\\
+Segmentation for available classification outputs & N & N & N & N & N & N\\
+\bottomrule\end{tabular}\end{table*}

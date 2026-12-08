@@ -1,0 +1,105 @@
+\section{Introduction and research question}
+\label{sec:intro}
+An audit of chest radiograph artificial intelligence must establish which system ran, which observations and reference labels it scored, and which scientific claim those results warrant. A marginal discrimination measure leaves many decisions unspecified. A high AUROC may coexist with low precision, sensitivity to prompts or changes in the patient population, poor calibration, dissimilar outputs after a runtime change, or an attractive attribution map that survives classifier randomization. Conversely, a coarse average can conceal a useful configuration under a particular finding and reference. The biomedical engineering problem is to retain enough evidence to distinguish these possibilities. Cross-site and shortcut studies document relevant failure modes in radiography \cite{zech,degrave,cohen,subgroup,seyyed}. They motivate examination of the evaluation process as well as its outputs.
+
+We ask whether a model-agnostic, evidence-traceable and multidimensional evaluation can reveal limitations of pretrained chest radiograph systems beyond conventional discrimination. The evaluation separates six contributions: model and dataset intelligence, controlled comparative inference, multidimensional measurements, statistical and integrity assurance, experimental characterization of limitations, and evidence-linked dissemination. Each addresses a different threat. An artifact registry constrains which scores can support a claim. A paired measurement constrains which comparisons are meaningful. A confidence interval describes sampling variability under a stated estimand. Negative controls test a subset of explanatory alternatives. The Observatory changes how evidence is inspected; it does not turn local validation into independent clinical evidence.
+
+\section{Related work and research gap}
+\label{sec:related}
+ChestX-ray8 established scale for weak report-derived classification and localization \cite{nih}. Supervised DenseNet variants and open tools such as TorchXRayVision provide model and dataset interfaces \cite{densenet,xrv}. CheXzero, MedCLIP and CXR-CLIP have distinct contrastive objectives and inference contracts \cite{chexzero,medclip,cxrclip}. Fair evaluation therefore needs a common reference and selection rule plus model-specific score semantics. Model-native preprocessing is part of the system under test; common observations alone do not isolate differences in the image encoder.
+
+CheXbench measures multiple interpretation tasks. MedPerf addresses federated benchmarking and site-specific custody. MEDFAIR studies subgroup measurement under defined benchmarks, and SUDO evaluates aspects of performance where a target reference is incomplete \cite{chexbench,medperf,medfair,sudo}. The overlap is substantial. CXR-AuditBench brings exact configuration identity and observation alignment together with reference and estimand sensitivity, explicit fault-injection and evidence that links an individual finding to its source. Table~\ref{tab:comparison} summarizes comparison points. It is a structured feature comparison, without a head-to-head claim about the entire platforms.
+
+Accuracy, uncertainty, calibration and abstention are established distinct targets \cite{guo,selective,ovadia}. Hidden stratification can persist after aggregating labels or evaluating common subgroups \cite{subgroup,seyyed}. Saliency research shows why spatial overlap cannot establish dependence on learned parameters by itself \cite{gradcam,adebayo,saporta}. Causal framing in medical imaging further limits inferences from convenience perturbations \cite{castro,pawk}. Reporting guidance helps investigators articulate these constraints \cite{claim,tripod,stard}. The study applies these established concerns through one traceable design and tests that design on empirical, simulated and controlled-fault evidence.
+
+\section{Framework, identity and admissibility}
+\label{sec:framework}
+Figure~\ref{fig:framework} connects the three approved phases. The first registers the model family, exact binary or ensemble manifest, native labels, dataset release and scientific eligibility. Discovery evidence can identify a plausible model or reader reference while leaving checkpoint-specific exposure unresolved. The second phase verifies images and model artifacts, runs native adapters, produces keyed observations and estimates contrasts on matched support. The third phase binds a measurement, interval, sample support and interpretation to source bytes and renders that evidence in the register, cards and exports. A digest answers whether the bytes are identical to an anchor. Authority for the anchor and the dataset rights remain separate controls.
+
+Let \(g(i)\) be the patient for image \(i\), \(Y_{ik}\) the released binary reference for finding \(k\), and \(s_{imk}\) the score for configuration \(m\). A comparison is defined on the intersection of unique image identities, matching patient membership, compatible labels and nonmissing reference. The loader rejects duplicate or discordant keys. Image-uniform evaluation uses equal weights. Patient-equal evaluation assigns \(1/n_g\) to each eligible image from a patient with \(n_g\) such images. This changes the sampling interpretation and can change a ranking. Inference retains patient clustering in either estimand. A separate operator orientation check ensures that higher scores retain their declared meaning; outcomes are not reoriented to improve AUROC.
+
+Four external eligibility classes remain distinct: independent validation, external-domain evaluation with prior exposure, protocol reproduction, and unknown independence. A release and split must be identified with the exact deployable checkpoint before declaring independence. Family-level PadChest evidence for CheXzero or TorchXRayVision does not resolve binary-level independence. The approved programme retains PadChest as a reproduction and external-domain milestone \cite{padchest}. VinDr-CXR, Open-i, MIMIC-CXR, CheXpert and CheXlocalize add possible domains or task-specific references subject to access and exposure \cite{vindr,openi,mimic,chexpert,saporta}. The Open-i metadata census establishes tag availability only. Unmentioned findings are not verified negatives.
+
+\begin{figure*}[!t]
+\centering\includegraphics[width=.98\textwidth]{figures/M1.pdf}
+\caption{Implemented flow from eligibility through measurement to dissemination. Each interface retains independent identity or support requirements.}
+\label{fig:framework}
+\end{figure*}
+
+\section{Model and dataset intelligence}
+The official NIH list comprised 25,596 entries. Fifty-six incompatible-format inputs and ten duplicates were excluded. The admitted frame contains 25,530 frontal images from 2,792 patients for five findings: atelectasis, cardiomegaly, consolidation, edema and pleural effusion. Figure~\ref{fig:cohort} distinguishes the official test frame from scientific follow-up subsets. AP and PA contain 14,455 and 11,075 images respectively. The projections have 1,187 and 2,643 represented patients respectively; some patients occur in both. This is a common population with a common weak reference, not an independent external cohort. Expert-reference results are attached to their restricted matched support.
+
+\begin{figure*}[!t]
+\centering\includegraphics[width=.98\textwidth]{figures/M3.pdf}
+\caption{Official-test cohort flow and separately identified follow-up subsets. Patient totals by projection overlap.}
+\label{fig:cohort}
+\end{figure*}
+
+\section{Comparative inference contracts}
+Figure~\ref{fig:scoring} links two model routes to common observations. The supervised image route uses the CheXpert-label and NegBio-label TorchXRayVision DenseNet121 MIMIC checkpoints. PNG8 grayscale input is verified, linearly mapped to \([-1024,1024]\), center cropped and resized to 224 using pinned bilinear antialiasing. The system records compatible native finding scores. For the four language-model configurations, the source image is converted to a deterministic Q95 JPEG derivative and undergoes the pinned adapter's preprocessing. CheXzero and CXR-CLIP map image and text representations to configured cosine contrast scores. CheXzero's arithmetic ensemble averages ten member outputs after their binary prompt softmax. MedCLIP uses the frozen ResNet50 configuration and score semantics; its alternatives are separately identified. The adapters bind the exact checkpoint and mapping. Open-source implementation terms and checkpoint licensing are independently recorded.
+
+\begin{figure*}[!t]
+\centering\includegraphics[width=.98\textwidth]{figures/M2.pdf}
+\caption{Supervised image and vision-language inference routes converge only after native scoring and label harmonization. The historical protocols use different acquisition derivatives.}
+\label{fig:scoring}
+\end{figure*}
+
+\section{Multidimensional measurements}
+Let \(\phi(s^+,s^-)\) equal one for a strict correct order, one half for a tie and zero otherwise. AUROC is the weighted mean of \(\phi\) over positive-negative pairs. Average precision is \(\sum_t(R_t-R_{t-1})P_t\), with ties processed at common score thresholds. Macro estimates average the five finding estimates equally. AP is prevalence dependent; the appropriate displayed chance baseline is the finding prevalence within the evaluated reference. Reference changes can shift AP even without a change in rank ordering \cite{delong,saito}.
+
+Calibration on weak labels is assessed using reliability-bin means and Brier loss \(N^{-1}\sum_i(p_i-y_i)^2\). For Brier skill, the denominator comparator predicts the prevalence estimated solely in fitting patients. A low calibration error can reflect proximity to an almost constant base rate. Selective classification reports achieved coverage and balanced error among retained cases. Balanced error is undefined when either class is absent. In the six-system secondary analysis, the selective ranking is distance from \(0.5\) for the fitted probabilities; all tied values at the cutoff are retained. These choices define the measured operating behavior, not a clinical decision rule.
+
+Framework measurements distinguish discrimination, uncertainty, estimand and reference sensitivity, calibration, abstention, subgroup heterogeneity, acquisition robustness, attribution, efficiency, reproducibility, lineage and generalization, OOD detection, shortcut reliance, counterfactual specificity, prompts and optional adversarial robustness. Measured limitations are tied to the stimulus, comparison and available scientific support. Box localization is applicable to scores from a classifier, but mask quality is not. Prompt comparison is applicable to the language route, but not the two supervised logits. OOD recognition inside NIH does not measure discrimination between independent sites.
+
+\section{Statistical assurance and integrity}
+\label{sec:statistics}
+Figure~\ref{fig:pair} traces keyed comparison and patient resampling. A bootstrap draw assigns one multiplicity to each patient and repeats all of that patient's eligible images. Compared systems share the draw. A replicate with no usable positive or negative observation does not yield a rank statistic. Interval eligibility also depends on predeclared sample and usable-replicate criteria. The original adjusted families remain unchanged; the two common-cohort contrast families of interest use 99.5\% percentile intervals over the historically declared conditions. Recomputing them at two seeds with 20,000 draws each and pooling 40,000 draws measures numerical stability conditional on the data. It does not measure cohort-to-cohort coverage.
+
+The secondary six-system analysis resamples 1,500 patient clusters per stratum with seed 20261207. It reports 97.5\% marginal intervals for overall AUROC/AP under the two weights and 95\% marginal intervals for projection and Brier diagnostics. There is no confirmatory multiplicity claim across the set of models and findings: the intervals describe uncertainty and the original adjusted hypothesis families govern the original comparative conclusions. Curves use observed sklearn vertices, with at most 401 of those vertices retained for display. No synthetic points fill unsupported ranges.
+
+The seven-scenario assurance study distinguishes estimability \(P(E)\), conditional coverage \(P(C\mid E)\), and unconditional success \(P(C,E)\). A method can attain apparent coverage in the small subset of cohorts where inference succeeds. Under rare labels or informative cluster sizes, the eligible subset can be highly selective. Monte Carlo sampling variability in a simulated rate, error in the approximated target, and empirical bootstrap error are different uncertainties.
+
+Figure~\ref{fig:integrity} shows the integrity design. The historical WSL2 harness applied twelve induced faults and two clean controls to each of two revisions, with three repeats per case. Dispositions are reported by distinct case, not by the repeat count. Alignment, input digest, provenance, evidence semantics and authorization checks are logically separate. A second controlled oracle constructed a positional misalignment with a valid-looking numerical statistic and compared that calculation with a keyed join. Agreement with scikit-learn, in contrast, tests the metric computation on identical already-verified input, rather than checking whether the input is the right one \cite{sklearn}.
+
+\begin{figure*}[!t]
+\centering\includegraphics[width=.96\textwidth]{figures/M4.pdf}
+\includegraphics[width=.96\textwidth]{figures/M5.pdf}
+\caption{Shared observation identity, weighting and statistical sufficiency. Shared patient draws preserve pairing across models.}
+\label{fig:pair}
+\end{figure*}
+\begin{figure*}[!t]
+\centering\includegraphics[width=.98\textwidth]{figures/M6.pdf}
+\caption{Controlled integrity experiments and independent provenance. A self-consistent manifest cannot establish external source authority by itself.}
+\label{fig:integrity}
+\end{figure*}
+
+\section{Experimental designs}
+\label{sec:designs}
+The primary benchmark combines pinned scores on the 25,530 eligible NIH observations. The secondary settings in Fig.~\ref{fig:perturb} deliberately vary one scientific factor where an interpretable control exists. A patient-equal analysis changes the target weighting while keeping reference and scores fixed. An expert-reference experiment changes the reference on the matched observations and documents the enrolled subset. Observational AP/PA matching fixes patient and five weak labels, with no image reuse. Different views can still differ in acquisition, indication and condition across time.
+
+The earlier border-marker experiment used the same image with the same synthetic marker placed in opposite zero-valued corners. This test estimates sensitivity to location under that intervention and encoding. The archive003 study fixed prompt alternatives before evaluating its holdout. A separate CheXzero score-construction analysis compared arithmetic mean and alternatives on a disjoint within-NIH partition. Full-cohort member omission is a descriptive ablation. No member is selected retrospectively for a generalization claim. The matched GPU profile omitted a member by a predefined digest ordering, preserving an outcome-independent compute comparison.
+
+Calibration and abstention follow Fig.~\ref{fig:caldesign}. The new six-system split has 1,117 fitting and 1,675 evaluation patients. Fit-standardized scores enter a logistic calibrator and its prevalence comparator. The fixed-fit interval resamples evaluation patients alone. The historical XRV refitting analysis uses a separate 1,116/1,676 split and propagates re-estimation of both calibrator and reference, answering a different uncertainty question. Its interval widths are not interchangeable with fixed-fit intervals.
+
+The localization design (Fig.~\ref{fig:spatialdesign}) uses radiologist boxes transformed into the model frame; it compares absolute input gradient attribution to every valid same-size in-frame rectangle. The classifier reset is a separate specificity control. Image selection excludes archive001 patients for the expanded analysis, with 18 sampled per compatible finding. A negative reset contrast or an interval spanning zero constrains a claim about learned fidelity even when anatomy-aligned concentration is measurable.
+
+CEDIA execution (Fig.~\ref{fig:hpcdesign}) binds image and model identity, derivative inventory, software and numerical settings. Stage-local scratch and restart checks protect the operational workflow. Fresh image-to-score replay verifies a bounded subset and tolerance; aggregate file verification checks preservation of the released values. The matched timing paths include preprocessing after common extraction, checkpoint verification and loading, model forward and aggregation. Tensor-allocated GPU memory differs from total device use and Slurm host MaxRSS.
+
+\begin{figure*}[!t]
+\centering\includegraphics[width=.97\textwidth]{figures/M7.pdf}
+\caption{Secondary experiment controls. Prompt, score aggregation, reference, weighting, observed acquisition and marker effects have separate identities.}
+\label{fig:perturb}
+\end{figure*}
+\begin{figure*}[!t]
+\centering\includegraphics[width=.97\textwidth]{figures/M8.pdf}
+\includegraphics[width=.97\textwidth]{figures/M9.pdf}
+\caption{Patient-disjoint probability fitting and spatial attribution controls. The outcomes refer to different references, units and validity constraints.}
+\label{fig:caldesign}
+\label{fig:spatialdesign}
+\end{figure*}
+\begin{figure*}[!t]
+\centering\includegraphics[width=.97\textwidth]{figures/M10.pdf}
+\caption{CEDIA controlled staging, synchronized profiling and independent replay checks. Runtime-specific outcomes are retained separately.}
+\label{fig:hpcdesign}
+\end{figure*}
+\FloatBarrier

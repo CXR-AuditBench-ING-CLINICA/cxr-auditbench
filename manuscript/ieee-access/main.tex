@@ -3,40 +3,43 @@
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{placeins}
 \usepackage{url}
 \usepackage{textcomp}
 \newif\ifbrief
 \ifdefined\SubmissionCandidate\brieftrue\fi
 \newif\ifsupplement
 \ifdefined\SupplementaryMaterial\supplementtrue\fi
-\newcommand{\cxr}[1]{\textit{#1}}
 \renewcommand{\thevol}{--}
 \renewcommand{\theyear}{DRAFT}
 \begin{document}
 \history{Private research draft, December 2026.}
 \doi{}
-\title{CXR-AuditBench: An Evidence-Traceable Framework for Multidimensional Auditing of Chest Radiograph Artificial Intelligence Models}
+\ifsupplement
+\title{CXR-AuditBench: Supplementary Scientific Material}
+\else
+\title{CXR-AuditBench: Evidence-Traceable Evaluation of Pretrained Chest Radiograph Models Beyond Discrimination}
+\fi
 \author{PRIVATE DRAFT --- AUTHOR METADATA PENDING VERIFICATION}
-\markboth{CXR-AuditBench: Evidence-traceable chest radiograph model auditing}{CXR-AuditBench: Evidence-traceable chest radiograph model auditing}
-\corresp{Correspondence and affiliations pending author verification.}
+\markboth{CXR-AuditBench: Evidence-traceable chest radiograph model evaluation}{CXR-AuditBench: Evidence-traceable chest radiograph model evaluation}
+\corresp{Correspondence and affiliations pending investigator verification.}
 \begin{abstract}
-Chest radiograph models can produce materially different conclusions under changes in reference standards, estimands, preprocessing and score construction. We developed CXR-AuditBench, a research-use workflow that binds model, cohort and protocol identities to measurements and their scientific eligibility. The official NIH evaluation comprised 25,530 eligible images from 2,792 patients and included six configurations across four model families. Under the frozen original-model configurations, descriptive mean area under the receiver operating characteristic curve was 0.761 for CheXzero single, 0.771 for its ensemble, 0.390 for MedCLIP and 0.761 for CXR-CLIP. All twenty adjusted interval interpretations relative to zero persisted when numerical precision was checked using two independent patient-bootstrap streams of 20,000 draws each. Acquisition, prompt, calibration and spatial analyses documented condition-specific effects, uncertain estimates and unsupported tasks. Independent metric implementations matched forty discrimination estimates on identical inputs. Fresh replay of 128 images matched all ten CheXzero member outputs under the historical runtime after an alternative configuration exceeded the prespecified tolerance. These results establish research feasibility and traceable within-cohort scientific evidence. External independence, clinical validity and utility require distinct evidence.
+Discrimination alone cannot characterize the reproducibility, calibration, reference sensitivity, or experimental limitations of chest radiograph models. We evaluated an evidence-traceable framework on 25,530 NIH images from 2,792 patients, with six configurations and five common weak-reference findings. We retained the frozen benchmark and paired contrasts and extended secondary estimation to all six configurations with patient-level resampling, patient-equal weighting, projection strata, threshold curves and patient-disjoint calibration. The two TorchXRayVision variants exhibited a direction reversal for consolidation when patient weighting changed. A CheXzero ensemble improved selected finding estimates, but gains were heterogeneous. In the six-system calibration analysis, weak-reference edema Brier skill ranged from approximately zero to 0.061 against fitting prevalence. Area-matched spatial attribution and classifier-reset controls yielded different conclusions for pleural effusion. A seven-scenario simulation separated interval coverage from the probability of obtaining an interval. Controlled faults distinguished positional from keyed analysis, and the historical-runtime replay reproduced a 128-image subset after off-configuration replay exceeded tolerance. The results support evidence-traceable within-cohort research, with external independence and clinical validity unresolved.
 \end{abstract}
 \begin{keywords}
-Chest radiography, medical artificial intelligence, auditability, reproducibility, benchmarking, statistical assurance.
+Chest radiography, medical artificial intelligence, benchmarking, provenance, uncertainty, calibration.
 \end{keywords}
 \maketitle
 \ifsupplement
-\input{sections/supplement}
-\input{tables/supplementary}
+\input{sections/reconstruction-supplement}
 \else
-\input{sections/article}
-\input{tables/primary}
-\ifbrief\else
-\input{sections/extended}
-\input{tables/comprehensive}
+\ifbrief
+\input{sections/reconstruction-brief}
+\else
+\input{sections/reconstruction-methods}
+\input{sections/reconstruction-results}
 \fi
-\input{sections/discussion}
+\input{sections/reconstruction-discussion}
 \fi
 \bibliographystyle{IEEEtran}
 \bibliography{references}

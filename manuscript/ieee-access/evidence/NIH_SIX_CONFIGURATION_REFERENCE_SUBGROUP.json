@@ -1,0 +1,2573 @@
+{
+  "scope": "secondary paired reference, recorded metadata strata and observational matched scores; descriptive marginal intervals only",
+  "seed": 260619,
+  "replicates": 1500,
+  "expert_metadata_sha256": "2602080132c8a2366ff428adfef98b79c809f5be8cfcde9cc237c62561c7ae40",
+  "nih_metadata_sha256": "c69a6daca3549af707ca9cacbdf9f9a7b6a9188e8c61157df653520bb72d8eb1",
+  "expert": {
+    "images": 808,
+    "patients": 531,
+    "findings": {
+      "Atelectasis": {
+        "images": 808,
+        "patients": 531,
+        "class_support": {
+          "expert": {
+            "positive": 209,
+            "negative": 402
+          },
+          "weak": {
+            "positive": 88,
+            "negative": 495
+          }
+        },
+        "adequate": true,
+        "models": {
+          "medclip": {
+            "AUROC": {
+              "expert_point": 0.32608695652173914,
+              "weak_point": 0.38572737877020496,
+              "delta": -0.05964042224846583,
+              "interval": [
+                -0.1316170495109577,
+                0.011085485744221815
+              ],
+              "valid": 1500,
+              "attempted": 1500,
+              "confidence": 0.95
+            },
+            "AP": {
+              "expert_point": 0.32571227745105946,
+              "weak_point": 0.1045214917976532,
+              "delta": 0.22119078565340627,
+              "interval": [
+                0.16839830244769954,
+                0.2781049052409857
+              ],
+              "valid": 1500,
+              "attempted": 1500,
+              "confidence": 0.95
+            }
+          },
+          "cxr_clip": {
+            "AUROC": {
+              "expert_point": 0.7158927309373609,
+              "weak_point": 0.740237738154752,
+              "delta": -0.02434500721739108,
+              "interval": [
+                -0.08224058138941981,
+                0.033711444058520335
+              ],
+              "valid": 1500,
+              "attempted": 1500,
+              "confidence": 0.95
+            },
+            "AP": {
+              "expert_point": 0.6321740917564612,
+              "weak_point": 0.30096067977521307,
+              "delta": 0.33121341198124815,
+              "interval": [
+                0.2339509091818251,
+                0.41907383039286183
+              ],
+              "valid": 1500,
+              "attempted": 1500,
+              "confidence": 0.95
+            }
+          },
+          "chexzero_published_ensemble_10": {
+            "AUROC": {
+              "expert_point": 0.8325589613381148,
+              "weak_point": 0.7405987890907071,
+              "delta": 0.09196017224740771,
+              "interval": [
+                0.0369209844981263,
+                0.14978392259997245
+              ],
+              "valid": 1500,
+              "attempted": 1500,
+              "confidence": 0.95
+            },
+            "AP": {
+              "expert_point": 0.7343541742086109,
+              "weak_point": 0.27625580287201223,
+              "delta": 0.4580983713365987,
+              "interval": [
+                0.3657511563257581,
+                0.5293255227743296
+              ],
+              "valid": 1500,
+              "attempted": 1500,
+              "confidence": 0.95
+            }
+          },
+          "chexzero_single": {
+            "AUROC": {
+              "expert_point": 0.824071408004607,
+              "weak_point": 0.7150474920846526,
+              "delta": 0.10902391591995442,
+              "interval": [
+                0.05580259940509001,
+                0.17119788678946968
+              ],
+              "valid": 1500,
+              "attempted": 1500,
+              "confidence": 0.95
+            },
+            "AP": {
+              "expert_point": 0.7335951317683365,
+              "weak_point": 0.2830929191757841,
+              "delta": 0.45050221259255235,
+              "interval": [
+                0.3654720174160652,
+                0.5245322744364328
+              ],
+              "valid": 1500,
+              "attempted": 1500,
+              "confidence": 0.95
+            }
+          },
+          "mimic_ch": {
+            "AUROC": {
+              "expert_point": 0.7910242651100698,
+              "weak_point": 0.6081069821696384,
+              "delta": 0.1829172829404314,
+              "interval": [
+                0.11637395535874179,
+                0.24928620391360096
+              ],
+              "valid": 1500,
+              "attempted": 1500,
+              "confidence": 0.95
+            },
+            "AP": {
+              "expert_point": 0.6776706238772727,
+              "weak_point": 0.17105907149274763,
+              "delta": 0.5066115523845252,
+              "interval": [
+                0.42173305310369646,
+                0.581046726258815
+              ],
+              "valid": 1500,
+              "attempted": 1500,
+              "confidence": 0.95
+            }
+          },
+          "mimic_nb": {
+            "AUROC": {
+              "expert_point": 0.7740491584430542,
+              "weak_point": 0.5905682386268956,
+              "delta": 0.18348091981615866,
+              "interval": [
+                0.11527874342561559,
+                0.24919911052907817
+              ],
+              "valid": 1500,
+              "attempted": 1500,
+              "confidence": 0.95
+            },
+            "AP": {
+              "expert_point": 0.67095043234829,
+              "weak_point": 0.17311805396272806,
+              "delta": 0.49783237838556194,
+              "interval": [
+                0.4150003648289014,
+                0.5696413311978499
+              ],
+              "valid": 1500,
+              "attempted": 1500,
+              "confidence": 0.95
+            }
+          }
+        }
+      },
+      "Cardiomegaly": {
+        "images": 808,
+        "patients": 531,
+        "class_support": {
+          "expert": {
+            "positive": 65,
+            "negative": 492
+          },
+          "weak": {
+            "positive": 30,
+            "negative": 509
+          }
+        },
+        "adequate": true,
+        "models": {
+          "medclip": {
+            "AUROC": {
+              "expert_point": 0.27345467032967036,
+              "weak_point": 0.46401428788569693,
+              "delta": -0.19055961755602657,
+              "interval": [
+                -0.2687569034745954,
+                -0.11936881015319752
+              ],
+              "valid": 1500,
+              "attempted": 1500,
+              "confidence": 0.95
+            },
+            "AP": {
+              "expert_point": 0.0642504393035544,
+              "weak_point": 0.036754200459838696,
+              "delta": 0.0274962388437157,
+              "interval": [
+                0.009179719112085014,
+                0.043791163478387365
+              ],
+              "valid": 1500,
+              "attempted": 1500,
+              "confidence": 0.95
+            }
+          },
+          "cxr_clip": {
+            "AUROC": {
+              "expert_point": 0.9124141483516484,
+              "weak_point": 0.8101535187718498,
+              "delta": 0.10226062957979853,
+              "interval": [
+                0.02425550339633728,
+                0.1881693788254362
+              ],
+              "valid": 1500,
+              "attempted": 1500,
+              "confidence": 0.95
+            },
+            "AP": {
+              "expert_point": 0.5971708004813275,
+              "weak_point": 0.2460954779237151,
+              "delta": 0.3510753225576124,
+              "interval": [
+                0.1952196871415222,
+                0.4660317127034587
+              ],
+              "valid": 1500,
+              "attempted": 1500,
+              "confidence": 0.95
+            }
+          },
+          "chexzero_published_ensemble_10": {
+            "AUROC": {
+              "expert_point": 0.9321943681318682,
+              "weak_point": 0.845797233622131,
+              "delta": 0.08639713450973718,
+              "interval": [
+                0.026854011847485995,
+                0.15138938306505442
+              ],
+              "valid": 1500,
+              "attempted": 1500,
+              "confidence": 0.95
+            },
+            "AP": {
+              "expert_point": 0.664426196155741,
+              "weak_point": 0.31437078138873403,
+              "delta": 0.3500554147670069,
+              "interval": [
+                0.20056170719098618,
+                0.4653979115869835
+              ],
+              "valid": 1500,
+              "attempted": 1500,
+              "confidence": 0.95
+            }
+          },
+          "chexzero_single": {
+            "AUROC": {
+              "expert_point": 0.9130151098901099,
+              "weak_point": 0.8509271925824593,
+              "delta": 0.06208791730765062,
+              "interval": [
+                0.0019168937171147684,
+                0.1287824964461148
+              ],
+              "valid": 1500,
+              "attempted": 1500,
+              "confidence": 0.95
+            },
+            "AP": {
+              "expert_point": 0.6151879165884238,
+              "weak_point": 0.29622169491870814,
+              "delta": 0.3189662216697156,
+              "interval": [
+                0.1731907902243721,
+                0.42650025217580073
+              ],
+              "valid": 1500,
+              "attempted": 1500,
+              "confidence": 0.95
+            }
+          },
+          "mimic_ch": {
+            "AUROC": {
+              "expert_point": 0.7444711538461538,
+              "weak_point": 0.5571135430916553,
+              "delta": 0.18735761075449853,
+              "interval": [
+                0.11623278003872234,
+                0.2576595698149336
+              ],
+              "valid": 1500,
+              "attempted": 1500,
+              "confidence": 0.95
+            },
+            "AP": {
+              "expert_point": 0.27755668834637914,
+              "weak_point": 0.04950626825969415,
+              "delta": 0.228050420086685,
+              "interval": [
+                0.1325036744411373,
+                0.3276445228844859
+              ],
+              "valid": 1500,
+              "attempted": 1500,
+              "confidence": 0.95
+            }
+          },
+          "mimic_nb": {
+            "AUROC": {
+              "expert_point": 0.7592204670329671,
+              "weak_point": 0.595797233622131,
+              "delta": 0.1634232334108361,
+              "interval": [
+                0.08226361258186758,
+                0.2463842145252625
+              ],
+              "valid": 1500,
+              "attempted": 1500,
+              "confidence": 0.95
+            },
+            "AP": {
+              "expert_point": 0.2724100578549395,
+              "weak_point": 0.05592714861759684,
+              "delta": 0.21648290923734265,
+              "interval": [
+                0.1363465513113684,
+                0.3079988299618754
+              ],
+              "valid": 1500,
+              "attempted": 1500,
+              "confidence": 0.95
+            }
+          }
+        }
+      },
+      "Consolidation": {
+        "images": 808,
+        "patients": 531,
+        "class_support": {
+          "expert": {
+            "positive": 69,
+            "negative": 492
+          },
+          "weak": {
+            "positive": 33,
+            "negative": 517
+          }
+        },
+        "adequate": true,
+        "models": {
+          "medclip": {
+            "AUROC": {
+              "expert_point": 0.5227918570835064,
+              "weak_point": 0.5642724436498756,
+              "delta": -0.041480586566369215,
+              "interval": [
+                -0.1573776577852537,
+                0.0730968052489686
+              ],
+              "valid": 1500,
+              "attempted": 1500,
+              "confidence": 0.95
+            },
+            "AP": {
+              "expert_point": 0.1136600165742895,
+              "weak_point": 0.052975688433773954,
+              "delta": 0.06068432814051554,
+              "interval": [
+                0.02344251700056736,
+                0.10281164293639397
+              ],
+              "valid": 1500,
+              "attempted": 1500,
+              "confidence": 0.95
+            }
+          },
+          "cxr_clip": {
+            "AUROC": {
+              "expert_point": 0.8667885334441213,
+              "weak_point": 0.7416833175588039,
+              "delta": 0.12510521588531742,
+              "interval": [
+                0.047213897132095325,
+                0.20608833134917776
+              ],
+              "valid": 1500,
+              "attempted": 1500,
+              "confidence": 0.95
+            },
+            "AP": {
+              "expert_point": 0.4341550605232535,
+              "weak_point": 0.10962672008610948,
+              "delta": 0.324528340437144,
+              "interval": [
+                0.18401957243739248,
+                0.4449681301449121
+              ],
+              "valid": 1500,
+              "attempted": 1500,
+              "confidence": 0.95
+            }
+          },
+          "chexzero_published_ensemble_10": {
+            "AUROC": {
+              "expert_point": 0.8957041960947237,
+              "weak_point": 0.6820906509622463,
+              "delta": 0.21361354513247743,
+              "interval": [
+                0.12620788179735315,
+                0.31344951607820903
+              ],
+              "valid": 1500,
+              "attempted": 1500,
+              "confidence": 0.95
+            },
+            "AP": {
+              "expert_point": 0.46508468985920387,
+              "weak_point": 0.08494776535950624,
+              "delta": 0.3801369244996976,
+              "interval": [
+                0.264097137357134,
+                0.49919066764828374
+              ],
+              "valid": 1500,
+              "attempted": 1500,
+              "confidence": 0.95
+            }
+          },
+          "chexzero_single": {
+            "AUROC": {
+              "expert_point": 0.9005234732031575,
+              "weak_point": 0.6709433168577137,
+              "delta": 0.22958015634544382,
+              "interval": [
+                0.13887688546969934,
+                0.3373338173058767
+              ],
+              "valid": 1500,
+              "attempted": 1500,
+              "confidence": 0.95
+            },
+            "AP": {
+              "expert_point": 0.47278253574794743,
+              "weak_point": 0.08333772890079624,
+              "delta": 0.3894448068471512,
+              "interval": [
+                0.26946980053765507,
+                0.5044064916054495
+              ],
+              "valid": 1500,
+              "attempted": 1500,
+              "confidence": 0.95
+            }
+          },
+          "mimic_ch": {
+            "AUROC": {
+              "expert_point": 0.815238886580806,
+              "weak_point": 0.5888456549935149,
+              "delta": 0.22639323158729108,
+              "interval": [
+                0.11118469143034332,
+                0.3524213515790383
+              ],
+              "valid": 1500,
+              "attempted": 1500,
+              "confidence": 0.95
+            },
+            "AP": {
+              "expert_point": 0.31017749928901195,
+              "weak_point": 0.06685012230464715,
+              "delta": 0.2433273769843648,
+              "interval": [
+                0.15309503340633587,
+                0.35050275286128635
+              ],
+              "valid": 1500,
+              "attempted": 1500,
+              "confidence": 0.95
+            }
+          },
+          "mimic_nb": {
+            "AUROC": {
+              "expert_point": 0.8137100124636477,
+              "weak_point": 0.5693553475654642,
+              "delta": 0.24435466489818347,
+              "interval": [
+                0.13341138618958637,
+                0.37012171700992375
+              ],
+              "valid": 1500,
+              "attempted": 1500,
+              "confidence": 0.95
+            },
+            "AP": {
+              "expert_point": 0.30040119830866635,
+              "weak_point": 0.06056717708651187,
+              "delta": 0.23983402122215447,
+              "interval": [
+                0.15815339247400942,
+                0.34538279963099283
+              ],
+              "valid": 1500,
+              "attempted": 1500,
+              "confidence": 0.95
+            }
+          }
+        }
+      },
+      "Edema": {
+        "images": 808,
+        "patients": 531,
+        "class_support": {
+          "expert": {
+            "positive": 22,
+            "negative": 518
+          },
+          "weak": {
+            "positive": 8,
+            "negative": 527
+          }
+        },
+        "adequate": false,
+        "models": {
+          "medclip": {
+            "AUROC": {
+              "expert_point": 0.3250623096095264,
+              "weak_point": 0.54421875,
+              "delta": -0.21915644039047355,
+              "interval": null,
+              "confidence": 0.95,
+              "attempted": 1500,
+              "valid": 1500
+            },
+            "AP": {
+              "expert_point": 0.020211290740146822,
+              "weak_point": 0.014932548996513277,
+              "delta": 0.005278741743633545,
+              "interval": null,
+              "confidence": 0.95,
+              "attempted": 1500,
+              "valid": 1500
+            }
+          },
+          "cxr_clip": {
+            "AUROC": {
+              "expert_point": 0.8728330102464691,
+              "weak_point": 0.729375,
+              "delta": 0.1434580102464691,
+              "interval": null,
+              "confidence": 0.95,
+              "attempted": 1500,
+              "valid": 1500
+            },
+            "AP": {
+              "expert_point": 0.24172390164344837,
+              "weak_point": 0.06583854963632571,
+              "delta": 0.17588535200712266,
+              "interval": null,
+              "confidence": 0.95,
+              "attempted": 1500,
+              "valid": 1500
+            }
+          },
+          "chexzero_published_ensemble_10": {
+            "AUROC": {
+              "expert_point": 0.9418997507615618,
+              "weak_point": 0.895,
+              "delta": 0.04689975076156183,
+              "interval": null,
+              "confidence": 0.95,
+              "attempted": 1500,
+              "valid": 1500
+            },
+            "AP": {
+              "expert_point": 0.30659360092140886,
+              "weak_point": 0.07437703075788818,
+              "delta": 0.23221657016352068,
+              "interval": null,
+              "confidence": 0.95,
+              "attempted": 1500,
+              "valid": 1500
+            }
+          },
+          "chexzero_single": {
+            "AUROC": {
+              "expert_point": 0.9416228191636665,
+              "weak_point": 0.90859375,
+              "delta": 0.03302906916366655,
+              "interval": null,
+              "confidence": 0.95,
+              "attempted": 1500,
+              "valid": 1500
+            },
+            "AP": {
+              "expert_point": 0.3320892345164178,
+              "weak_point": 0.08542018803285306,
+              "delta": 0.24666904648356475,
+              "interval": null,
+              "confidence": 0.95,
+              "attempted": 1500,
+              "valid": 1500
+            }
+          },
+          "mimic_ch": {
+            "AUROC": {
+              "expert_point": 0.6914428136250346,
+              "weak_point": 0.57453125,
+              "delta": 0.11691156362503452,
+              "interval": null,
+              "confidence": 0.95,
+              "attempted": 1500,
+              "valid": 1500
+            },
+            "AP": {
+              "expert_point": 0.10292182804325763,
+              "weak_point": 0.012346372559578002,
+              "delta": 0.09057545548367962,
+              "interval": null,
+              "confidence": 0.95,
+              "attempted": 1500,
+              "valid": 1500
+            }
+          },
+          "mimic_nb": {
+            "AUROC": {
+              "expert_point": 0.7391858211021878,
+              "weak_point": 0.72625,
+              "delta": 0.012935821102187828,
+              "interval": null,
+              "confidence": 0.95,
+              "attempted": 1500,
+              "valid": 1500
+            },
+            "AP": {
+              "expert_point": 0.12936045405489321,
+              "weak_point": 0.08947913403605788,
+              "delta": 0.039881320018835334,
+              "interval": null,
+              "confidence": 0.95,
+              "attempted": 1500,
+              "valid": 1500
+            }
+          }
+        }
+      },
+      "Pleural Effusion": {
+        "images": 808,
+        "patients": 531,
+        "class_support": {
+          "expert": {
+            "positive": 156,
+            "negative": 431
+          },
+          "weak": {
+            "positive": 109,
+            "negative": 477
+          }
+        },
+        "adequate": true,
+        "models": {
+          "medclip": {
+            "AUROC": {
+              "expert_point": 0.09920779734209166,
+              "weak_point": 0.1986967418546366,
+              "delta": -0.09948894451254493,
+              "interval": [
+                -0.1525538692186367,
+                -0.049107563743167014
+              ],
+              "valid": 1500,
+              "attempted": 1500,
+              "confidence": 0.95
+            },
+            "AP": {
+              "expert_point": 0.1634618745487647,
+              "weak_point": 0.10519282305368907,
+              "delta": 0.058269051495075636,
+              "interval": [
+                0.024746557660796357,
+                0.08461425050455099
+              ],
+              "valid": 1500,
+              "attempted": 1500,
+              "confidence": 0.95
+            }
+          },
+          "cxr_clip": {
+            "AUROC": {
+              "expert_point": 0.9003588480369796,
+              "weak_point": 0.7788137009189641,
+              "delta": 0.12154514711801556,
+              "interval": [
+                0.07559385096879591,
+                0.17079974345656865
+              ],
+              "valid": 1500,
+              "attempted": 1500,
+              "confidence": 0.95
+            },
+            "AP": {
+              "expert_point": 0.8088969370096609,
+              "weak_point": 0.44252460346141964,
+              "delta": 0.3663723335482413,
+              "interval": [
+                0.26064367827280727,
+                0.456379735477006
+              ],
+              "valid": 1500,
+              "attempted": 1500,
+              "confidence": 0.95
+            }
+          },
+          "chexzero_published_ensemble_10": {
+            "AUROC": {
+              "expert_point": 0.9452604689353161,
+              "weak_point": 0.7989974937343358,
+              "delta": 0.1462629752009803,
+              "interval": [
+                0.10458127847114652,
+                0.19367708741153708
+              ],
+              "valid": 1500,
+              "attempted": 1500,
+              "confidence": 0.95
+            },
+            "AP": {
+              "expert_point": 0.8764839159518724,
+              "weak_point": 0.4460223689542867,
+              "delta": 0.43046154699758565,
+              "interval": [
+                0.32743089246928714,
+                0.5177819260936937
+              ],
+              "valid": 1500,
+              "attempted": 1500,
+              "confidence": 0.95
+            }
+          },
+          "chexzero_single": {
+            "AUROC": {
+              "expert_point": 0.9345254386765198,
+              "weak_point": 0.8007240323029797,
+              "delta": 0.1338014063735401,
+              "interval": [
+                0.09217102172499116,
+                0.18172334296248935
+              ],
+              "valid": 1500,
+              "attempted": 1500,
+              "confidence": 0.95
+            },
+            "AP": {
+              "expert_point": 0.8606683254695768,
+              "weak_point": 0.43044628401139906,
+              "delta": 0.4302220414581778,
+              "interval": [
+                0.3210355886074322,
+                0.5185504536584054
+              ],
+              "valid": 1500,
+              "attempted": 1500,
+              "confidence": 0.95
+            }
+          },
+          "mimic_ch": {
+            "AUROC": {
+              "expert_point": 0.8180746890490527,
+              "weak_point": 0.70796992481203,
+              "delta": 0.11010476423702265,
+              "interval": [
+                0.05741086131419778,
+                0.1615491919685626
+              ],
+              "valid": 1500,
+              "attempted": 1500,
+              "confidence": 0.95
+            },
+            "AP": {
+              "expert_point": 0.683073263722563,
+              "weak_point": 0.3049530739628949,
+              "delta": 0.37812018975966816,
+              "interval": [
+                0.2815487318268318,
+                0.45234659215981204
+              ],
+              "valid": 1500,
+              "attempted": 1500,
+              "confidence": 0.95
+            }
+          },
+          "mimic_nb": {
+            "AUROC": {
+              "expert_point": 0.8162500380135632,
+              "weak_point": 0.714363686995266,
+              "delta": 0.10188635101829724,
+              "interval": [
+                0.04693728366319826,
+                0.15332709261887897
+              ],
+              "valid": 1500,
+              "attempted": 1500,
+              "confidence": 0.95
+            },
+            "AP": {
+              "expert_point": 0.6574800307471236,
+              "weak_point": 0.3099300894070279,
+              "delta": 0.3475499413400957,
+              "interval": [
+                0.23531316546088876,
+                0.42630154962897293
+              ],
+              "valid": 1500,
+              "attempted": 1500,
+              "confidence": 0.95
+            }
+          }
+        }
+      }
+    }
+  },
+  "subgroups": {
+    "age_0_39": {
+      "images": 8374,
+      "patients": 1054,
+      "findings": {
+        "Edema": {
+          "positive_patients": 106,
+          "negative_patients": 1051,
+          "models": {
+            "medclip": {
+              "AUROC": {
+                "point": 0.46761252063975106,
+                "interval": [
+                  0.42092696243612965,
+                  0.5106716765057294
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.035110881101079135,
+                "interval": [
+                  0.026068137348974778,
+                  0.04459877846250943
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            },
+            "cxr_clip": {
+              "AUROC": {
+                "point": 0.7949623492244053,
+                "interval": [
+                  0.7582350903042812,
+                  0.826217195964373
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.12350745713704063,
+                "interval": [
+                  0.09081005974725734,
+                  0.16630608509764847
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            },
+            "chexzero_published_ensemble_10": {
+              "AUROC": {
+                "point": 0.832978552912053,
+                "interval": [
+                  0.8043190751100282,
+                  0.8602618414635845
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.14649374219334926,
+                "interval": [
+                  0.1091404632502054,
+                  0.19295678185905213
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            },
+            "chexzero_single": {
+              "AUROC": {
+                "point": 0.8270652619528025,
+                "interval": [
+                  0.7990177057775104,
+                  0.8548399426172346
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.14700560562123757,
+                "interval": [
+                  0.11004889084567666,
+                  0.19443865758048545
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            },
+            "mimic_ch": {
+              "AUROC": {
+                "point": 0.672587380574193,
+                "interval": [
+                  0.6343096444427629,
+                  0.7094826616775931
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.06810080248009133,
+                "interval": [
+                  0.050854243797370496,
+                  0.09097047183536504
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            },
+            "mimic_nb": {
+              "AUROC": {
+                "point": 0.7376463583319978,
+                "interval": [
+                  0.7069315177084322,
+                  0.7690512101853295
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.08182739597008942,
+                "interval": [
+                  0.06469572263754057,
+                  0.10570248910022946
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            }
+          }
+        },
+        "Pleural Effusion": {
+          "positive_patients": 221,
+          "negative_patients": 1053,
+          "models": {
+            "medclip": {
+              "AUROC": {
+                "point": 0.19008157238662285,
+                "interval": [
+                  0.16982632422527674,
+                  0.2131308172936621
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.09381638356395056,
+                "interval": [
+                  0.08099960388084455,
+                  0.10836097236267977
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            },
+            "cxr_clip": {
+              "AUROC": {
+                "point": 0.7602282355365259,
+                "interval": [
+                  0.7316676739875925,
+                  0.7867622778677515
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.3773167256083797,
+                "interval": [
+                  0.3333328910473026,
+                  0.4221890987211891
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            },
+            "chexzero_published_ensemble_10": {
+              "AUROC": {
+                "point": 0.7916572976549969,
+                "interval": [
+                  0.7683126980185049,
+                  0.8131251612023158
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.41345796207705365,
+                "interval": [
+                  0.36699752057322504,
+                  0.4607024607429252
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            },
+            "chexzero_single": {
+              "AUROC": {
+                "point": 0.790374687082135,
+                "interval": [
+                  0.76679531909344,
+                  0.8122701490851635
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.4198620190528129,
+                "interval": [
+                  0.3706030112288416,
+                  0.4664487571996518
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            },
+            "mimic_ch": {
+              "AUROC": {
+                "point": 0.6913335110239425,
+                "interval": [
+                  0.6641851818581699,
+                  0.7173539362030644
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.28365723682936583,
+                "interval": [
+                  0.2380875478479602,
+                  0.33442559358136237
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            },
+            "mimic_nb": {
+              "AUROC": {
+                "point": 0.7010986217079501,
+                "interval": [
+                  0.6758625319254271,
+                  0.726314358301369
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.27044264948140456,
+                "interval": [
+                  0.2335894885822169,
+                  0.31353217110003956
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            }
+          }
+        }
+      }
+    },
+    "age_40_64": {
+      "images": 13467,
+      "patients": 1415,
+      "findings": {
+        "Edema": {
+          "positive_patients": 181,
+          "negative_patients": 1413,
+          "models": {
+            "medclip": {
+              "AUROC": {
+                "point": 0.4384363989542969,
+                "interval": [
+                  0.3975667119470078,
+                  0.4786372744057499
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.030171074474485818,
+                "interval": [
+                  0.0254233801357611,
+                  0.035872584577162296
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            },
+            "cxr_clip": {
+              "AUROC": {
+                "point": 0.7805482501299595,
+                "interval": [
+                  0.7516307537804761,
+                  0.8068464786883511
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.1134806098837364,
+                "interval": [
+                  0.08878798208651598,
+                  0.1470445626542485
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            },
+            "chexzero_published_ensemble_10": {
+              "AUROC": {
+                "point": 0.8073069567881547,
+                "interval": [
+                  0.7807434265241107,
+                  0.8323508666740815
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.14394243809563256,
+                "interval": [
+                  0.1084487965286807,
+                  0.1923416923299446
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            },
+            "chexzero_single": {
+              "AUROC": {
+                "point": 0.8026758942092059,
+                "interval": [
+                  0.7760662096901039,
+                  0.8276086683801218
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.13567594733506927,
+                "interval": [
+                  0.10072851117808247,
+                  0.18435907639669455
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            },
+            "mimic_ch": {
+              "AUROC": {
+                "point": 0.6853793687107768,
+                "interval": [
+                  0.6553639888253071,
+                  0.7130540795842589
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.06768322330432955,
+                "interval": [
+                  0.056201928920918645,
+                  0.0829947019234143
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            },
+            "mimic_nb": {
+              "AUROC": {
+                "point": 0.7210987667032479,
+                "interval": [
+                  0.6907429067604257,
+                  0.7492155931643646
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.07410897353185164,
+                "interval": [
+                  0.06035527657441266,
+                  0.09103438853130465
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            }
+          }
+        },
+        "Pleural Effusion": {
+          "positive_patients": 436,
+          "negative_patients": 1404,
+          "models": {
+            "medclip": {
+              "AUROC": {
+                "point": 0.1828723066564727,
+                "interval": [
+                  0.1680249462167152,
+                  0.199688732805501
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.1107233294782931,
+                "interval": [
+                  0.09898306404619715,
+                  0.1232294033794303
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            },
+            "cxr_clip": {
+              "AUROC": {
+                "point": 0.7920301014966832,
+                "interval": [
+                  0.7745844742901877,
+                  0.8073354869199026
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.4574432129532633,
+                "interval": [
+                  0.4231342807743503,
+                  0.49153218553876776
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            },
+            "chexzero_published_ensemble_10": {
+              "AUROC": {
+                "point": 0.788659223997964,
+                "interval": [
+                  0.7681154647959221,
+                  0.8071117845776323
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.45508898904855444,
+                "interval": [
+                  0.40690996287602543,
+                  0.5002501722916354
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            },
+            "chexzero_single": {
+              "AUROC": {
+                "point": 0.7902816073961502,
+                "interval": [
+                  0.7711047139154529,
+                  0.8081548067606054
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.45716348741502144,
+                "interval": [
+                  0.41292506115933225,
+                  0.4987574952058996
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            },
+            "mimic_ch": {
+              "AUROC": {
+                "point": 0.7030351792733655,
+                "interval": [
+                  0.6821526214447469,
+                  0.7228796591813524
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.33544128809985096,
+                "interval": [
+                  0.2955526374428361,
+                  0.3727187981728586
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            },
+            "mimic_nb": {
+              "AUROC": {
+                "point": 0.6972282745752759,
+                "interval": [
+                  0.6744409449159636,
+                  0.7187604374017865
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.31542958659581494,
+                "interval": [
+                  0.27801031600658244,
+                  0.3547658933799547
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            }
+          }
+        }
+      }
+    },
+    "age_65_100": {
+      "images": 3689,
+      "patients": 417,
+      "findings": {
+        "Edema": {
+          "positive_patients": 39,
+          "negative_patients": 417,
+          "models": {
+            "medclip": {
+              "AUROC": {
+                "point": 0.47999406179604853,
+                "interval": [
+                  0.3982376919187176,
+                  0.5568814799689786
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.02138551835354303,
+                "interval": [
+                  0.014113029442307584,
+                  0.030674126418472204
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            },
+            "cxr_clip": {
+              "AUROC": {
+                "point": 0.8028935835124477,
+                "interval": [
+                  0.7517206712923342,
+                  0.855978406111694
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.11025839954958117,
+                "interval": [
+                  0.07158980770645672,
+                  0.19432650868883322
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            },
+            "chexzero_published_ensemble_10": {
+              "AUROC": {
+                "point": 0.8382291243085542,
+                "interval": [
+                  0.7880314234747678,
+                  0.8790041968653477
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.1614687682920227,
+                "interval": [
+                  0.10651183138225485,
+                  0.25009568925167786
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            },
+            "chexzero_single": {
+              "AUROC": {
+                "point": 0.8216005396020113,
+                "interval": [
+                  0.7694357678156324,
+                  0.8649858801259371
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.14255739794385325,
+                "interval": [
+                  0.09057418564925437,
+                  0.23184188406672773
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            },
+            "mimic_ch": {
+              "AUROC": {
+                "point": 0.6880861555938527,
+                "interval": [
+                  0.6178686282189233,
+                  0.7491187003707586
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.04236406399645892,
+                "interval": [
+                  0.02593871406852483,
+                  0.0720608538209504
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            },
+            "mimic_nb": {
+              "AUROC": {
+                "point": 0.7381445694479407,
+                "interval": [
+                  0.6731476127510494,
+                  0.8005521604701105
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.060693485419844005,
+                "interval": [
+                  0.03861697174909844,
+                  0.10193805974128092
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            }
+          }
+        },
+        "Pleural Effusion": {
+          "positive_patients": 135,
+          "negative_patients": 409,
+          "models": {
+            "medclip": {
+              "AUROC": {
+                "point": 0.1878776846216677,
+                "interval": [
+                  0.16595219599619285,
+                  0.2116743696123604
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.1324917334545438,
+                "interval": [
+                  0.1096054275049764,
+                  0.15752374122882676
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            },
+            "cxr_clip": {
+              "AUROC": {
+                "point": 0.7699980806455916,
+                "interval": [
+                  0.7399175730151238,
+                  0.7982591907321577
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.45682375498685485,
+                "interval": [
+                  0.39536793327755576,
+                  0.5119315970124124
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            },
+            "chexzero_published_ensemble_10": {
+              "AUROC": {
+                "point": 0.7747822651652667,
+                "interval": [
+                  0.746585451057227,
+                  0.8004129629614907
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.4788562677115654,
+                "interval": [
+                  0.4040195122655136,
+                  0.5407529557504694
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            },
+            "chexzero_single": {
+              "AUROC": {
+                "point": 0.768862821244413,
+                "interval": [
+                  0.7403668576863407,
+                  0.7955698509154954
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.462748360878293,
+                "interval": [
+                  0.3900256918634921,
+                  0.5211164275701374
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            },
+            "mimic_ch": {
+              "AUROC": {
+                "point": 0.672543075735315,
+                "interval": [
+                  0.6397550540991577,
+                  0.7046472586654671
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.35520312095680623,
+                "interval": [
+                  0.2966504498068516,
+                  0.4151399242304368
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            },
+            "mimic_nb": {
+              "AUROC": {
+                "point": 0.6608367352384001,
+                "interval": [
+                  0.6323601021254672,
+                  0.6917409872303067
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.3351646221504257,
+                "interval": [
+                  0.2798969044637963,
+                  0.39240690309981757
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            }
+          }
+        }
+      }
+    },
+    "sex_F": {
+      "images": 10682,
+      "patients": 1238,
+      "findings": {
+        "Edema": {
+          "positive_patients": 133,
+          "negative_patients": 1235,
+          "models": {
+            "medclip": {
+              "AUROC": {
+                "point": 0.44990732136980466,
+                "interval": [
+                  0.398054140871751,
+                  0.4975893203340901
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.03151104320527344,
+                "interval": [
+                  0.024869129557539026,
+                  0.03893396813525392
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            },
+            "cxr_clip": {
+              "AUROC": {
+                "point": 0.8032291122209961,
+                "interval": [
+                  0.7723697086091439,
+                  0.8308261192171832
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.11756611367126518,
+                "interval": [
+                  0.0877630274003286,
+                  0.15430855862516824
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            },
+            "chexzero_published_ensemble_10": {
+              "AUROC": {
+                "point": 0.8284329810093501,
+                "interval": [
+                  0.8010947825159747,
+                  0.85255091354515
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.13775029525094182,
+                "interval": [
+                  0.10501426221621135,
+                  0.17740980185746846
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            },
+            "chexzero_single": {
+              "AUROC": {
+                "point": 0.8267794055016745,
+                "interval": [
+                  0.800679360876411,
+                  0.8507120146015489
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.1376982243809172,
+                "interval": [
+                  0.10354925699090825,
+                  0.17945681917533657
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            },
+            "mimic_ch": {
+              "AUROC": {
+                "point": 0.6754885591497765,
+                "interval": [
+                  0.6404049898905505,
+                  0.7070223598460132
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.06504490462351696,
+                "interval": [
+                  0.04982328855435507,
+                  0.084549804134554
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            },
+            "mimic_nb": {
+              "AUROC": {
+                "point": 0.7433458921346574,
+                "interval": [
+                  0.7139663316398802,
+                  0.7719886904101575
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.08161348545839697,
+                "interval": [
+                  0.0639292947434489,
+                  0.10401661690361091
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            }
+          }
+        },
+        "Pleural Effusion": {
+          "positive_patients": 334,
+          "negative_patients": 1227,
+          "models": {
+            "medclip": {
+              "AUROC": {
+                "point": 0.2048118121181612,
+                "interval": [
+                  0.18669465688005793,
+                  0.22522715885800454
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.10861308538846265,
+                "interval": [
+                  0.09762516424733471,
+                  0.12101060678762711
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            },
+            "cxr_clip": {
+              "AUROC": {
+                "point": 0.7659811564232814,
+                "interval": [
+                  0.7447530234966413,
+                  0.7857499317560267
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.4132305286356095,
+                "interval": [
+                  0.3710358625239731,
+                  0.45510009277154595
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            },
+            "chexzero_published_ensemble_10": {
+              "AUROC": {
+                "point": 0.7688574308876583,
+                "interval": [
+                  0.7459394316733899,
+                  0.7896830970476032
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.4186850690011653,
+                "interval": [
+                  0.36844078623294435,
+                  0.4696222186617017
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            },
+            "chexzero_single": {
+              "AUROC": {
+                "point": 0.7729743238450449,
+                "interval": [
+                  0.7518977837091125,
+                  0.7931449659219035
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.42485336124244605,
+                "interval": [
+                  0.37817219358173276,
+                  0.47604752487753843
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            },
+            "mimic_ch": {
+              "AUROC": {
+                "point": 0.6727505834839713,
+                "interval": [
+                  0.65041099976443,
+                  0.6957247563195034
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.29543818576825664,
+                "interval": [
+                  0.25914301165526915,
+                  0.3360243806953619
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            },
+            "mimic_nb": {
+              "AUROC": {
+                "point": 0.673173061155222,
+                "interval": [
+                  0.650308143697902,
+                  0.6956458190244879
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.2837702060882838,
+                "interval": [
+                  0.24900751282272787,
+                  0.324346905857628
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            }
+          }
+        }
+      }
+    },
+    "sex_M": {
+      "images": 14848,
+      "patients": 1554,
+      "findings": {
+        "Edema": {
+          "positive_patients": 192,
+          "negative_patients": 1553,
+          "models": {
+            "medclip": {
+              "AUROC": {
+                "point": 0.4673990766042055,
+                "interval": [
+                  0.43068336451963535,
+                  0.505400277673301
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.030433321478847773,
+                "interval": [
+                  0.025315800381566465,
+                  0.037253364026461226
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            },
+            "cxr_clip": {
+              "AUROC": {
+                "point": 0.7740195410281541,
+                "interval": [
+                  0.746943379563016,
+                  0.8015792185088042
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.11415508524542445,
+                "interval": [
+                  0.0925360676694198,
+                  0.14595317523110035
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            },
+            "chexzero_published_ensemble_10": {
+              "AUROC": {
+                "point": 0.8136453201703998,
+                "interval": [
+                  0.7872097583564537,
+                  0.8387803203329778
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.15498878647284822,
+                "interval": [
+                  0.1186778232197435,
+                  0.20058561413561038
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            },
+            "chexzero_single": {
+              "AUROC": {
+                "point": 0.8036326256417579,
+                "interval": [
+                  0.7774372126767061,
+                  0.8290340133896356
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.1438528995074065,
+                "interval": [
+                  0.10878092767177899,
+                  0.1886080899186816
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            },
+            "mimic_ch": {
+              "AUROC": {
+                "point": 0.6818292453381277,
+                "interval": [
+                  0.6523637185426587,
+                  0.7093621940574918
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.061666551360727066,
+                "interval": [
+                  0.05142595542018302,
+                  0.07569157754211212
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            },
+            "mimic_nb": {
+              "AUROC": {
+                "point": 0.7180808598744718,
+                "interval": [
+                  0.689106899247161,
+                  0.7448858373683814
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.06967397337359306,
+                "interval": [
+                  0.058758102607654746,
+                  0.08412763696490153
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            }
+          }
+        },
+        "Pleural Effusion": {
+          "positive_patients": 438,
+          "negative_patients": 1547,
+          "models": {
+            "medclip": {
+              "AUROC": {
+                "point": 0.17086561747637707,
+                "interval": [
+                  0.15847058660049948,
+                  0.1850684563577902
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.10790179673964469,
+                "interval": [
+                  0.09626880255649581,
+                  0.12094355406949463
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            },
+            "cxr_clip": {
+              "AUROC": {
+                "point": 0.7922595223026554,
+                "interval": [
+                  0.7742918735821344,
+                  0.8079703830987722
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.44991880578671245,
+                "interval": [
+                  0.41800833103109875,
+                  0.48000513632955677
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            },
+            "chexzero_published_ensemble_10": {
+              "AUROC": {
+                "point": 0.8022938182821989,
+                "interval": [
+                  0.7843747888493302,
+                  0.818178929355251
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.4679471140273786,
+                "interval": [
+                  0.42650192055505254,
+                  0.5072633895335795
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            },
+            "chexzero_single": {
+              "AUROC": {
+                "point": 0.8000266231394193,
+                "interval": [
+                  0.7829995237485015,
+                  0.8156277187704029
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.4644705762836785,
+                "interval": [
+                  0.4255595091727666,
+                  0.4998271884582634
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            },
+            "mimic_ch": {
+              "AUROC": {
+                "point": 0.7134862736801348,
+                "interval": [
+                  0.6939650246575364,
+                  0.7301083537385111
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.3428340361376597,
+                "interval": [
+                  0.30636207574670804,
+                  0.380000295150579
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            },
+            "mimic_nb": {
+              "AUROC": {
+                "point": 0.7076720850720297,
+                "interval": [
+                  0.6876919326220355,
+                  0.727073121022076
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              },
+              "AP": {
+                "point": 0.31697326258586617,
+                "interval": [
+                  0.28339286732509283,
+                  0.3524468393793521
+                ],
+                "valid": 1500,
+                "attempted": 1500,
+                "confidence": 0.95
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "matched": {
+    "pairs": 4223,
+    "patients": 959,
+    "models": {
+      "medclip": {
+        "Atelectasis": {
+          "point": -0.013336897093962359,
+          "interval": [
+            -0.024206532999939762,
+            -0.0019205126285318968
+          ],
+          "valid": 1500,
+          "attempted": 1500,
+          "confidence": 0.95
+        },
+        "Cardiomegaly": {
+          "point": -0.012175657301470761,
+          "interval": [
+            -0.02900732113610069,
+            0.005381810205186287
+          ],
+          "valid": 1500,
+          "attempted": 1500,
+          "confidence": 0.95
+        },
+        "Consolidation": {
+          "point": 0.1193758338107979,
+          "interval": [
+            0.10827037485868575,
+            0.13082457867108946
+          ],
+          "valid": 1500,
+          "attempted": 1500,
+          "confidence": 0.95
+        },
+        "Edema": {
+          "point": 0.16520394272072278,
+          "interval": [
+            0.146838485916523,
+            0.18303977812553437
+          ],
+          "valid": 1500,
+          "attempted": 1500,
+          "confidence": 0.95
+        },
+        "Pleural Effusion": {
+          "point": 0.0012043375820062637,
+          "interval": [
+            -0.015629451930067532,
+            0.019574540310376063
+          ],
+          "valid": 1500,
+          "attempted": 1500,
+          "confidence": 0.95
+        }
+      },
+      "cxr_clip": {
+        "Atelectasis": {
+          "point": 0.003288844080296507,
+          "interval": [
+            0.0023405596215740573,
+            0.004269879456417529
+          ],
+          "valid": 1500,
+          "attempted": 1500,
+          "confidence": 0.95
+        },
+        "Cardiomegaly": {
+          "point": 0.021754089009838027,
+          "interval": [
+            0.020668220962823995,
+            0.02293838102299562
+          ],
+          "valid": 1500,
+          "attempted": 1500,
+          "confidence": 0.95
+        },
+        "Consolidation": {
+          "point": -0.002912564142716318,
+          "interval": [
+            -0.0041822914401508865,
+            -0.0016419281694459505
+          ],
+          "valid": 1500,
+          "attempted": 1500,
+          "confidence": 0.95
+        },
+        "Edema": {
+          "point": 0.01190421403710548,
+          "interval": [
+            0.009981142608175,
+            0.013870671697944252
+          ],
+          "valid": 1500,
+          "attempted": 1500,
+          "confidence": 0.95
+        },
+        "Pleural Effusion": {
+          "point": 0.0010903181339253075,
+          "interval": [
+            0.00041882020882938334,
+            0.0017689500319578218
+          ],
+          "valid": 1500,
+          "attempted": 1500,
+          "confidence": 0.95
+        }
+      },
+      "chexzero_published_ensemble_10": {
+        "Atelectasis": {
+          "point": 0.001404938434160012,
+          "interval": [
+            0.001235417053417647,
+            0.0015793549582986577
+          ],
+          "valid": 1500,
+          "attempted": 1500,
+          "confidence": 0.95
+        },
+        "Cardiomegaly": {
+          "point": 0.0062287781543706846,
+          "interval": [
+            0.005852118327026546,
+            0.00661860672341134
+          ],
+          "valid": 1500,
+          "attempted": 1500,
+          "confidence": 0.95
+        },
+        "Consolidation": {
+          "point": 0.0032574282885444628,
+          "interval": [
+            0.0029218355276474685,
+            0.003622614175699604
+          ],
+          "valid": 1500,
+          "attempted": 1500,
+          "confidence": 0.95
+        },
+        "Edema": {
+          "point": 0.006130457409264323,
+          "interval": [
+            0.0057356016941744956,
+            0.006548392320585247
+          ],
+          "valid": 1500,
+          "attempted": 1500,
+          "confidence": 0.95
+        },
+        "Pleural Effusion": {
+          "point": 0.0022772783638034815,
+          "interval": [
+            0.0019013802361708028,
+            0.002658891206781289
+          ],
+          "valid": 1500,
+          "attempted": 1500,
+          "confidence": 0.95
+        }
+      },
+      "chexzero_single": {
+        "Atelectasis": {
+          "point": 0.0025481880346294155,
+          "interval": [
+            0.002382301629340384,
+            0.0027217873280017627
+          ],
+          "valid": 1500,
+          "attempted": 1500,
+          "confidence": 0.95
+        },
+        "Cardiomegaly": {
+          "point": 0.0056420241081401295,
+          "interval": [
+            0.005268427556434114,
+            0.006021483402008764
+          ],
+          "valid": 1500,
+          "attempted": 1500,
+          "confidence": 0.95
+        },
+        "Consolidation": {
+          "point": 0.0023204005148465563,
+          "interval": [
+            0.0020653608205031823,
+            0.0025930891025170927
+          ],
+          "valid": 1500,
+          "attempted": 1500,
+          "confidence": 0.95
+        },
+        "Edema": {
+          "point": 0.00472974343207276,
+          "interval": [
+            0.004411654970078218,
+            0.0050661004443438495
+          ],
+          "valid": 1500,
+          "attempted": 1500,
+          "confidence": 0.95
+        },
+        "Pleural Effusion": {
+          "point": 0.0006715686378280275,
+          "interval": [
+            0.0003872649418779551,
+            0.0009711534654046672
+          ],
+          "valid": 1500,
+          "attempted": 1500,
+          "confidence": 0.95
+        }
+      },
+      "mimic_ch": {
+        "Atelectasis": {
+          "point": 0.10850920345720755,
+          "interval": [
+            0.09362807471135005,
+            0.1222547899306607
+          ],
+          "valid": 1500,
+          "attempted": 1500,
+          "confidence": 0.95
+        },
+        "Cardiomegaly": {
+          "point": 0.21210706505757945,
+          "interval": [
+            0.19818277294171738,
+            0.22592226672476806
+          ],
+          "valid": 1500,
+          "attempted": 1500,
+          "confidence": 0.95
+        },
+        "Consolidation": {
+          "point": 0.020312182527177577,
+          "interval": [
+            0.01296169115607974,
+            0.027010747635057297
+          ],
+          "valid": 1500,
+          "attempted": 1500,
+          "confidence": 0.95
+        },
+        "Edema": {
+          "point": 0.18625427673850845,
+          "interval": [
+            0.16928100793718417,
+            0.20376552025004968
+          ],
+          "valid": 1500,
+          "attempted": 1500,
+          "confidence": 0.95
+        },
+        "Pleural Effusion": {
+          "point": 0.13319959518665114,
+          "interval": [
+            0.11637278344117974,
+            0.15009471528227078
+          ],
+          "valid": 1500,
+          "attempted": 1500,
+          "confidence": 0.95
+        }
+      },
+      "mimic_nb": {
+        "Atelectasis": {
+          "point": 0.14689390812688924,
+          "interval": [
+            0.128453711848357,
+            0.16480481719670165
+          ],
+          "valid": 1500,
+          "attempted": 1500,
+          "confidence": 0.95
+        },
+        "Cardiomegaly": {
+          "point": 0.2166368956149915,
+          "interval": [
+            0.19993621708503692,
+            0.23259565412759872
+          ],
+          "valid": 1500,
+          "attempted": 1500,
+          "confidence": 0.95
+        },
+        "Consolidation": {
+          "point": 0.0135183436771187,
+          "interval": [
+            0.002501512018040521,
+            0.025106528004032156
+          ],
+          "valid": 1500,
+          "attempted": 1500,
+          "confidence": 0.95
+        },
+        "Edema": {
+          "point": 0.2506091909855741,
+          "interval": [
+            0.23478172067866118,
+            0.2671493829976573
+          ],
+          "valid": 1500,
+          "attempted": 1500,
+          "confidence": 0.95
+        },
+        "Pleural Effusion": {
+          "point": 0.159846733926385,
+          "interval": [
+            0.13963361168872618,
+            0.17950030094569466
+          ],
+          "valid": 1500,
+          "attempted": 1500,
+          "confidence": 0.95
+        }
+      }
+    }
+  },
+  "limits": "Metadata age bands refer to recorded study age and patients can contribute to several bands. Exact image identity, same member scores, and same support precede both references. No hypothesis-family claims."
+}
