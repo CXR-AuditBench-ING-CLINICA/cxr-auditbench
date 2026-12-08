@@ -85,6 +85,7 @@ class SyntheticRegistry:
             "lineage_state": "EXTERNAL_ELIGIBLE",
             "evidence_source": "https://example.org/synthetic-lineage",
             "evidence_note": "Synthetic review declaration for software tests only.",
+            "evidence_granularity": "checkpoint_specific",
         }]
 
     def save(self):
@@ -101,7 +102,7 @@ class SyntheticRegistry:
         with (self.root / "registry/lineage.csv").open("w", encoding="utf-8", newline="") as stream:
             writer = csv.DictWriter(stream, fieldnames=[
                 "model_id", "dataset_id", "checkpoint_id", "dataset_version",
-                "lineage_state", "evidence_source", "evidence_note",
+                "lineage_state", "evidence_source", "evidence_note", "evidence_granularity",
             ])
             writer.writeheader()
             writer.writerows(self.lineage)

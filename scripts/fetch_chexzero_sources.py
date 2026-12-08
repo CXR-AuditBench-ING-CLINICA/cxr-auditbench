@@ -8,10 +8,13 @@ from pathlib import Path
 import urllib.error
 import urllib.request
 
-from cxr_auditbench.adapters.chexzero import SOURCE_COMMIT, SOURCE_HASHES
+from cxr_auditbench.adapters.chexzero import (
+    ENSEMBLE_AGGREGATION_SOURCE_SHA256, SOURCE_COMMIT, SOURCE_HASHES,
+)
 
 
 ASSETS = dict(SOURCE_HASHES, **{
+    "zero_shot.py": ENSEMBLE_AGGREGATION_SOURCE_SHA256,
     "LICENSE": "df79d7fddeb1395599f38d5f0f4448e9ff9f43aa87c046988f9aef40fdf47cc1",
     "NOTICE.md": "a875dbff136eba3e6c35ead19e2fb074b55e01488523be58b94da4e9570ab866",
 })

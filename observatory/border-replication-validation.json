@@ -1,0 +1,20 @@
+{
+  "name": "Patient-disjoint border control replication",
+  "evaluation_archives": [
+    "archive-005",
+    "archive-006",
+    "archive-007"
+  ],
+  "excluded_archives": [
+    "archive-001",
+    "archive-002",
+    "archive-003",
+    "archive-004"
+  ],
+  "namespace": "validation-border-replication-01:",
+  "sample_limit": 96,
+  "replicates": 2000,
+  "seed": 260503,
+  "min_patients": 15,
+  "intervention": "Use same verified zero-plane matched-corner protocol, scores and selection rules from the frozen archive004 control. This independent subset in NIH is not external validation."
+}

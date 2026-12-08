@@ -36,7 +36,7 @@ Contrato de tarea y protocolo versionado, con objetivos primarios, criterios de 
 
 ### Cómo lo hacemos
 
-La unidad de linaje es el checkpoint, no solo el nombre del modelo. Se comparan las fuentes de entrenamiento, preentrenamiento, validación, selección y pruebas reportadas con la versión exacta del dataset candidato. Se conserva la fuente de cada dato y se registra cualquier incertidumbre.
+La unidad de linaje es el checkpoint, no solo el nombre del modelo. **registry/lineage.csv** separa el estado de linaje del alcance de la evidencia: `checkpoint_specific` solo se usa cuando la evidencia identifica ese checkpoint; `publication_family` identifica evidencia que habla del modelo o publicación sin probar el binario exacto; `unknown` mantiene explícita la falta de evidencia. La elegibilidad externa exige `checkpoint_specific`. Se comparan las fuentes de entrenamiento, preentrenamiento, validación, selección y pruebas reportadas con la versión exacta del dataset candidato. Se conserva la fuente de cada dato y se registra cualquier incertidumbre.
 
 ### Por qué
 
@@ -66,6 +66,8 @@ Registros con fuentes verificables, un mapa canónico revisado y una matriz que 
 ### Cómo lo hacemos
 
 Cada adaptador implementa un contrato común. La inferencia produce predicciones una vez; las métricas y los análisis por subgrupo se recalculan desde ese resultado cacheado. Cada suite declara cohorte elegible, comparación o transformación, métrica, incertidumbre, validación de la intervención y límites de interpretación.
+
+El runner de inferencia solo admite hosts Linux. Crea un manifiesto `running` antes de producir predicciones y publica el manifiesto `complete` al final; un directorio interrumpido no se reanuda y no es válido para el analizador, que exige una ejecución completa. La recuperación actual consiste en conservar el directorio para auditoría y lanzar una nueva ejecución en un destino nuevo; la recuperación automática sigue pendiente.
 
 Primero se completa un recorrido vertical pequeño: un checkpoint, un dataset elegible y una suite. Después se amplían modelos, datasets y suites de forma incremental. No se asume que todas las combinaciones sean ejecutables ni válidas.
 
@@ -136,7 +138,7 @@ Las semanas de calendario dependen de los permisos de acceso a datos, disponibil
 
 El repositorio ya contiene registros de candidatos, contratos para CheXzero, MedCLIP ResNet50 y CXR-CLIP ResNet50, salida de predicciones trazable, seis dimensiones analíticas, preparación de intervenciones emparejadas, tarjetas de evidencia y perfiles de HPC. La infraestructura se ha ejercitado con pruebas sintéticas y stubs. No se ha demostrado todavía que los checkpoints oficiales de MedCLIP/CXR-CLIP carguen en el servidor ni que las GPU produzcan paridad numérica; esos ensayos pertenecen a la ejecución futura del usuario.
 
-La entrada CheXpert nativa conserva sus estados de etiqueta. También existe un contrato de cohortes preparadas en JSONL con referencias binarias revisadas, huellas e identidades seudónimas. Ese contrato acepta JPEG ya preparados; no sustituye los adaptadores nativos pendientes de MIMIC-CXR, PadChest u otros formatos. La conversión de fuentes como imágenes de 16 bits necesita un protocolo y una revisión separados.
+La entrada CheXpert nativa conserva sus estados de etiqueta. También existe un contrato de cohortes preparadas en JSONL con referencias binarias revisadas, huellas e identidades seudónimas. El contrato acepta JPEG y, si se declara explícitamente, PNG gris de 16 bits. El adaptador XRV incluye preprocesamiento sintético para ese formato, pero aún falta generar un manifiesto PadChest con metadata autorizada y conectar el adaptador al runner. La conversión, selección de píxeles y referencias deben quedar bajo protocolo aprobado.
 
 Las seis dimensiones implementadas en código son generalización externa, calibración, predicción selectiva, subgrupos, atajos/contrafactuales y robustez a adquisición. Se acompañan de intervalos por bootstrap agrupado, soporte y repetibilidad. No falta agregar un séptimo indicador por el momento: hay que decidir antes qué pregunta científica debe contestar, qué entrada requiere y qué criterio de interpretación se fijará.
 

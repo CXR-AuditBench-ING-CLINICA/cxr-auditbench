@@ -1,6 +1,6 @@
 # CLI del proyecto
 
-La CLI separa preparación de metadatos y ejecución explícita. Los comandos registry, protocol, hpc prepare y evaluate prepare no cargan pesos ni procesan radiografías. La ejecución futura queda a cargo del usuario en su supercomputador.
+La CLI separa preparación de metadatos y ejecución explícita. Los comandos registry, protocol, hpc prepare y evaluate prepare no cargan pesos ni procesan radiografías. La ejecución futura queda a cargo del usuario en un entorno autorizado, local o remoto; HPC es opcional.
 
 ## Instalación reproducible
 
@@ -10,7 +10,7 @@ Requiere Python 3.11 o superior y uv. Desde la raíz del proyecto:
     uv run --no-sync cxr-auditbench registry validate
     uv run --no-sync cxr-auditbench registry eligibility --all
 
-La instalación alternativa es crear un entorno virtual y ejecutar pip install -e .; esa ruta resuelve el rango de dependencias de pyproject.toml. uv.lock fija la dependencia de ejecución para la ruta recomendada. El entorno de inferencia de cada modelo se fijará por separado.
+La instalación alternativa es crear un entorno virtual y ejecutar pip install -e .; esa ruta resuelve el rango de dependencias de pyproject.toml. uv.lock fija la dependencia de ejecución para la ruta recomendada. El entorno de inferencia de cada modelo se fijará por separado. Prepararlo no autoriza inferencia; se requiere protocolo congelado y una segunda aprobación explícita.
 
 ## Comandos
 
@@ -77,13 +77,32 @@ Preparar un plan de análisis solo desde su YAML:
       --protocol configs/analysis.example.yaml \
       --output outputs/analysis/prepared
 
+Cuando existan dos ejecuciones completas, el comparador primario podrá leerlas sin volver a inferir:
+
+Primero se valida únicamente el protocolo congelado y se obtiene su SHA-256 exacto:
+
+    cxr-auditbench benchmark validate \
+      --protocol /AUTHORIZED/protocols/benchmark-comparison.yaml
+
+Luego se copia `protocol_sha256` a `--approved-protocol-sha256` en el comparador:
+
+    cxr-auditbench benchmark compare \
+      --model-a-run /AUTHORIZED/runs/chexzero-complete \
+      --model-b-run /AUTHORIZED/runs/xrv-complete \
+      --protocol /AUTHORIZED/protocols/benchmark-comparison.yaml \
+      --approved-protocol-sha256 <protocol_sha256> \
+      --output /AUTHORIZED/analysis/primary-comparison \
+      --execute
+
+Este comando sí lee y analiza predicciones guardadas y calcula incertidumbre; `--execute` permanece requerido. La plantilla actual no está aprobada, y el comando no debe utilizarse hasta cerrar el acceso y la firma del protocolo.
+
 Preparar un bundle Bash, Slurm o PBS después de completar el perfil y cambiar status a ready:
 
     cxr-auditbench hpc prepare \
       --profile configs/hpc/site.yaml \
       --output outputs/hpc/site-prepared
 
-Los perfiles de ejemplo siguen en template y se rechazan mientras tengan placeholders. Ninguno de estos preparadores se conecta al centro ni envía trabajos. Todas las salidas requieren directorios nuevos.
+El perfil `hpc-profile-0.2.0` requiere `approved_protocol_sha256`, calculado sobre los bytes exactos de `protocol.yaml`. Obténlo con `cxr-auditbench protocol validate --config /REMOTE/protocol.yaml` y copia el campo `protocol_sha256`. El script remoto compara ese hash antes de crear resultados o abrir datos; el comando de ejecución vuelve a comprobarlo antes de leer la ubicación o cargar pesos. Los perfiles de ejemplo siguen en template y se rechazan mientras tengan placeholders. Ninguno de estos preparadores se conecta al centro ni envía trabajos. Todas las salidas requieren directorios nuevos.
 
 ## Ejecución futura y manual en el supercomputador
 
@@ -92,6 +111,7 @@ Estos comandos se documentan para el usuario; no se ejecutan durante la entrega 
     cxr-auditbench run engineering --execute \
       --config /REMOTE/protocol.yaml --location /REMOTE/location.json \
       --checkpoint /REMOTE/checkpoint.pt --source-dir /REMOTE/pinned-source \
+      --approved-protocol-sha256 <protocol_sha256> \
       --key-file /PRIVATE/pseudonym.key --output /REMOTE/runs/new-run
 
     cxr-auditbench evaluate run --execute \

@@ -1,0 +1,44 @@
+\documentclass{ieeeaccess}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{textcomp}
+\newif\ifbrief
+\ifdefined\SubmissionCandidate\brieftrue\fi
+\newif\ifsupplement
+\ifdefined\SupplementaryMaterial\supplementtrue\fi
+\newcommand{\cxr}[1]{\textit{#1}}
+\renewcommand{\thevol}{--}
+\renewcommand{\theyear}{DRAFT}
+\begin{document}
+\history{Private research draft, December 2026.}
+\doi{}
+\title{CXR-AuditBench: An Evidence-Traceable Framework for Multidimensional Auditing of Chest Radiograph Artificial Intelligence Models}
+\author{PRIVATE DRAFT --- AUTHOR METADATA PENDING VERIFICATION}
+\markboth{CXR-AuditBench: Evidence-traceable chest radiograph model auditing}{CXR-AuditBench: Evidence-traceable chest radiograph model auditing}
+\corresp{Correspondence and affiliations pending author verification.}
+\begin{abstract}
+Chest radiograph models can produce materially different conclusions under changes in reference standards, estimands, preprocessing and score construction. We developed CXR-AuditBench, a research-use workflow that binds model, cohort and protocol identities to measurements and their scientific eligibility. The official NIH evaluation comprised 25,530 eligible images from 2,792 patients and included six configurations across four model families. Under the frozen original-model configurations, descriptive mean area under the receiver operating characteristic curve was 0.761 for CheXzero single, 0.771 for its ensemble, 0.390 for MedCLIP and 0.761 for CXR-CLIP. All twenty adjusted interval interpretations relative to zero persisted when numerical precision was checked using two independent patient-bootstrap streams of 20,000 draws each. Acquisition, prompt, calibration and spatial analyses documented condition-specific effects, uncertain estimates and unsupported tasks. Independent metric implementations matched forty discrimination estimates on identical inputs. Fresh replay of 128 images matched all ten CheXzero member outputs under the historical runtime after an alternative configuration exceeded the prespecified tolerance. These results establish research feasibility and traceable within-cohort scientific evidence. External independence, clinical validity and utility require distinct evidence.
+\end{abstract}
+\begin{keywords}
+Chest radiography, medical artificial intelligence, auditability, reproducibility, benchmarking, statistical assurance.
+\end{keywords}
+\maketitle
+\ifsupplement
+\input{sections/supplement}
+\input{tables/supplementary}
+\else
+\input{sections/article}
+\input{tables/primary}
+\ifbrief\else
+\input{sections/extended}
+\input{tables/comprehensive}
+\fi
+\input{sections/discussion}
+\fi
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\EOD
+\end{document}

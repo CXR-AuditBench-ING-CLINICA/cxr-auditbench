@@ -120,6 +120,7 @@ class EngineeringRunTests(unittest.TestCase):
             result = run_engineering(
                 self.config_path, self.location_path, self.root / "weights.pt",
                 self.root / "source", self.output, self.key,
+                approved_protocol_sha256=hashlib.sha256(self.config_path.read_bytes()).hexdigest(),
             )
         return result, model
 

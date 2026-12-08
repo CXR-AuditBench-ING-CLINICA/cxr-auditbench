@@ -29,3 +29,21 @@ jobs:
         run: uv run --no-sync python -m unittest discover -s tests -v
       - name: Validate committed registries
         run: uv run --no-sync cxr-auditbench registry validate
+
+  inference-cpu:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install locked project with inference dependencies
+        run: |
+          python -m pip install uv==0.11.24
+          uv sync --frozen --no-dev --extra inference --python python
+      - name: Run synthetic software checks with inference dependencies
+        run: uv run --no-sync python -m unittest discover -s tests -v
+      - name: Validate committed registries
+        run: uv run --no-sync cxr-auditbench registry validate

@@ -1,6 +1,6 @@
 # Preparación para un supercomputador separado
 
-El objetivo actual es entregar software, perfiles y scripts revisables. La ejecución de experimentos queda a cargo del usuario en el supercomputador. No se necesita compartir contraseñas, tokens, claves SSH ni otros secretos para preparar esta parte del repositorio.
+El objetivo actual es entregar software, perfiles y scripts revisables. HPC es una opción de cómputo, no un requisito del diseño. Se puede usar una GPU local autorizada o un clúster si lo requieren la organización, el volumen de datos, el almacenamiento o el rendimiento. No se necesita compartir contraseñas, tokens, claves SSH ni otros secretos para preparar perfiles.
 
 El entorno concreto todavía no está confirmado: faltan scheduler, GPU/VRAM, CUDA y rutas remotas. Ninguno de los ejemplos se presenta como configuración real de la institución.
 
@@ -10,9 +10,9 @@ El entorno concreto todavía no está confirmado: faltan scheduler, GPU/VRAM, CU
 | --- | --- | --- |
 | Bash | Terminal de una máquina o instancia GPU ya asignada | configs/hpc/bash.example.yaml |
 | Slurm | Sistema que recibe trabajos mediante sbatch | configs/hpc/slurm.example.yaml |
-| PBS/OpenPBS | Sistema que recibe trabajos mediante qsub | configs/hpc/pbs.example.yaml |
+| PBS/OpenPBS | Plantilla reutilizable para futuros sistemas qsub; fuera del MVP operativo actual | configs/hpc/pbs.example.yaml |
 
-Los tres ejemplos tienen status template, rutas REQUIRED y recursos sin asignar. El preparador los rechaza hasta que se editen y se marquen ready. No inventa partición, cola, cuenta, modelo de GPU ni cantidades de recursos.
+Los ejemplos tienen status template, rutas REQUIRED y recursos sin asignar. El preparador los rechaza hasta que se editen y se marquen ready. No inventa partición, cola, cuenta, modelo de GPU ni cantidades de recursos. Ningún perfil autoriza por sí solo la ejecución: para inferencia del benchmark se requiere protocolo congelado y una segunda aprobación explícita del usuario.
 
 La configuración del scheduler es distinta del protocolo científico. Preparar un trabajo no congela cohortes, métricas o reglas de elegibilidad; el protocolo remoto debe estar revisado y congelado de forma independiente.
 
@@ -60,7 +60,7 @@ Los scripts se guardan sin permiso ejecutable. Generarlos no inicia Python de in
 
 ## Antes del lanzamiento manual en el equipo remoto
 
-El usuario instala el entorno apropiado y coloca el código, protocolo congelado, datos autorizados, pesos exactos y fuentes fijadas en las rutas del perfil. La plantilla de conexión debe revisarse; la declaración de acceso queda deliberadamente pendiente en el ejemplo. El preparador no transfiere datos ni crea esa conexión real.
+Tras la segunda aprobación, el usuario instala el entorno apropiado y coloca el código, protocolo congelado, datos autorizados, pesos exactos y fuentes fijadas en las rutas del perfil. La plantilla de conexión debe revisarse; la declaración de acceso queda deliberadamente pendiente en el ejemplo. El preparador no transfiere datos ni crea esa conexión real. La autorización institucional debe cubrir el lugar de procesamiento seleccionado, sea local o remoto.
 
 Cuando una persona lance el script, este comprobará primero que el protocolo esté congelado, que use el dispositivo declarado y que sus threads no excedan las CPUs del perfil. El directorio raíz de resultados debe ser nuevo. Cada repetición invoca el comando de ejecución explícito con --execute y conserva sus propios artefactos; la comparación ocurre después de las repeticiones exitosas.
 

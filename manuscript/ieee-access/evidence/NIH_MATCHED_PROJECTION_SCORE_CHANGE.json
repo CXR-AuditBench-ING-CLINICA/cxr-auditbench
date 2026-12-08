@@ -1,0 +1,130 @@
+{
+  "scope": "Matched observational AP minus PA scores within NIH. Real acquisition metadata, no assigned intervention or clinical equivalence.",
+  "pairs": 4223,
+  "patients": 959,
+  "source_run_manifest_sha256": [
+    "cee37591afcf5cab8669ba1b965445ec8b890e9663c1ff3ccda601a2adb36ae8",
+    "52b89a052d714b3da2dfab5ed9fcd12e3198c8d47ae315959f0f12ccc78ee243"
+  ],
+  "membership_sha256": "14c0cb13c0d49f07fccf1fd9d7203d15f5e119b467e9124e723dd3a2e0804454",
+  "seed": 260617,
+  "replicates": 2000,
+  "confidence_level": 0.995,
+  "multiplicity": "Bonferroni over five findings and two configurations for mean score contrasts.",
+  "models": {
+    "mimic_ch": {
+      "Atelectasis": {
+        "signed_mean": 0.10850920345720755,
+        "median_absolute_change": 0.20178499817848206,
+        "status": "ESTIMATED",
+        "interval": [
+          0.09394705906784093,
+          0.122670393143226
+        ],
+        "attempted_replicates": 2000,
+        "valid_replicates": 2000
+      },
+      "Cardiomegaly": {
+        "signed_mean": 0.21210706505757945,
+        "median_absolute_change": 0.24578053131699562,
+        "status": "ESTIMATED",
+        "interval": [
+          0.19816802168835806,
+          0.2261452234821135
+        ],
+        "attempted_replicates": 2000,
+        "valid_replicates": 2000
+      },
+      "Consolidation": {
+        "signed_mean": 0.020312182527177577,
+        "median_absolute_change": 0.054332345724105835,
+        "status": "ESTIMATED",
+        "interval": [
+          0.013494044666893806,
+          0.027122782357834746
+        ],
+        "attempted_replicates": 2000,
+        "valid_replicates": 2000
+      },
+      "Edema": {
+        "signed_mean": 0.18625427673850847,
+        "median_absolute_change": 0.15661717392504215,
+        "status": "ESTIMATED",
+        "interval": [
+          0.16803260198802328,
+          0.20406287927769604
+        ],
+        "attempted_replicates": 2000,
+        "valid_replicates": 2000
+      },
+      "Pleural Effusion": {
+        "signed_mean": 0.13319959518665114,
+        "median_absolute_change": 0.2288135583512485,
+        "status": "ESTIMATED",
+        "interval": [
+          0.11630571897864471,
+          0.15034567842972466
+        ],
+        "attempted_replicates": 2000,
+        "valid_replicates": 2000
+      }
+    },
+    "mimic_nb": {
+      "Atelectasis": {
+        "signed_mean": 0.14689390812688924,
+        "median_absolute_change": 0.2340579628944397,
+        "status": "ESTIMATED",
+        "interval": [
+          0.12982079831238114,
+          0.164284754381189
+        ],
+        "attempted_replicates": 2000,
+        "valid_replicates": 2000
+      },
+      "Cardiomegaly": {
+        "signed_mean": 0.2166368956149915,
+        "median_absolute_change": 0.2587592303752899,
+        "status": "ESTIMATED",
+        "interval": [
+          0.19978138609941906,
+          0.23392396999157017
+        ],
+        "attempted_replicates": 2000,
+        "valid_replicates": 2000
+      },
+      "Consolidation": {
+        "signed_mean": 0.0135183436771187,
+        "median_absolute_change": 0.05110088922083378,
+        "status": "ESTIMATED",
+        "interval": [
+          0.002072319077516159,
+          0.024614597708047813
+        ],
+        "attempted_replicates": 2000,
+        "valid_replicates": 2000
+      },
+      "Edema": {
+        "signed_mean": 0.2506091909855741,
+        "median_absolute_change": 0.2845797836780548,
+        "status": "ESTIMATED",
+        "interval": [
+          0.23375967623115,
+          0.26854654474756734
+        ],
+        "attempted_replicates": 2000,
+        "valid_replicates": 2000
+      },
+      "Pleural Effusion": {
+        "signed_mean": 0.159846733926385,
+        "median_absolute_change": 0.25072211027145386,
+        "status": "ESTIMATED",
+        "interval": [
+          0.14069550264837014,
+          0.17987139114600664
+        ],
+        "attempted_replicates": 2000,
+        "valid_replicates": 2000
+      }
+    }
+  }
+}

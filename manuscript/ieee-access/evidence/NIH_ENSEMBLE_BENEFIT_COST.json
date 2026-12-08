@@ -1,0 +1,527 @@
+{
+  "protocol_sha256": "0e552ff71ecdb537850dd98ca8eee0c36b16bec6700dde1ba70a8cc075799a73",
+  "telemetry_sha256": "eacd9aff6a1fb3d4b7cb7ea1d170e62167e91a7e51f6aa93382b3dcd608cf980",
+  "full_ensemble_result_sha256": "77be4bc3b23642ae9a6a89d89916edac962f24fb892701bc1eb2bafc2181a25c",
+  "full_test_leave_one_member_out_descriptive": {
+    "620ee11d836f65104cd77c3764fd11ee787d709b0873ea58ca1acbf89c40c50c": {
+      "Atelectasis": {
+        "AUROC": -0.004738737842598151,
+        "AP": -0.008202124967107371
+      },
+      "Cardiomegaly": {
+        "AUROC": -0.00018251617477882398,
+        "AP": -0.0026629146074979293
+      },
+      "Consolidation": {
+        "AUROC": 0.00040111822322552726,
+        "AP": -0.0011287861574958286
+      },
+      "Edema": {
+        "AUROC": -0.0029727382041174755,
+        "AP": -0.0032139670332333448
+      },
+      "Pleural Effusion": {
+        "AUROC": -0.0008656393500051651,
+        "AP": -0.0022283877230632188
+      }
+    },
+    "c1ec95b173e8dcd007320e6c33c2ae29023f5f38efc208add99702150c0a72f7": {
+      "Atelectasis": {
+        "AUROC": -0.0052010338186289085,
+        "AP": -0.006337545222053376
+      },
+      "Cardiomegaly": {
+        "AUROC": -0.0005085544262235508,
+        "AP": 0.001270646958784094
+      },
+      "Consolidation": {
+        "AUROC": -0.001253644466378101,
+        "AP": -0.0010858662949334297
+      },
+      "Edema": {
+        "AUROC": -0.0011459994186020506,
+        "AP": -0.0008344235113047771
+      },
+      "Pleural Effusion": {
+        "AUROC": 0.0002618161144374298,
+        "AP": 0.0010956742600735647
+      }
+    },
+    "1e3ae7be8d92caf09aa101ab81840b39ee4b1cad3111522250800566834622bf": {
+      "Atelectasis": {
+        "AUROC": -0.0019400872263030111,
+        "AP": -0.0018017462003639961
+      },
+      "Cardiomegaly": {
+        "AUROC": -0.00022824596602022407,
+        "AP": -0.00014494576743884213
+      },
+      "Consolidation": {
+        "AUROC": -0.0012347450108060043,
+        "AP": -0.00066309426400539
+      },
+      "Edema": {
+        "AUROC": 0.00030152055766052843,
+        "AP": 0.0016777645976578104
+      },
+      "Pleural Effusion": {
+        "AUROC": 0.0012686759284910032,
+        "AP": 0.0025281875229186124
+      }
+    },
+    "8f5f2679d205476b2e8f8c5112d010008b85ee3d17286cf4d301e50857282006": {
+      "Atelectasis": {
+        "AUROC": 0.0019495061578065354,
+        "AP": 0.0023655933762264936
+      },
+      "Cardiomegaly": {
+        "AUROC": -0.0006335197642699519,
+        "AP": -0.0017050820913410425
+      },
+      "Consolidation": {
+        "AUROC": -0.000190719043653087,
+        "AP": -9.673606577978444e-05
+      },
+      "Edema": {
+        "AUROC": -4.999155521145937e-05,
+        "AP": -0.0008642855499633451
+      },
+      "Pleural Effusion": {
+        "AUROC": -0.0013826456707196622,
+        "AP": -0.0028628095353589456
+      }
+    },
+    "ba3f39d6981c252148d7c3eff37979f2f28d29d193259eda06aaae6b5df596f5": {
+      "Atelectasis": {
+        "AUROC": 0.0031989106144773016,
+        "AP": 0.003746066829559025
+      },
+      "Cardiomegaly": {
+        "AUROC": 0.0016731576871816811,
+        "AP": 0.0021228640873104943
+      },
+      "Consolidation": {
+        "AUROC": -0.0002008911920591272,
+        "AP": 0.0001409745236761184
+      },
+      "Edema": {
+        "AUROC": -0.00010682126472127962,
+        "AP": -0.0012031317314297185
+      },
+      "Pleural Effusion": {
+        "AUROC": -0.00034922039595497445,
+        "AP": -0.00011715986623983543
+      }
+    },
+    "40ad37ea1933b6ae021a570d1a228e1b21ce1f7f4741348050766c365de214e9": {
+      "Atelectasis": {
+        "AUROC": 0.004697494859204787,
+        "AP": 0.004922603677605053
+      },
+      "Cardiomegaly": {
+        "AUROC": -0.001925352784326373,
+        "AP": -0.001895010454560614
+      },
+      "Consolidation": {
+        "AUROC": 2.711407713706926e-05,
+        "AP": -0.0005124001398839062
+      },
+      "Edema": {
+        "AUROC": 0.0003875175401977238,
+        "AP": -0.0004007039580255778
+      },
+      "Pleural Effusion": {
+        "AUROC": -0.0016629329210472443,
+        "AP": -0.003100125968395484
+      }
+    },
+    "060d9743c5580b35ce42b602adc1a6dd8cd77e06055a0699584eb111757d9460": {
+      "Atelectasis": {
+        "AUROC": -0.001107798058931797,
+        "AP": -0.0017114760854341493
+      },
+      "Cardiomegaly": {
+        "AUROC": 0.00020823078672316253,
+        "AP": 0.0029672846366738115
+      },
+      "Consolidation": {
+        "AUROC": 0.0008000225768095559,
+        "AP": 0.0015446103254759536
+      },
+      "Edema": {
+        "AUROC": 0.0004723637653771817,
+        "AP": 0.00020073108481655222
+      },
+      "Pleural Effusion": {
+        "AUROC": -0.0009765022317201888,
+        "AP": -0.004016294440024604
+      }
+    },
+    "6af517141430a61ac4084d8d08cf77d713dda8386eb1bb4afa4ea621b3483a6b": {
+      "Atelectasis": {
+        "AUROC": 0.0013291738197609426,
+        "AP": 0.002374450694945962
+      },
+      "Cardiomegaly": {
+        "AUROC": 0.001059307682048427,
+        "AP": 0.0009655141535335754
+      },
+      "Consolidation": {
+        "AUROC": 0.0006100842135037254,
+        "AP": 0.00045552037732496387
+      },
+      "Edema": {
+        "AUROC": 0.0012531305026117767,
+        "AP": 0.0026848993419874567
+      },
+      "Pleural Effusion": {
+        "AUROC": 0.0014398881587921464,
+        "AP": 0.0032496179658692004
+      }
+    },
+    "0bc03704af2c5db952d2b9f59af1d93b7baa58b2346c953abf556d00eeccf7dc": {
+      "Atelectasis": {
+        "AUROC": 0.00014880265349070942,
+        "AP": 0.0010258370762820657
+      },
+      "Cardiomegaly": {
+        "AUROC": 0.00017800652268396,
+        "AP": 0.0013249675883512668
+      },
+      "Consolidation": {
+        "AUROC": 0.0001128956997772379,
+        "AP": 0.0003129178910779573
+      },
+      "Edema": {
+        "AUROC": 0.0008472229746404603,
+        "AP": 0.0012596801798828161
+      },
+      "Pleural Effusion": {
+        "AUROC": 0.0001935785345966723,
+        "AP": 0.001151029706580764
+      }
+    },
+    "567a2efbabc6a02370de6e18178afd22ee72d7e6f29a789db1535e5c798d6ae8": {
+      "Atelectasis": {
+        "AUROC": -0.0020219420629380425,
+        "AP": -0.002695947799041032
+      },
+      "Cardiomegaly": {
+        "AUROC": -0.001113903257408122,
+        "AP": -0.0005671772872753444
+      },
+      "Consolidation": {
+        "AUROC": 8.350949327107227e-05,
+        "AP": 0.00021507079227456316
+      },
+      "Edema": {
+        "AUROC": 1.124201418645221e-05,
+        "AP": -0.0015855040414521626
+      },
+      "Pleural Effusion": {
+        "AUROC": 0.0008329013869798896,
+        "AP": 0.0016442107819811813
+      }
+    }
+  },
+  "score_construction_contrasts": {
+    "Atelectasis": {
+      "positive_patients": 223,
+      "negative_patients": 363,
+      "alternatives": {
+        "median": {
+          "AUROC": {
+            "point": -0.006466949097403751,
+            "status": "ESTIMATED",
+            "interval": [
+              -0.010802412072516929,
+              -0.0020387603873333604
+            ],
+            "attempted_replicates": 2000,
+            "valid_replicates": 2000
+          },
+          "AP": {
+            "point": -0.006961244072923367,
+            "status": "ESTIMATED",
+            "interval": [
+              -0.01417457796561543,
+              5.731312126435002e-05
+            ],
+            "attempted_replicates": 2000,
+            "valid_replicates": 2000
+          }
+        },
+        "log_odds_mean": {
+          "AUROC": {
+            "point": 9.163878557094662e-07,
+            "status": "ESTIMATED",
+            "interval": [
+              -8.156671831294202e-07,
+              3.2880208345945084e-06
+            ],
+            "attempted_replicates": 2000,
+            "valid_replicates": 2000
+          },
+          "AP": {
+            "point": 1.7232335823846867e-06,
+            "status": "ESTIMATED",
+            "interval": [
+              -1.0251042810993646e-07,
+              7.623104322512373e-06
+            ],
+            "attempted_replicates": 2000,
+            "valid_replicates": 2000
+          }
+        }
+      }
+    },
+    "Cardiomegaly": {
+      "positive_patients": 98,
+      "negative_patients": 360,
+      "alternatives": {
+        "median": {
+          "AUROC": {
+            "point": -0.0004195536081063045,
+            "status": "ESTIMATED",
+            "interval": [
+              -0.003926487873777943,
+              0.004085204433169672
+            ],
+            "attempted_replicates": 2000,
+            "valid_replicates": 2000
+          },
+          "AP": {
+            "point": 0.00020339996771431834,
+            "status": "ESTIMATED",
+            "interval": [
+              -0.021210551047766587,
+              0.009870094882664621
+            ],
+            "attempted_replicates": 2000,
+            "valid_replicates": 2000
+          }
+        },
+        "log_odds_mean": {
+          "AUROC": {
+            "point": 5.477201149295396e-07,
+            "status": "ESTIMATED",
+            "interval": [
+              -7.588642810543999e-06,
+              8.277899267777335e-06
+            ],
+            "attempted_replicates": 2000,
+            "valid_replicates": 2000
+          },
+          "AP": {
+            "point": 3.3886914044822802e-06,
+            "status": "ESTIMATED",
+            "interval": [
+              -9.661948838287843e-06,
+              3.364738388123819e-05
+            ],
+            "attempted_replicates": 2000,
+            "valid_replicates": 2000
+          }
+        }
+      }
+    },
+    "Consolidation": {
+      "positive_patients": 167,
+      "negative_patients": 365,
+      "alternatives": {
+        "median": {
+          "AUROC": {
+            "point": 0.0027303525963614517,
+            "status": "ESTIMATED",
+            "interval": [
+              -0.0014074696806958805,
+              0.006745065175721003
+            ],
+            "attempted_replicates": 2000,
+            "valid_replicates": 2000
+          },
+          "AP": {
+            "point": -0.0007708900865833201,
+            "status": "ESTIMATED",
+            "interval": [
+              -0.009534429971848873,
+              0.0057823940861863946
+            ],
+            "attempted_replicates": 2000,
+            "valid_replicates": 2000
+          }
+        },
+        "log_odds_mean": {
+          "AUROC": {
+            "point": -8.232942886321482e-07,
+            "status": "ESTIMATED",
+            "interval": [
+              -6.007144593895008e-06,
+              5.396593907534866e-06
+            ],
+            "attempted_replicates": 2000,
+            "valid_replicates": 2000
+          },
+          "AP": {
+            "point": -1.4612021862203672e-06,
+            "status": "ESTIMATED",
+            "interval": [
+              -1.6176621812686376e-05,
+              3.5605668522995027e-06
+            ],
+            "attempted_replicates": 2000,
+            "valid_replicates": 2000
+          }
+        }
+      }
+    },
+    "Edema": {
+      "positive_patients": 114,
+      "negative_patients": 366,
+      "alternatives": {
+        "median": {
+          "AUROC": {
+            "point": 0.0009941949178514653,
+            "status": "ESTIMATED",
+            "interval": [
+              -0.0029563641015572756,
+              0.005125998875934707
+            ],
+            "attempted_replicates": 2000,
+            "valid_replicates": 2000
+          },
+          "AP": {
+            "point": 0.000470191604794834,
+            "status": "ESTIMATED",
+            "interval": [
+              -0.01443976380597855,
+              0.011879702360513451
+            ],
+            "attempted_replicates": 2000,
+            "valid_replicates": 2000
+          }
+        },
+        "log_odds_mean": {
+          "AUROC": {
+            "point": 0.0,
+            "status": "ESTIMATED",
+            "interval": [
+              -5.76301960845793e-06,
+              7.027759737291143e-06
+            ],
+            "attempted_replicates": 2000,
+            "valid_replicates": 2000
+          },
+          "AP": {
+            "point": -2.3403496868246165e-07,
+            "status": "ESTIMATED",
+            "interval": [
+              -1.4145630981187775e-05,
+              5.6882840271833835e-06
+            ],
+            "attempted_replicates": 2000,
+            "valid_replicates": 2000
+          }
+        }
+      }
+    },
+    "Pleural Effusion": {
+      "positive_patients": 226,
+      "negative_patients": 362,
+      "alternatives": {
+        "median": {
+          "AUROC": {
+            "point": -0.0016002368194630856,
+            "status": "ESTIMATED",
+            "interval": [
+              -0.0034247076205467797,
+              0.0003413425443407204
+            ],
+            "attempted_replicates": 2000,
+            "valid_replicates": 2000
+          },
+          "AP": {
+            "point": -0.0032253820500643404,
+            "status": "ESTIMATED",
+            "interval": [
+              -0.011236901181233029,
+              0.0035499457913304657
+            ],
+            "attempted_replicates": 2000,
+            "valid_replicates": 2000
+          }
+        },
+        "log_odds_mean": {
+          "AUROC": {
+            "point": 2.8235819238275894e-07,
+            "status": "ESTIMATED",
+            "interval": [
+              -2.130249193408873e-06,
+              2.7518035047335857e-06
+            ],
+            "attempted_replicates": 2000,
+            "valid_replicates": 2000
+          },
+          "AP": {
+            "point": 1.4640364896512104e-06,
+            "status": "ESTIMATED",
+            "interval": [
+              -1.5026681193246179e-06,
+              9.503877535449602e-06
+            ],
+            "attempted_replicates": 2000,
+            "valid_replicates": 2000
+          }
+        }
+      }
+    }
+  },
+  "secondary_support": {
+    "images": 7553,
+    "patients": 368
+  },
+  "observed_member_phases": {
+    "chex_620ee11d836f65104cd77c3764fd11ee787d709b0873ea58ca1acbf89c40c50c": {
+      "elapsed_seconds": 615.651675645262,
+      "images": 25530
+    },
+    "chex_c1ec95b173e8dcd007320e6c33c2ae29023f5f38efc208add99702150c0a72f7": {
+      "elapsed_seconds": 43.052066288888454,
+      "images": 25530
+    },
+    "chex_1e3ae7be8d92caf09aa101ab81840b39ee4b1cad3111522250800566834622bf": {
+      "elapsed_seconds": 26.971466794610023,
+      "images": 25530
+    },
+    "chex_8f5f2679d205476b2e8f8c5112d010008b85ee3d17286cf4d301e50857282006": {
+      "elapsed_seconds": 27.51702157407999,
+      "images": 25530
+    },
+    "chex_ba3f39d6981c252148d7c3eff37979f2f28d29d193259eda06aaae6b5df596f5": {
+      "elapsed_seconds": 26.959005437791348,
+      "images": 25530
+    },
+    "chex_40ad37ea1933b6ae021a570d1a228e1b21ce1f7f4741348050766c365de214e9": {
+      "elapsed_seconds": 27.677568554878235,
+      "images": 25530
+    },
+    "chex_060d9743c5580b35ce42b602adc1a6dd8cd77e06055a0699584eb111757d9460": {
+      "elapsed_seconds": 26.644750326871872,
+      "images": 25530
+    },
+    "chex_6af517141430a61ac4084d8d08cf77d713dda8386eb1bb4afa4ea621b3483a6b": {
+      "elapsed_seconds": 27.152929700911045,
+      "images": 25530
+    },
+    "chex_0bc03704af2c5db952d2b9f59af1d93b7baa58b2346c953abf556d00eeccf7dc": {
+      "elapsed_seconds": 26.963970080018044,
+      "images": 25530
+    },
+    "chex_567a2efbabc6a02370de6e18178afd22ee72d7e6f29a789db1535e5c798d6ae8": {
+      "elapsed_seconds": 27.962377063930035,
+      "images": 25530
+    }
+  },
+  "archived_start_to_finish": "Member timings are from different execution paths. Cache staging, batch verification, and data assembly are outside individual measurements; no nine-member latency was measured.",
+  "scope": "Prospectively specified construction contrast on previously scored NIH data, excludes patients from earlier prompt-development/holdout/control archives."
+}

@@ -1,6 +1,6 @@
 {
   "schema_version": "0.1.0",
-  "checked_on": "2026-11-09",
+  "checked_on": "2026-11-10",
   "scope": "Targeted primary-source review of dataset metadata; not local data inspection or legal acceptance.",
   "sources": [
     {
@@ -108,17 +108,18 @@
     {
       "source_id": "padchest_landing",
       "url": "https://bimcv.cipf.es/bimcv-projects/padchest/",
-      "checked_on": "2026-11-09",
+      "checked_on": "2026-11-16",
       "kind": "official_landing",
-      "retrieval_status": "page_not_found"
+      "retrieval_status": "readable",
+      "note": "Current official page lists a 1.02 TB full download, a sample, and formal access request for the full clinical dataset. Metadata-only availability has not been confirmed."
     },
     {
       "source_id": "padchest_agreement",
       "url": "https://bimcv.cipf.es/bimcv-projects/padchest/padchest-dataset-research-use-agreement/",
-      "checked_on": "2026-11-09",
+      "checked_on": "2026-11-16",
       "kind": "official_agreement",
-      "retrieval_status": "search_index_only_open_returns_page_not_found",
-      "note": "Indexed terms are historical evidence only; current effective agreement not retrieved."
+      "retrieval_status": "readable",
+      "note": "Live terms grant research use, prohibit redistribution and sharing download links outside the organization, call for separate approval for non-academic use, and include a broad restriction on modifying/creating derivatives. No HPC requirement appears in the terms examined; exact processing location and derivative-manifest permissions still require institutional/provider review."
     },
     {
       "source_id": "vindr_release",
@@ -148,6 +149,30 @@
       "checked_on": "2026-11-09",
       "kind": "official_author_code",
       "retrieval_status": "readable"
+    },
+    {
+      "source_id": "padchest_chexzero_paper",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9792370/",
+      "checked_on": "2026-11-10",
+      "kind": "primary_publication_full_text",
+      "retrieval_status": "readable",
+      "note": "CheXzero reports 39,053 images in its manual PadChest evaluation cohort."
+    },
+    {
+      "source_id": "nih_chestxray14_provider",
+      "url": "https://nihcc.app.box.com/v/ChestXray-NIHCC",
+      "checked_on": "2026-12-06",
+      "kind": "official_release",
+      "retrieval_status": "readable",
+      "note": "Official Box folder 36938765345; metadata file 219760887468 and original archive 219764235225."
+    },
+    {
+      "source_id": "nih_chestxray14_terms",
+      "url": "https://docs.cloud.google.com/healthcare-api/docs/resources/public-datasets/nih-chest",
+      "checked_on": "2026-12-06",
+      "kind": "official_distribution_documentation",
+      "retrieval_status": "readable",
+      "note": "Acknowledgment, provider link and CVPR citation required; this pilot used the original NIH distribution."
     }
   ],
   "datasets": [
@@ -424,7 +449,7 @@
         },
         {
           "field": "access",
-          "value": "Author README requires formal access request. Current BIMCV landing returned Page not found.",
+          "value": "Current official BIMCV landing lists the full dataset and a sample; formal access request is required for the full clinical dataset. Metadata-only availability has not been confirmed.",
           "source_ids": [
             "padchest_repository",
             "padchest_landing"
@@ -432,15 +457,34 @@
         },
         {
           "field": "agreement",
-          "value": "Indexed official research-use terms prohibit redistribution and require separate approval for nonacademic use; live effective agreement could not be retrieved.",
+          "value": "Live official research-use agreement permits research use, prohibits redistribution and sharing download links outside the organization, and requires separate approval for non-academic use. It also contains a broad restriction on modifying/creating derivatives; compatibility of a derived cohort manifest and preprocessing needs confirmation.",
           "source_ids": [
             "padchest_agreement"
+          ]
+        },
+        {
+          "field": "manual_reference_counts",
+          "value": {
+            "original_padchest": {
+              "total_studies": 109931,
+              "manually_annotated_reports": 27593,
+              "images_from_manually_annotated_reports": 39039
+            },
+            "chexzero_published_manual_evaluation_images": 39053,
+            "difference_in_reported_image_counts": 14,
+            "resolution_status": "unresolved; exact release, filters, labels and image identifiers must be reconciled before cohort freeze"
+          },
+          "source_ids": [
+            "padchest_methods",
+            "padchest_chexzero_paper"
           ],
-          "evidence_type": "indexed_not_live_verified"
+          "evidence_type": "reported_primary_source_counts"
         }
       ],
       "gaps": [
-        "Resolve working access route and current effective agreement; no agreement was accepted.",
+        "Submit a formal access request and confirm the effective agreement; no agreement was accepted.",
+        "Ask whether the metadata CSV can be reviewed before image archives and clarify whether a derived cohort manifest/preprocessing is permitted under the derivative-work clause.",
+        "Confirm the authorized organization/location for any local or remote GPU processing; the agreement reviewed does not prescribe a scheduler or HPC.",
         "Verify exact physical release, labels and ontology; reconcile primary-source count differences.",
         "Define a patient-grouped cohort and freeze Physician versus RNN label-source policy.",
         "Do not equate unmentioned terms, differential diagnoses or report Normal with cross-dataset binary disease absence."

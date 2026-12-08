@@ -1,0 +1,23 @@
+{
+  "variant": "Arithmetic mean of 10 official binary cosine-softmax scores is the frozen reference",
+  "alternatives": [
+    "Median of member scores",
+    "Sigmoid of mean member log odds, clipping 1e-6"
+  ],
+  "evaluation_archives": [
+    "archive-005",
+    "archive-006",
+    "archive-007"
+  ],
+  "exclude": [
+    "archive-001",
+    "archive-002",
+    "archive-003",
+    "archive-004"
+  ],
+  "replicates": 2000,
+  "seed": 260517,
+  "confidence": 0.995,
+  "multiplicity": "Bonferroni over 2 constructions × 5 labels in each endpoint family",
+  "scope": "Prospectively specified construction contrast on previously scored NIH data, excludes patients from earlier prompt-development/holdout/control archives."
+}

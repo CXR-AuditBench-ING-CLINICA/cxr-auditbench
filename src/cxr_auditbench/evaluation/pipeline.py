@@ -12,7 +12,16 @@ import yaml
 from ..registry import StrictSafeLoader
 from ._validation import declared_name, explicit_boolean, finite_number, positive_integer
 from .classification import MAX_CALIBRATION_BINS, summarize_binary
+from .benchmark import _image_source_identity
 from .comparisons import summarize_external_gap, summarize_paired_shift, summarize_subgroups
+from .diagnostics import summarize_logistic_calibration, summarize_uncertainty_error
+from .external_uncertainty import bootstrap_external_auroc_gap
+from .integrated import load_supplement, macro_auc, supplemental_suites, verify_registered_run, whole_patient_interval
+from .readiness import (
+    aggregate_domain_intervals, joint_multilabel_support, missing_reference_auc_bounds,
+    patient_weighted_auc, selective_cluster_intervals,
+)
+from .replay_cache import verify_prediction_replay
 from .reproducibility import MAX_MANIFEST_BYTES, _artifact, _identity, _json, _studies, compare_engineering_runs
 from .selective_prediction import summarize_selective_binary
 from .uncertainty import bootstrap_binary
@@ -87,6 +96,13 @@ def _validate_protocol(protocol):
     _require(isinstance(thresholds, dict) and set(thresholds) == set(labels), "One decision threshold per native label is required.")
     for value in thresholds.values():
         finite_number(value, "decision threshold")
+    for field in ("max_risk", "min_coverage"):
+        if field in selective:
+            values = selective[field]
+            _require(isinstance(values, dict) and set(values) == set(labels), "One operating point per label is required.")
+            for value in values.values():
+                number = finite_number(value, field)
+                _require(0 <= number <= 1 and (field != "min_coverage" or number > 0), "Operating point outside the supported range.")
     for section in (selective, protocol["support"]):
         positive_integer(section.get("min_samples"), "min_samples", minimum=2)
         positive_integer(section.get("min_class_count"), "min_class_count")
@@ -134,7 +150,7 @@ def _validate_protocol(protocol):
             "external_generalization": {"egg", "wsp"},
             "calibration": {"brier", "ece"}, "selective_prediction": {"aurc"}, "subgroup": {"spr"},
             "shortcuts_counterfactuals": {"paired_comparison"}, "acquisition_robustness": {"paired_comparison"},
-            "reproducibility": {"rpd_median_absolute_drift", "max_absolute_drift"},
+            "reproducibility": {"rpd_median_absolute_drift", "p95_absolute_drift", "max_absolute_drift"},
         }
         for transform, item in transforms.items():
             target = "shortcuts_counterfactuals" if item["kind"] == "shortcuts" else "acquisition_robustness"
@@ -145,6 +161,38 @@ def _validate_protocol(protocol):
         passing, warning = finite_number(rule["pass"], "pass threshold"), finite_number(rule["warn"], "warn threshold")
         explicit_boolean(rule["use_confidence_bound"], "use_confidence_bound")
         _require(passing >= warning if rule["direction"] == "higher_is_better" else passing <= warning, "Decision-rule thresholds have inconsistent ordering.")
+    if "integration" in protocol:
+        integration = protocol["integration"]
+        _require(isinstance(integration, dict), "Integrated evaluation requires a frozen evidence contract.")
+        required = {"registry_root", "registry_sha256", "manifest_sha256_by_role"}
+        optional = {"supplement", "external_design", "replay_tolerance"}
+        _require(required <= integration.keys() <= required | optional, "Unsupported integrated evaluation fields.")
+        declared_name(integration["registry_root"], "registry root")
+        digests = integration["manifest_sha256_by_role"]
+        _require(isinstance(digests, dict) and "primary" in digests, "An independently obtained run digest is required.")
+        roles = {"primary"}
+        if external and protocol.get("reference_run") is not None and protocol.get("label_maps_reviewed") is True:
+            roles.update({"reference", *("external:" + name for name in external)})
+        roles.update("paired:" + name for name in transforms)
+        roles.update("repeat:" + str(i) for i in range(len(repeats)))
+        if "subgroup_metadata" in protocol:
+            roles.add("subgroup_metadata")
+        _require(set(digests) == roles and all(isinstance(v, str) and re.fullmatch("[a-f0-9]{64}", v)
+                   for v in [integration["registry_sha256"], *digests.values()]), "Invalid independent artifact identities.")
+        if "supplement" in integration:
+            supplement = integration["supplement"]
+            _require(isinstance(supplement, dict) and set(supplement) == {"path", "sha256"}
+                     and isinstance(supplement["sha256"], str) and re.fullmatch("[a-f0-9]{64}", supplement["sha256"]),
+                     "A supplemental file and its approved digest are required.")
+            declared_name(supplement["path"], "supplemental path")
+        if "external_design" in integration:
+            design = integration["external_design"]
+            _require(isinstance(design, dict) and set(design) == set(external)
+                     and all(x in ("paired_clusters", "independent_clusters") for x in design.values())
+                     and bootstrap["iterations"] >= 2000, "Require an explicit resampling design per site and at least 2,000 draws.")
+        if "replay_tolerance" in integration:
+            _require(len(repeats) >= 4 and finite_number(integration["replay_tolerance"], "replay tolerance") >= 0,
+                     "Replay requires a reference and three repetitions with a nonnegative tolerance.")
     # Reject unsupported YAML objects, nonfinite nested metadata and aliases with cycles.
     json.dumps(protocol, allow_nan=False)
 
@@ -192,13 +240,16 @@ def _location(base, value):
     return path if path.is_absolute() else base / path
 
 
-def _load_run(directory, protocol):
+def _load_run(directory, protocol, *, expected_sha256=None):
     directory = Path(directory)
     path = directory / "run-manifest.json"
     _require(path.is_file() and not path.is_symlink(), "A required completed engineering run is unavailable.")
     with path.open("rb") as stream:
         snapshot = stream.read(MAX_MANIFEST_BYTES + 1)
     _require(len(snapshot) <= MAX_MANIFEST_BYTES, "A run manifest exceeds its supported size.")
+    digest = hashlib.sha256(snapshot).hexdigest()
+    _require(expected_sha256 is None or digest == expected_sha256,
+             "Run manifest differs from the independently approved snapshot.")
     manifest = _json(snapshot)
     _require(isinstance(manifest, dict), "Invalid engineering run manifest.")
     _identity(manifest)
@@ -207,13 +258,14 @@ def _load_run(directory, protocol):
     if "probabilities" not in manifest["model"] and manifest["model"].get("registry_id") == "chexzero":
         probability_contract = True
     _require(type(probability_contract) is bool and probability_contract == protocol["probabilities"], "The run and analysis probability contracts differ.")
-    _artifact(directory, manifest, "image-predictions.jsonl")
+    images = _artifact(directory, manifest, "image-predictions.jsonl")
     study = _artifact(directory, manifest, "study-predictions.jsonl")
     predictions, metadata = _studies(study, manifest)
+    source_identity = _image_source_identity(images, manifest, metadata, predictions) if expected_sha256 else None
     cases = sorted(predictions)
     return {
-        "manifest": manifest, "manifest_sha256": hashlib.sha256(snapshot).hexdigest(),
-        "predictions": predictions, "metadata": metadata, "cases": cases,
+        "manifest": manifest, "manifest_sha256": digest,
+        "predictions": predictions, "metadata": metadata, "cases": cases, "source_identity": source_identity,
         "groups": [metadata[case][0] for case in cases],
         "labels": {label: [metadata[case][2][label] for case in cases] for label in protocol["labels"]},
         "scores": {label: [predictions[case][label] for case in cases] for label in protocol["labels"]},
@@ -268,7 +320,7 @@ def _entry(protocol, dimension, metric, label, estimate, n, *, interval=None, ra
     }
 
 
-def analyze_run(run_dir: Path, protocol_path: Path, output_dir: Path) -> dict:
+def analyze_run(run_dir: Path, protocol_path: Path, output_dir: Path, *, approved_protocol_sha256=None) -> dict:
     """Manually analyze supplied completed runs; never invoke a model or image reader."""
     try:
         from ..reporting.audit_card import build_audit_card, write_audit_card
@@ -276,17 +328,91 @@ def analyze_run(run_dir: Path, protocol_path: Path, output_dir: Path) -> dict:
         protocol, snapshot = _read_protocol(protocol_path)
         _require(not Path(output_dir).exists() and not Path(output_dir).is_symlink(), "Analysis output already exists; choose a new directory.")
         base = Path(protocol_path).parent
-        run = _load_run(run_dir, protocol)
+        integration = protocol.get("integration")
+        protocol_digest = hashlib.sha256(snapshot).hexdigest()
+        if integration is not None or approved_protocol_sha256 is not None:
+            _require(protocol_digest == approved_protocol_sha256,
+                     "The analysis protocol differs from its independently approved SHA-256.")
+        anchors = integration["manifest_sha256_by_role"] if integration else {}
+
+        def load_role(directory, role):
+            if not integration:
+                return _load_run(directory, protocol)
+            selected = _load_run(directory, protocol, expected_sha256=anchors[role])
+            try:
+                selected["eligibility"] = verify_registered_run(
+                    _location(base, integration["registry_root"]), integration["registry_sha256"], selected,
+                )
+            except ValueError as exc:
+                raise AnalysisError("The selected run failed approved registry validation.") from exc
+            return selected
+
+        run = load_role(run_dir, "primary")
         baseline = _baseline(run, protocol)
         metrics = {"schema_version": "offline-analysis-0.1.0", "status": "complete", "baseline": baseline, "uncertainty": {}, "selective_prediction": {}, "external_generalization": {}, "subgroup": {}, "paired": {}}
         evidence = []
         provenance = {"schema_version": "analysis-provenance-0.1.0", "protocol_sha256": hashlib.sha256(snapshot).hexdigest(), "input_manifests": [{"role": "primary", "sha256": run["manifest_sha256"]}], "metadata_sha256": None}
+        if integration:
+            provenance["integrated_evidence"] = {
+                "registry_sha256": integration["registry_sha256"], "run_manifest_bindings": anchors,
+                "primary_eligibility": run["eligibility"],
+                "authentication_scope": "Digest assertions depend on independent acquisition and custody.",
+            }
+            metrics["macro_discrimination"] = macro_auc(run, protocol["bootstrap"])
+            metrics["joint_reference_support"] = joint_multilabel_support(run["labels"], run["groups"])
         for label in protocol["labels"]:
             labels, scores = run["labels"][label], run["scores"][label]
             uncertainty = bootstrap_binary(labels, scores, run["groups"], probabilities=protocol["probabilities"], bins=protocol["calibration"]["bins"], **protocol["bootstrap"])
             metrics["uncertainty"][label] = uncertainty
             threshold = protocol["selective"]["decision_thresholds"][label]
-            selective = summarize_selective_binary(labels, scores, [abs(score - threshold) for score in scores], decision_threshold=threshold, min_samples=protocol["selective"]["min_samples"], min_class_count=protocol["selective"]["min_class_count"])
+            selective_policy = protocol["selective"]
+            distances = [abs(score - threshold) for score in scores]
+            selective = summarize_selective_binary(
+                labels, scores, distances, decision_threshold=threshold,
+                min_samples=selective_policy["min_samples"], min_class_count=selective_policy["min_class_count"],
+                max_risk=selective_policy.get("max_risk", {}).get(label),
+                min_coverage=selective_policy.get("min_coverage", {}).get(label),
+            )
+            if labels:
+                selective["uncertainty_error_discrimination"] = summarize_uncertainty_error(
+                    labels, scores, [-distance for distance in distances], decision_threshold=threshold,
+                )
+            if protocol["probabilities"]:
+                baseline[label]["logistic_calibration"] = summarize_logistic_calibration(
+                    labels, scores, min_class_count=protocol["support"]["min_class_count"],
+                )
+            if integration:
+                for metric in ("auroc", "average_precision"):
+                    interval = uncertainty["intervals"][metric]
+                    evidence.append(_entry(protocol, "discrimination", metric, label,
+                                           interval["estimate"] if interval["status"] == "estimated" else None,
+                                           len(labels), interval=interval))
+                baseline[label]["patient_weighted_auroc_sensitivity"] = patient_weighted_auc(labels, scores, run["groups"])
+                if "max_risk" in selective_policy or "min_coverage" in selective_policy:
+                    bootstrap = protocol["bootstrap"]
+                    selective["operating_point_intervals"] = selective_cluster_intervals(
+                        labels, scores, distances, run["groups"], threshold=threshold,
+                        max_risk=selective_policy.get("max_risk", {}).get(label),
+                        min_coverage=selective_policy.get("min_coverage", {}).get(label),
+                        min_studies=selective_policy["min_samples"], min_class_studies=selective_policy["min_class_count"],
+                        iterations=bootstrap["iterations"], seed=bootstrap["seed"],
+                        min_class_patients=bootstrap["min_class_groups"], min_usable_fraction=bootstrap["min_usable_fraction"],
+                    )
+                distance = distances
+                def selective_draw(indices):
+                    sample = summarize_selective_binary(
+                        [labels[i] for i in indices], [scores[i] for i in indices],
+                        [distance[i] for i in indices], decision_threshold=threshold,
+                        min_samples=selective_policy["min_samples"], min_class_count=selective_policy["min_class_count"],
+                    )
+                    return sample["aurc"]
+                selective["aurc_cluster_interval"] = whole_patient_interval(
+                    run["groups"], selective_draw, labels=labels, **protocol["bootstrap"])
+                if "uncertainty_error_discrimination" in selective:
+                    item = selective["uncertainty_error_discrimination"]
+                    evidence.append(_entry(protocol, "predictive_uncertainty", "error_auroc", label,
+                                           item["auroc"], item["n"],
+                                           rationale="Descriptive error ranking by distance to the declared decision threshold."))
             metrics["selective_prediction"][label] = selective
             for metric in ("brier", "ece"):
                 dimension = "calibration" if metric in ("brier", "ece") else "external_generalization"
@@ -300,18 +426,47 @@ def analyze_run(run_dir: Path, protocol_path: Path, output_dir: Path) -> dict:
         external_paths = protocol.get("external_runs", {})
         external_ready = bool(external_paths) and protocol.get("reference_run") is not None and protocol.get("label_maps_reviewed") is True
         if external_ready:
-            reference = _load_run(_location(base, protocol["reference_run"]), protocol)
+            reference = load_role(_location(base, protocol["reference_run"]), "reference")
             _same_model(run, reference)
             reference_metrics = _baseline(reference, protocol)
-            sites = {}
+            sites, external_inputs = {}, {}
             provenance["input_manifests"].append({"role": "reference", "sha256": reference["manifest_sha256"]})
             for name, directory in external_paths.items():
-                site = _load_run(_location(base, directory), protocol)
+                site = load_role(_location(base, directory), "external:" + name)
+                external_inputs[name] = site
                 _same_model(reference, site)
                 sites[name] = _baseline(site, protocol)
                 provenance["input_manifests"].append({"role": "external:" + name, "sha256": site["manifest_sha256"]})
             for label in protocol["labels"]:
                 result = summarize_external_gap(reference_metrics[label], {name: value[label] for name, value in sites.items()}, metric="auroc", higher_is_better=True, **protocol["support"])
+                if integration and "external_design" in integration:
+                    result["cluster_intervals"] = {}
+                    for name, design in integration["external_design"].items():
+                        external_run = external_inputs[name]
+                        policy = protocol["bootstrap"]
+                        def cohort(item):
+                            return item["labels"][label], item["scores"][label], item["groups"]
+                        result["cluster_intervals"][name] = bootstrap_external_auroc_gap(
+                            cohort(reference), cohort(external_run), design=design, seed=policy["seed"],
+                            iterations=policy["iterations"], min_class_patients=policy["min_class_groups"],
+                            min_usable_fraction=policy["min_usable_fraction"],
+                        )
+                    design_values = set(integration["external_design"].values())
+                    if len(design_values) == 1:
+                        aggregate_inputs = {"@reference": cohort(reference)}
+                        aggregate_inputs.update({name: cohort(site) for name, site in external_inputs.items()})
+                        result["domain_aggregate_intervals"] = {
+                            weighting: aggregate_domain_intervals(
+                                aggregate_inputs, reference="@reference",
+                                design="matched" if "paired_clusters" in design_values else "independent",
+                                weighting=weighting, iterations=policy["iterations"], seed=policy["seed"],
+                                min_class_patients=policy["min_class_groups"],
+                                min_usable_fraction=policy["min_usable_fraction"],
+                            ) for weighting in ("study","patient")
+                        }
+                    else:
+                        result["domain_aggregate_intervals"] = {"status":"insufficient_evidence",
+                            "reason":"mixed_dependence_requires_a_frozen_joint_sampling_design"}
                 metrics["external_generalization"][label] = result
                 gaps = [item["egg"] for item in result["sites"].values() if item["egg"] is not None]
                 complete = result["status"] == "descriptive"
@@ -326,9 +481,30 @@ def analyze_run(run_dir: Path, protocol_path: Path, output_dir: Path) -> dict:
         metadata = protocol.get("subgroup_metadata")
         if metadata is not None:
             masks, metadata_hash = _metadata(_location(base, metadata["path"]), metadata["allowed_values"], run["cases"])
+            _require(not integration or metadata_hash == anchors["subgroup_metadata"],
+                     "Subgroup metadata differs from its independently approved snapshot.")
             provenance["metadata_sha256"] = metadata_hash
             for label in protocol["labels"]:
                 result = summarize_subgroups(run["labels"][label], run["scores"][label], masks, metric="auroc", higher_is_better=True, min_group_size=protocol["support"]["min_samples"], min_class_count=protocol["support"]["min_class_count"])
+                if integration:
+                    labels, scores = run["labels"][label], run["scores"][label]
+                    cluster_policy = protocol["bootstrap"]
+                    subgroup_policy = protocol["support"]
+                    def subgroup_draw(indices, metric):
+                        sample = summarize_subgroups(
+                            [labels[i] for i in indices], [scores[i] for i in indices],
+                            {name: [mask[i] for i in indices] for name, mask in masks.items()},
+                            metric="auroc", higher_is_better=True, min_group_size=subgroup_policy["min_samples"],
+                            min_class_count=subgroup_policy["min_class_count"],
+                        )
+                        return (sample["spr"] if metric == "spr" else min(group["q"] for group in sample["groups"].values())) if sample["status"] == "descriptive" else None
+                    result["cluster_intervals"] = {
+                        metric: whole_patient_interval(
+                            run["groups"], lambda indices: subgroup_draw(indices, metric),
+                            labels=labels, **cluster_policy,
+                        ) for metric in ("spr", "worst_group_auroc")
+                    }
+                    result["worst_group_auroc"] = min(group["q"] for group in result["groups"].values()) if result["status"] == "descriptive" else None
                 metrics["subgroup"][label] = result
                 evidence.append(_entry(protocol, "subgroup", "spr", label, result["spr"], len(run["cases"])))
         else:
@@ -337,16 +513,31 @@ def analyze_run(run_dir: Path, protocol_path: Path, output_dir: Path) -> dict:
                 evidence.append(_entry(protocol, "subgroup", "spr", label, None, len(run["cases"]), rationale="Prespecified subgroup metadata was not supplied."))
 
         covered = set()
+        intervention_predictions = {}
         for name, item in protocol.get("paired_runs", {}).items():
             dimension = "shortcuts_counterfactuals" if item["kind"] == "shortcuts" else "acquisition_robustness"
             covered.add(dimension)
-            transformed = _load_run(_location(base, item["run_dir"]), protocol)
+            transformed = load_role(_location(base, item["run_dir"]), "paired:" + name)
             _same_model(run, transformed)
             _require(set(run["metadata"]) == set(transformed["metadata"]) and all(run["metadata"][case][0] == transformed["metadata"][case][0] and run["metadata"][case][2] == transformed["metadata"][case][2] for case in run["cases"]), "Paired runs must have identical case sets, grouping and references.")
             provenance["input_manifests"].append({"role": "paired:" + name, "sha256": transformed["manifest_sha256"]})
+            if integration:
+                _require(run["source_identity"] == transformed["source_identity"],
+                         "Paired runs differ in original image identity, projection or reference.")
+            if item["validated"]:
+                intervention_predictions[name] = transformed["predictions"]
             metrics["paired"][name] = {}
             for label in protocol["labels"]:
                 result = summarize_paired_shift(run["labels"][label], run["scores"][label], transformed["scores"][label], decision_threshold=protocol["selective"]["decision_thresholds"][label], metric=protocol["paired"]["metric"], higher_is_better=True, epsilon=protocol["paired"]["epsilon"], transformation_id=name, transformation_validated=item["validated"], preserves_target=item["preserves_target"], **protocol["support"])
+                if integration and item["validated"] and item["preserves_target"]:
+                    labels, before, after = run["labels"][label], run["scores"][label], transformed["scores"][label]
+                    def shifted(indices):
+                        y = [labels[i] for i in indices]
+                        a = summarize_binary(y, [before[i] for i in indices])["auroc"]
+                        b = summarize_binary(y, [after[i] for i in indices])["auroc"]
+                        return a - b if a is not None and b is not None else None
+                    result["paired_auroc_gap_interval"] = whole_patient_interval(
+                        run["groups"], shifted, labels=labels, **protocol["bootstrap"])
                 metrics["paired"][name][label] = result
                 for metric in ("sri", "ccr"):
                     evidence.append(_entry(protocol, dimension, metric + "@" + name, label, result[metric], len(run["cases"]), rationale="Caller-declared paired intervention validity and target preservation; no causal shortcut claim."))
@@ -357,21 +548,79 @@ def analyze_run(run_dir: Path, protocol_path: Path, output_dir: Path) -> dict:
 
         repeats = [_location(base, directory) for directory in protocol.get("repeat_runs", [])]
         if repeats:
-            repeated = compare_engineering_runs(repeats)
-            first_repeat = _load_run(repeats[0], protocol)
+            first_repeat = load_role(repeats[0], "repeat:0")
+            if integration:
+                for ordinal, directory in enumerate(repeats[1:], 1):
+                    load_role(directory, "repeat:" + str(ordinal))
+            if integration and "replay_tolerance" in integration:
+                repeated = verify_prediction_replay(repeats, expected_reference_sha256=anchors["repeat:0"],
+                                                    tolerable_absolute_drift=integration["replay_tolerance"])
+            else:
+                repeated = compare_engineering_runs(repeats)
+            if integration:
+                _require(all(anchors["repeat:" + str(m["run_index"])] == m["manifest_sha256"]
+                             for m in repeated["runtime_manifest"]), "Replay manifest changed during verification.")
             _same_model(run, first_repeat)
             _require(repeated["runtime_manifest"][0]["manifest_sha256"] == first_repeat["manifest_sha256"], "A repeat manifest changed during analysis.")
             metrics["reproducibility"] = repeated
             for manifest in repeated["runtime_manifest"]:
                 provenance["input_manifests"].append({"role": "repeat:" + str(manifest["run_index"]), "sha256": manifest["manifest_sha256"]})
-            for metric in ("rpd_median_absolute_drift", "max_absolute_drift"):
-                value = max(item[metric] for item in repeated["comparisons"])
-                evidence.append(_entry(protocol, "reproducibility", metric, "all", value, repeated["n_studies"], rationale="Maximum across repeat comparisons to the first listed run; RPD aggregates each comparison's median absolute score drift. No uncertainty interval was estimated."))
+            for metric in ("rpd_median_absolute_drift", "p95_absolute_drift", "max_absolute_drift"):
+                value = repeated["aggregate"][metric]
+                rationale = (
+                    "Median absolute score drift pooled across study-label pairs and all declared repeats against the first run."
+                    if metric == "rpd_median_absolute_drift"
+                    else ("95th percentile" if metric == "p95_absolute_drift" else "Maximum")
+                    + " absolute score drift across study-label pairs and all declared repeats against the first run."
+                )
+                evidence.append(_entry(protocol, "reproducibility", metric, "all", value, repeated["n_studies"], rationale=rationale + " No uncertainty interval was estimated."))
         else:
             metrics["reproducibility"] = {"status": "insufficient_evidence", "reason": "completed_repeat_runs_not_supplied_or_unavailable"}
-            for metric in ("rpd_median_absolute_drift", "max_absolute_drift"):
+            for metric in ("rpd_median_absolute_drift", "p95_absolute_drift", "max_absolute_drift"):
                 evidence.append(_entry(protocol, "reproducibility", metric, "all", None, len(run["cases"]), rationale="At least two available completed controlled-repeat runs were not supplied."))
 
+        if integration:
+            supplemental = integration.get("supplement")
+            if supplemental:
+                data = load_supplement(_location(base, supplemental["path"]), supplemental["sha256"])
+                metrics["task_specific"] = supplemental_suites(run, data, intervention_predictions)
+                provenance["integrated_evidence"]["supplement_sha256"] = supplemental["sha256"]
+                if "reference_label_quality" in metrics["task_specific"]:
+                    exclusions = metrics["task_specific"]["reference_label_quality"]["excluded_cases"]
+                    metrics["missing_reference_sensitivity"] = {
+                        label: missing_reference_auc_bounds(run["labels"][label], run["scores"][label],
+                                                           unscored_studies=exclusions)
+                        for label in protocol["labels"]
+                    }
+            else:
+                metrics["task_specific"] = {}
+            for dimension, names in {
+                "ood": ("auroc_ood", "auprc_ood_ap", "fpr_at_95_tpr"),
+                "reference_label_quality": ("excluded_cases",),
+                "spatial": ("box_iou", "dice", "iou", "hd95"),
+                "attribution": ("mass_in_roi", "repeat_cosine", "randomization_cosine"),
+                "otri": ("otri",),
+            }.items():
+                record = metrics["task_specific"].get(dimension, {"status": "insufficient_evidence"})
+                for metric in names:
+                    row = record.get("metrics", {}).get(metric, {})
+                    estimate = row.get("estimate", record.get(metric))
+                    if dimension == "otri" and record.get("status") != "insufficient_evidence":
+                        for intervention, value in record.items():
+                            evidence.append(_entry(protocol, dimension, metric + "@" + intervention, "all",
+                                                   value["otri"], value["n_valid"]))
+                        continue
+                    item = _entry(protocol, dimension, metric, "all", estimate,
+                                  row.get("n_available", len(run["cases"])))
+                    item["applicable"] = record.get("status") != "not_applicable"
+                    evidence.append(item)
+            evidence.append(_entry(protocol, "computational_efficiency", "runtime_seconds", "all",
+                                   run["manifest"]["runtime_seconds"], len(run["cases"])))
+            metrics["computational_efficiency"] = {
+                "runtime_seconds": run["manifest"]["runtime_seconds"],
+                "telemetry": run["manifest"].get("resource_usage"),
+                "semantics": "wall-clock inference runner and available process telemetry",
+            }
         meta = {"model_id": run["manifest"]["model"]["registry_id"], "dataset_id": run["manifest"]["dataset"]["registry_id"], "benchmark_version": protocol["benchmark_version"], "protocol_sha256": provenance["protocol_sha256"], "claim_scope": "Development-engineering analysis of supplied prediction artifacts; no clinical safety, fairness or independent external-validity conclusion."}
         card = build_audit_card(meta, evidence)
         output = _new_directory(output_dir)

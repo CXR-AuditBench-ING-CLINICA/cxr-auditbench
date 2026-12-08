@@ -26,6 +26,7 @@ model:
   checkpoint_id: best_64_0.0001_original_16000_0.861.pt
   checkpoint_sha256: 8f5f2679d205476b2e8f8c5112d010008b85ee3d17286cf4d301e50857282006
   source_commit: 5c341db0fe0db2f663a2c136c7120a8b303f1d11
+  lineage_evidence_granularity: publication_family
   selection_basis: Explicit engineering candidate from the authors' public folder;
     no superiority claim or ensemble reproduction.
   preprocessing:

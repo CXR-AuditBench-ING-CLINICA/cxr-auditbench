@@ -1,0 +1,505 @@
+{
+  "models": {
+    "mimic_ch": {
+      "Atelectasis": {
+        "point_brier": 0.10953789021764491,
+        "prior_point_brier": 0.1095372517080715,
+        "fit_prevalence": 0.1299342105263158,
+        "summary": {
+          "fixed_brier": {
+            "interval": [
+              0.10208424016227483,
+              0.11807597604638975
+            ],
+            "bootstrap_sd": 0.004122967597741862
+          },
+          "refit_brier": {
+            "interval": [
+              0.1020765914372312,
+              0.11833022338492395
+            ],
+            "bootstrap_sd": 0.0041322487749591375
+          },
+          "fixed_brier_skill": {
+            "interval": [
+              0.007803228731230505,
+              0.019904164685147115
+            ],
+            "bootstrap_sd": 0.0031106601763591286
+          },
+          "refit_brier_skill": {
+            "interval": [
+              0.007439340596845601,
+              0.019547922819470816
+            ],
+            "bootstrap_sd": 0.003162383758191274
+          },
+          "intercept": {
+            "interval": [
+              -1.8951635168968282,
+              -1.6227663582750191
+            ],
+            "bootstrap_sd": 0.06903931266719258
+          },
+          "slope": {
+            "interval": [
+              0.20975109213110152,
+              0.333260101881046
+            ],
+            "bootstrap_sd": 0.03217186071535343
+          }
+        }
+      },
+      "Cardiomegaly": {
+        "point_brier": 0.042282930288720835,
+        "prior_point_brier": 0.042283693099082996,
+        "fit_prevalence": 0.03731496710526316,
+        "summary": {
+          "fixed_brier": {
+            "interval": [
+              0.03478080082389603,
+              0.05143172229805127
+            ],
+            "bootstrap_sd": 0.004262445855884943
+          },
+          "refit_brier": {
+            "interval": [
+              0.034835838055852185,
+              0.05146987787487834
+            ],
+            "bootstrap_sd": 0.004269537538309637
+          },
+          "fixed_brier_skill": {
+            "interval": [
+              0.001963694706401739,
+              0.007871493982244595
+            ],
+            "bootstrap_sd": 0.0014564811972811469
+          },
+          "refit_brier_skill": {
+            "interval": [
+              0.0005321871419701226,
+              0.007914964505034067
+            ],
+            "bootstrap_sd": 0.00185775981174542
+          },
+          "intercept": {
+            "interval": [
+              -3.4254082396327936,
+              -2.7826630410803923
+            ],
+            "bootstrap_sd": 0.1612617475660819
+          },
+          "slope": {
+            "interval": [
+              0.08283548309822782,
+              0.3879371686942315
+            ],
+            "bootstrap_sd": 0.07857444053284629
+          }
+        }
+      },
+      "Consolidation": {
+        "point_brier": 0.07176058141303403,
+        "prior_point_brier": 0.07176037548322328,
+        "fit_prevalence": 0.05859375,
+        "summary": {
+          "fixed_brier": {
+            "interval": [
+              0.06392483648597348,
+              0.07964046691259737
+            ],
+            "bootstrap_sd": 0.0040857909173681655
+          },
+          "refit_brier": {
+            "interval": [
+              0.06398912852259182,
+              0.07976910072055586
+            ],
+            "bootstrap_sd": 0.0040806157464298954
+          },
+          "fixed_brier_skill": {
+            "interval": [
+              0.008836038098056585,
+              0.015656503548916286
+            ],
+            "bootstrap_sd": 0.0017844031522075336
+          },
+          "refit_brier_skill": {
+            "interval": [
+              0.008494847536231235,
+              0.016527683180769078
+            ],
+            "bootstrap_sd": 0.0019809451780590276
+          },
+          "intercept": {
+            "interval": [
+              -2.255957211790305,
+              -1.7912866622460848
+            ],
+            "bootstrap_sd": 0.12023860423440641
+          },
+          "slope": {
+            "interval": [
+              0.20054830001947044,
+              0.3221502732800171
+            ],
+            "bootstrap_sd": 0.032072319088229786
+          }
+        }
+      },
+      "Edema": {
+        "point_brier": 0.03402477990657202,
+        "prior_point_brier": 0.034024630617490205,
+        "fit_prevalence": 0.036287006578947366,
+        "summary": {
+          "fixed_brier": {
+            "interval": [
+              0.02915571375032415,
+              0.03962743885887039
+            ],
+            "bootstrap_sd": 0.0026243115164998137
+          },
+          "refit_brier": {
+            "interval": [
+              0.029210508950702183,
+              0.03963188884584521
+            ],
+            "bootstrap_sd": 0.002628001128665259
+          },
+          "fixed_brier_skill": {
+            "interval": [
+              0.006994301516296439,
+              0.01891457149776255
+            ],
+            "bootstrap_sd": 0.0029977863739346446
+          },
+          "refit_brier_skill": {
+            "interval": [
+              0.005378276589766909,
+              0.018725002966055903
+            ],
+            "bootstrap_sd": 0.0033028047458573406
+          },
+          "intercept": {
+            "interval": [
+              -3.086744137066992,
+              -2.6255321068000796
+            ],
+            "bootstrap_sd": 0.1211726283748398
+          },
+          "slope": {
+            "interval": [
+              0.1737418108729994,
+              0.2850909554121753
+            ],
+            "bootstrap_sd": 0.028237588826143755
+          }
+        }
+      },
+      "Pleural Effusion": {
+        "point_brier": 0.13809109995141414,
+        "prior_point_brier": 0.13809049714491084,
+        "fit_prevalence": 0.17948190789473684,
+        "summary": {
+          "fixed_brier": {
+            "interval": [
+              0.12889822700346754,
+              0.1484062380981342
+            ],
+            "bootstrap_sd": 0.00494989654933486
+          },
+          "refit_brier": {
+            "interval": [
+              0.12920388006214817,
+              0.14851851190773852
+            ],
+            "bootstrap_sd": 0.004962836385380428
+          },
+          "fixed_brier_skill": {
+            "interval": [
+              0.0641514234298639,
+              0.09291908879848611
+            ],
+            "bootstrap_sd": 0.007503523392475756
+          },
+          "refit_brier_skill": {
+            "interval": [
+              0.06278030957365084,
+              0.09391389825098571
+            ],
+            "bootstrap_sd": 0.007784482383541847
+          },
+          "intercept": {
+            "interval": [
+              -1.4430032284644105,
+              -1.1855922655891153
+            ],
+            "bootstrap_sd": 0.06690137359958485
+          },
+          "slope": {
+            "interval": [
+              0.3257437301551772,
+              0.4203504386765922
+            ],
+            "bootstrap_sd": 0.024452615170306415
+          }
+        }
+      }
+    },
+    "mimic_nb": {
+      "Atelectasis": {
+        "point_brier": 0.11005598870558841,
+        "prior_point_brier": 0.11005592629221804,
+        "fit_prevalence": 0.1299342105263158,
+        "summary": {
+          "fixed_brier": {
+            "interval": [
+              0.10238267908839387,
+              0.11872306320382567
+            ],
+            "bootstrap_sd": 0.0041610353301046515
+          },
+          "refit_brier": {
+            "interval": [
+              0.10241785051534391,
+              0.11890609534151732
+            ],
+            "bootstrap_sd": 0.004171089597445059
+          },
+          "fixed_brier_skill": {
+            "interval": [
+              0.004366098951610606,
+              0.014068087409409093
+            ],
+            "bootstrap_sd": 0.002508892150398749
+          },
+          "refit_brier_skill": {
+            "interval": [
+              0.00386910406237633,
+              0.01396594614790598
+            ],
+            "bootstrap_sd": 0.0025548278196133077
+          },
+          "intercept": {
+            "interval": [
+              -2.0183169493948823,
+              -1.761988264484547
+            ],
+            "bootstrap_sd": 0.06426462058788986
+          },
+          "slope": {
+            "interval": [
+              0.11546104938027105,
+              0.21130533742003668
+            ],
+            "bootstrap_sd": 0.025266512833401606
+          }
+        }
+      },
+      "Cardiomegaly": {
+        "point_brier": 0.04216431254791356,
+        "prior_point_brier": 0.04216514829554601,
+        "fit_prevalence": 0.03731496710526316,
+        "summary": {
+          "fixed_brier": {
+            "interval": [
+              0.03471281631739747,
+              0.05128291255586732
+            ],
+            "bootstrap_sd": 0.0042242178249493655
+          },
+          "refit_brier": {
+            "interval": [
+              0.03474289774578208,
+              0.051299433564286054
+            ],
+            "bootstrap_sd": 0.004232228096560688
+          },
+          "fixed_brier_skill": {
+            "interval": [
+              0.0027368958548841136,
+              0.012725058775117043
+            ],
+            "bootstrap_sd": 0.002566025979581405
+          },
+          "refit_brier_skill": {
+            "interval": [
+              0.0015275228325819375,
+              0.012760056299905665
+            ],
+            "bootstrap_sd": 0.0029050654511700203
+          },
+          "intercept": {
+            "interval": [
+              -3.396961108258835,
+              -2.7810541493621392
+            ],
+            "bootstrap_sd": 0.1561848658853309
+          },
+          "slope": {
+            "interval": [
+              0.13365911136127315,
+              0.3704730853123104
+            ],
+            "bootstrap_sd": 0.060044169846889255
+          }
+        }
+      },
+      "Consolidation": {
+        "point_brier": 0.07206995467892371,
+        "prior_point_brier": 0.07206963628667704,
+        "fit_prevalence": 0.05859375,
+        "summary": {
+          "fixed_brier": {
+            "interval": [
+              0.06420359779919876,
+              0.08001864238524585
+            ],
+            "bootstrap_sd": 0.0041304759316091386
+          },
+          "refit_brier": {
+            "interval": [
+              0.0642358912481442,
+              0.08019794799079641
+            ],
+            "bootstrap_sd": 0.004127122465213869
+          },
+          "fixed_brier_skill": {
+            "interval": [
+              0.004631717270531968,
+              0.011252791526328331
+            ],
+            "bootstrap_sd": 0.0016775912212483848
+          },
+          "refit_brier_skill": {
+            "interval": [
+              0.004277200056372158,
+              0.011644290718430799
+            ],
+            "bootstrap_sd": 0.0018290962808982783
+          },
+          "intercept": {
+            "interval": [
+              -2.4899872442677426,
+              -2.0812277140551014
+            ],
+            "bootstrap_sd": 0.10308891433233239
+          },
+          "slope": {
+            "interval": [
+              0.10753753016281416,
+              0.2040482549977601
+            ],
+            "bootstrap_sd": 0.02450907773107642
+          }
+        }
+      },
+      "Edema": {
+        "point_brier": 0.03373948065222381,
+        "prior_point_brier": 0.033739219686056705,
+        "fit_prevalence": 0.036287006578947366,
+        "summary": {
+          "fixed_brier": {
+            "interval": [
+              0.02895231037665196,
+              0.03934502864081832
+            ],
+            "bootstrap_sd": 0.002594664597873985
+          },
+          "refit_brier": {
+            "interval": [
+              0.028985668188822204,
+              0.03939401010266279
+            ],
+            "bootstrap_sd": 0.0025972762661478593
+          },
+          "fixed_brier_skill": {
+            "interval": [
+              0.014209966439024104,
+              0.02743097187930377
+            ],
+            "bootstrap_sd": 0.003362768658120887
+          },
+          "refit_brier_skill": {
+            "interval": [
+              0.01229233368265425,
+              0.027208448571509232
+            ],
+            "bootstrap_sd": 0.003733857768543384
+          },
+          "intercept": {
+            "interval": [
+              -3.264010060761605,
+              -2.85737287482237
+            ],
+            "bootstrap_sd": 0.1086129938314219
+          },
+          "slope": {
+            "interval": [
+              0.31416011287553647,
+              0.4891351498753334
+            ],
+            "bootstrap_sd": 0.04420977391717513
+          }
+        }
+      },
+      "Pleural Effusion": {
+        "point_brier": 0.13940947246402058,
+        "prior_point_brier": 0.13940991825299476,
+        "fit_prevalence": 0.17948190789473684,
+        "summary": {
+          "fixed_brier": {
+            "interval": [
+              0.12955304017592134,
+              0.1503100131192319
+            ],
+            "bootstrap_sd": 0.005149202309544196
+          },
+          "refit_brier": {
+            "interval": [
+              0.12954098022988558,
+              0.15040297814526177
+            ],
+            "bootstrap_sd": 0.005165305762114682
+          },
+          "fixed_brier_skill": {
+            "interval": [
+              0.05531350386577372,
+              0.08319302648366747
+            ],
+            "bootstrap_sd": 0.007052032101274891
+          },
+          "refit_brier_skill": {
+            "interval": [
+              0.05501922829132737,
+              0.08389229794048984
+            ],
+            "bootstrap_sd": 0.007296756780366044
+          },
+          "intercept": {
+            "interval": [
+              -1.689004670110865,
+              -1.438490040572576
+            ],
+            "bootstrap_sd": 0.0648775429194049
+          },
+          "slope": {
+            "interval": [
+              0.2478761752163038,
+              0.32991005469856344
+            ],
+            "bootstrap_sd": 0.021154707207058022
+          }
+        }
+      }
+    }
+  },
+  "fit_patients": 1116,
+  "evaluation_patients": 1676,
+  "fit_seed": 260301,
+  "evaluation_seed": 260303,
+  "replicates": 1000,
+  "prior_result_sha256": "47904080d415743fe4dd588f4e000acfde6d96be8d66ff7ff8ee3fd480957a73",
+  "scope": "Weak NIH reference, fixed patient-disjoint split. Fixed analysis resamples evaluation only; joint analysis independently resamples both partitions and refits Platt plus the fit-prevalence comparator."
+}

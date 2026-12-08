@@ -26,9 +26,10 @@ class HPCPreparationTests(unittest.TestCase):
         self.profile_path = self.root / "synthetic-profile.yaml"
         self.destination = self.root / "bundle"
         self.profile = {
-            "schema_version": "hpc-profile-0.1.0", "status": "ready",
+            "schema_version": "hpc-profile-0.2.0", "status": "ready",
             "scheduler": "bash", "name": "cxr-synthetic",
             "device": "cuda:0", "repeats": 3,
+            "approved_protocol_sha256": "a" * 64,
             "paths": {
                 "project_root": "/workspace/cxr-auditbench",
                 "python": "/workspace/cxr-auditbench/.venv/bin/python",

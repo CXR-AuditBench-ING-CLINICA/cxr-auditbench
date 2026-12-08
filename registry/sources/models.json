@@ -1,6 +1,6 @@
 {
   "schema_version": "0.1.0",
-  "checked_on": "2026-11-09",
+  "checked_on": "2026-11-10",
   "scope": "documentation_review_only",
   "weights_downloaded": false,
   "inference_executed": false,
@@ -8,6 +8,7 @@
     {"source_id": "cz-paper", "url": "https://www.nature.com/articles/s41551-022-00936-9", "type": "primary_publication", "checked_on": "2026-11-09", "access_note": "Publisher-indexed methods retrieved; direct open redirected to unavailable identity endpoint."},
     {"source_id": "cz-readme", "url": "https://github.com/rajpurkarlab/CheXzero/blob/5c341db0fe0db2f663a2c136c7120a8b303f1d11/README.md", "type": "official_repository_file", "checked_on": "2026-11-09", "blob_sha": "e48ce1a94d35ff54c69eae14054459bafc07330f"},
     {"source_id": "cz-inference", "url": "https://github.com/rajpurkarlab/CheXzero/blob/5c341db0fe0db2f663a2c136c7120a8b303f1d11/zero_shot.py", "type": "official_repository_file", "checked_on": "2026-11-09"},
+    {"source_id": "cz-notebook", "url": "https://github.com/rajpurkarlab/CheXzero/blob/5c341db0fe0db2f663a2c136c7120a8b303f1d11/notebooks/zero_shot.ipynb", "type": "official_repository_file", "checked_on": "2026-11-30", "sha256": "fdc1a5a7819d0f9f8271e351d10264d5dd6fa5812f0f50ad8c4930bcf8f93ac4"},
     {"source_id": "cz-license", "url": "https://github.com/rajpurkarlab/CheXzero/blob/5c341db0fe0db2f663a2c136c7120a8b303f1d11/LICENSE", "type": "official_repository_license", "checked_on": "2026-11-09"},
     {"source_id": "mc-publication", "url": "https://aclanthology.org/2022.emnlp-main.256/", "type": "publisher_record", "checked_on": "2026-11-09"},
     {"source_id": "mc-paper", "url": "https://aclanthology.org/2022.emnlp-main.256.pdf", "type": "primary_publication", "checked_on": "2026-11-09"},
@@ -24,7 +25,16 @@
     {"source_id": "cxr-license", "url": "https://github.com/Soombit-ai/cxr-clip/blob/31188857cc5e892c22c731b176080eb5d4484cf2/LICENSE", "type": "official_repository_license", "checked_on": "2026-11-09", "blob_sha": "d495e7fe778147f34a7974d2aae8b408d80d62c5"},
     {"source_id": "cxr-evaluator", "url": "https://github.com/Soombit-ai/cxr-clip/blob/31188857cc5e892c22c731b176080eb5d4484cf2/cxrclip/evaluator.py", "type": "official_repository_file", "checked_on": "2026-11-09"},
     {"source_id": "cxr-transform", "url": "https://github.com/Soombit-ai/cxr-clip/blob/31188857cc5e892c22c731b176080eb5d4484cf2/configs/transform/default.yaml", "type": "official_repository_file", "checked_on": "2026-11-09"},
-    {"source_id": "cxr-eval-config", "url": "https://github.com/Soombit-ai/cxr-clip/blob/31188857cc5e892c22c731b176080eb5d4484cf2/configs/eval_clip.yaml", "type": "official_repository_file", "checked_on": "2026-11-09"}
+    {"source_id": "cxr-eval-config", "url": "https://github.com/Soombit-ai/cxr-clip/blob/31188857cc5e892c22c731b176080eb5d4484cf2/configs/eval_clip.yaml", "type": "official_repository_file", "checked_on": "2026-11-09"},
+    {"source_id": "cz-paper-pmc", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9792370/", "type": "primary_publication_full_text", "checked_on": "2026-11-10", "note": "Full-text source used to verify CheXzero PadChest evaluation and manual-label cohort size."},
+    {"source_id": "cz-data-process-pinned", "url": "https://github.com/rajpurkarlab/CheXzero/blob/5c341db0fe0db2f663a2c136c7120a8b303f1d11/data_process.py", "type": "official_repository_file_pinned", "checked_on": "2026-11-10", "note": "Pinned file recursively enumerates JPGs from the given directory."},
+    {"source_id": "cz-run-preprocess-pinned", "url": "https://github.com/rajpurkarlab/CheXzero/blob/5c341db0fe0db2f663a2c136c7120a8b303f1d11/run_preprocess.py", "type": "official_repository_file_pinned", "checked_on": "2026-11-10", "note": "Pinned MIMIC branch enumerates the supplied files directory without a visible split filter."},
+    {"source_id": "cz-padchest-preprocess-main", "url": "https://github.com/rajpurkarlab/CheXzero/blob/main/preprocess_padchest.py", "type": "official_repository_file_mutable_branch", "checked_on": "2026-11-10", "note": "Current main branch is not pinned to the evaluated checkpoint code revision; the script contains a hard-coded 2,978-row HDF5 shape, uses DataFrame.append, and references df_lab outside the scope where it is created."},
+    {"source_id": "xrv-paper-pmlr", "url": "https://proceedings.mlr.press/v172/cohen22a.html", "type": "primary_publication", "checked_on": "2026-11-10", "note": "TorchXRayVision library paper."},
+    {"source_id": "xrv-paper-arxiv", "url": "https://arxiv.org/abs/2111.00595", "type": "author_preprint_record", "checked_on": "2026-11-10", "related_publication_doi": "10.48550/arXiv.2111.00595"},
+    {"source_id": "xrv-models-pinned", "url": "https://github.com/mlmed/torchxrayvision/blob/be1cefcc4967c1143520070fb7d760dc3d485e07/torchxrayvision/models.py", "type": "official_repository_file_pinned", "checked_on": "2026-11-10", "note": "Maps mimic_ch and mimic_nb to named DenseNet121 checkpoints; includes 224-pixel input resolution and operating-threshold metadata."},
+    {"source_id": "xrv-training-pinned", "url": "https://github.com/mlmed/torchxrayvision/blob/be1cefcc4967c1143520070fb7d760dc3d485e07/scripts/train_model.py", "type": "official_repository_file_pinned", "checked_on": "2026-11-10", "note": "Training source evidence only; the downloaded candidate checkpoint has not been mapped to a run manifest or patient IDs."},
+    {"source_id": "xrv-cross-domain-paper", "url": "https://proceedings.mlr.press/v121/cohen20a/cohen20a.pdf", "type": "primary_publication", "checked_on": "2026-11-10", "note": "Reports cross-domain comparisons including MIMIC-trained models and PadChest; do not equate its multi-seed means with a single released checkpoint."}
   ],
   "models": [
     {
@@ -54,6 +64,41 @@
         "Model-initialization CLIP data provenance must be recorded.",
         "No binary or environment compatibility check performed.",
         "New datasets not documented here remain UNKNOWN rather than automatically eligible."
+      ]
+    },
+    {
+      "model_id": "chexzero_published_ensemble_10",
+      "review_status": "member_names_and_aggregation_documented_binary_assets_unverified",
+      "publication_doi": "10.1038/s41551-022-00936-9",
+      "official_repository": "https://github.com/rajpurkarlab/CheXzero",
+      "reviewed_code_commit": "5c341db0fe0db2f663a2c136c7120a8b303f1d11",
+      "checkpoint_candidates": [
+        {"artifact_name": "best_128_0.0002_original_15000_0.859.pt", "advertised_location": "https://drive.google.com/drive/folders/1makFLiEMbSleYltaRxw81aBhEDMpVwno", "artifact_sha256": null, "binary_access_verified": false, "source_ids": ["cz-readme", "cz-notebook"]},
+        {"artifact_name": "best_128_0.0002_original_8000_0.857.pt", "advertised_location": "https://drive.google.com/drive/folders/1makFLiEMbSleYltaRxw81aBhEDMpVwno", "artifact_sha256": null, "binary_access_verified": false, "source_ids": ["cz-readme", "cz-notebook"]},
+        {"artifact_name": "best_128_5e-05_original_22000_0.855.pt", "advertised_location": "https://drive.google.com/drive/folders/1makFLiEMbSleYltaRxw81aBhEDMpVwno", "artifact_sha256": null, "binary_access_verified": false, "source_ids": ["cz-readme", "cz-notebook"]},
+        {"artifact_name": "best_64_0.0001_original_16000_0.861.pt", "advertised_location": "https://drive.google.com/drive/folders/1makFLiEMbSleYltaRxw81aBhEDMpVwno", "artifact_sha256": null, "binary_access_verified": false, "source_ids": ["cz-readme", "cz-notebook"]},
+        {"artifact_name": "best_64_0.0001_original_17000_0.863.pt", "advertised_location": "https://drive.google.com/drive/folders/1makFLiEMbSleYltaRxw81aBhEDMpVwno", "artifact_sha256": null, "binary_access_verified": false, "source_ids": ["cz-readme", "cz-notebook"]},
+        {"artifact_name": "best_64_0.0001_original_35000_0.864.pt", "advertised_location": "https://drive.google.com/drive/folders/1makFLiEMbSleYltaRxw81aBhEDMpVwno", "artifact_sha256": null, "binary_access_verified": false, "source_ids": ["cz-readme", "cz-notebook"]},
+        {"artifact_name": "best_64_0.0002_original_23000_0.854.pt", "advertised_location": "https://drive.google.com/drive/folders/1makFLiEMbSleYltaRxw81aBhEDMpVwno", "artifact_sha256": null, "binary_access_verified": false, "source_ids": ["cz-readme", "cz-notebook"]},
+        {"artifact_name": "best_64_5e-05_original_16000_0.858.pt", "advertised_location": "https://drive.google.com/drive/folders/1makFLiEMbSleYltaRxw81aBhEDMpVwno", "artifact_sha256": null, "binary_access_verified": false, "source_ids": ["cz-readme", "cz-notebook"]},
+        {"artifact_name": "best_64_5e-05_original_18000_0.862.pt", "advertised_location": "https://drive.google.com/drive/folders/1makFLiEMbSleYltaRxw81aBhEDMpVwno", "artifact_sha256": null, "binary_access_verified": false, "source_ids": ["cz-readme", "cz-notebook"]},
+        {"artifact_name": "best_64_5e-05_original_22000_0.864.pt", "advertised_location": "https://drive.google.com/drive/folders/1makFLiEMbSleYltaRxw81aBhEDMpVwno", "artifact_sha256": null, "binary_access_verified": false, "source_ids": ["cz-readme", "cz-notebook"]}
+      ],
+      "claims": [
+        {"claim_id": "cz-ensemble-members", "claim": "The pinned official notebook's recorded model-path list names these ten member files; the list is evidence of published filenames, not proof that any local binary matches them.", "source_ids": ["cz-notebook"]},
+        {"claim_id": "cz-ensemble-aggregation", "claim": "The pinned official inference sorts member paths, computes each member's positive/negative prompt softmax predictions, then takes the arithmetic mean across member predictions.", "source_ids": ["cz-inference", "cz-notebook"]},
+        {"claim_id": "cz-ensemble-license", "claim": "The repository code license does not establish redistribution rights for the external model weights.", "source_ids": ["cz-license", "cz-readme"]}
+      ],
+      "lineage_evidence": [
+        {"dataset_family": "MIMIC-CXR", "roles": ["PRETRAIN_DEVELOPMENT"], "source_ids": ["cz-paper", "cz-readme"], "release_match_to_benchmark": "The source identifies MIMIC-CXR v2.0.0; corpus overlap remains with v2.1.0."},
+        {"dataset_family": "CheXpert", "roles": ["PRETRAIN_DEVELOPMENT", "REPORTED_TEST"], "source_ids": ["cz-paper"]},
+        {"dataset_family": "PadChest", "roles": ["REPORTED_TEST"], "source_ids": ["cz-paper", "cz-readme"]}
+      ],
+      "limitations": [
+        "The ten member names are documented, but exact local binary-to-name matching and SHA-256 values are pending.",
+        "Weight license and terms remain unresolved.",
+        "Official-output numerical parity and input preprocessing have not been verified.",
+        "The published ensemble was evaluated on PadChest; it is not a blind validation target."
       ]
     },
     {
@@ -123,6 +168,134 @@
         "License declarations conflict.",
         "r50_m does not prove independent CheXpert development status without checking selection and evaluation provenance.",
         "PadChest is not listed in reviewed training/evaluation sources; absence alone is not positive independence evidence."
+      ]
+    },
+    {
+      "model_id": "torchxrayvision_mimic_ch",
+      "review_status": "documentation_reviewed_not_executable",
+      "publication_doi": "10.48550/arXiv.2111.00595",
+      "artifact_name": "mimic_ch-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt",
+      "artifact_sha256": null,
+      "code_repository": "https://github.com/mlmed/torchxrayvision",
+      "code_commit": "be1cefcc4967c1143520070fb7d760dc3d485e07",
+      "claims": [
+        {
+          "claim_id": "xrv-mimic_ch-artifact",
+          "claim": "TorchXRayVision maps mimic_ch to the named DenseNet121 artifact; metadata lists 224-pixel input and operating thresholds.",
+          "source_ids": [
+            "xrv-models-pinned"
+          ]
+        },
+        {
+          "claim_id": "xrv-mimic_ch-mimic-lineage",
+          "claim": "The candidate is a MIMIC-CXR-trained DenseNet121 using CheXpert Labeler-derived labels; the exact downloadable binary has no verified patient-level training manifest.",
+          "source_ids": [
+            "xrv-paper-pmlr",
+            "xrv-models-pinned",
+            "xrv-training-pinned"
+          ]
+        },
+        {
+          "claim_id": "xrv-mimic_ch-published-padchest",
+          "claim": "Published cross-domain experiments include PadChest and MIMIC-trained model variants; exact mapping from their multi-seed results to this downloadable checkpoint remains unresolved.",
+          "source_ids": [
+            "xrv-cross-domain-paper"
+          ]
+        }
+      ],
+      "lineage_evidence": [
+        {
+          "dataset_family": "MIMIC-CXR",
+          "roles": [
+            "PRETRAIN_DEVELOPMENT"
+          ],
+          "source_ids": [
+            "xrv-paper-pmlr",
+            "xrv-models-pinned"
+          ],
+          "note": "Checkpoint-specific patient IDs and exact training run remain unverified."
+        },
+        {
+          "dataset_family": "PadChest",
+          "roles": [
+            "REPORTED_TEST"
+          ],
+          "source_ids": [
+            "xrv-cross-domain-paper"
+          ],
+          "note": "Published MIMIC model-family results exist; exact released artifact mapping remains unresolved."
+        }
+      ],
+      "limitations": [
+        "No downloaded checkpoint, SHA-256, embedded configuration or environment inspected.",
+        "Code training split evidence does not establish the patient IDs used for the released binary.",
+        "PadChest has prior published results and is not a new or blind evaluation for this comparison.",
+        "The primary DenseNet variant has not been selected.",
+        "Operating-threshold normalization and sigmoid behavior must be disabled and verified for raw-logit calibration."
+      ]
+    },
+    {
+      "model_id": "torchxrayvision_mimic_nb",
+      "review_status": "documentation_reviewed_not_executable",
+      "publication_doi": "10.48550/arXiv.2111.00595",
+      "artifact_name": "mimic_nb-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt",
+      "artifact_sha256": null,
+      "code_repository": "https://github.com/mlmed/torchxrayvision",
+      "code_commit": "be1cefcc4967c1143520070fb7d760dc3d485e07",
+      "claims": [
+        {
+          "claim_id": "xrv-mimic_nb-artifact",
+          "claim": "TorchXRayVision maps mimic_nb to the named DenseNet121 artifact; metadata lists 224-pixel input and operating thresholds.",
+          "source_ids": [
+            "xrv-models-pinned"
+          ]
+        },
+        {
+          "claim_id": "xrv-mimic_nb-mimic-lineage",
+          "claim": "The candidate is a MIMIC-CXR-trained DenseNet121 using NegBio-derived labels; the exact downloadable binary has no verified patient-level training manifest.",
+          "source_ids": [
+            "xrv-paper-pmlr",
+            "xrv-models-pinned",
+            "xrv-training-pinned"
+          ]
+        },
+        {
+          "claim_id": "xrv-mimic_nb-published-padchest",
+          "claim": "Published cross-domain experiments include PadChest and MIMIC-trained model variants; exact mapping from their multi-seed results to this downloadable checkpoint remains unresolved.",
+          "source_ids": [
+            "xrv-cross-domain-paper"
+          ]
+        }
+      ],
+      "lineage_evidence": [
+        {
+          "dataset_family": "MIMIC-CXR",
+          "roles": [
+            "PRETRAIN_DEVELOPMENT"
+          ],
+          "source_ids": [
+            "xrv-paper-pmlr",
+            "xrv-models-pinned"
+          ],
+          "note": "Checkpoint-specific patient IDs and exact training run remain unverified."
+        },
+        {
+          "dataset_family": "PadChest",
+          "roles": [
+            "REPORTED_TEST"
+          ],
+          "source_ids": [
+            "xrv-cross-domain-paper"
+          ],
+          "note": "Published MIMIC model-family results exist; exact released artifact mapping remains unresolved."
+        }
+      ],
+      "limitations": [
+        "No downloaded checkpoint, SHA-256, embedded configuration or environment inspected.",
+        "Code training split evidence does not establish the patient IDs used for the released binary.",
+        "PadChest has prior published results and is not a new or blind evaluation for this comparison.",
+        "The primary DenseNet variant has not been selected.",
+        "Operating-threshold normalization and sigmoid behavior must be disabled and verified for raw-logit calibration."
       ]
     }
   ],

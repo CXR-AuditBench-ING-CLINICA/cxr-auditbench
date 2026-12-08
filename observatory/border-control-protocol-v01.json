@@ -1,0 +1,8 @@
+{
+  "selection": "Archive004, exclude all patient groups seen in archives001–003; choose first 96 eligible by source hash",
+  "flat_support": "All pixels in top-left and bottom-right 32x32 source regions must be exactly zero",
+  "intervention": "Add a fixed gray 24x24 marker at one verified zero-block corner; matched opposite corner is location control; all other pixels bitwise unchanged",
+  "replicates": 2000,
+  "seed": 5099,
+  "min_patients": 15
+}

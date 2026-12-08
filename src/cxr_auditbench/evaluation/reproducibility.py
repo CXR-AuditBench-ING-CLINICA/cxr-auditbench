@@ -74,7 +74,9 @@ def _hashes(value: Any) -> bool:
 
 def _identity(manifest: dict) -> dict:
     _required(
-        manifest.get("schema_version") in ("engineering-run-0.1.0", "engineering-run-0.2.0")
+        manifest.get("schema_version") in (
+            "engineering-run-0.1.0", "engineering-run-0.2.0", "engineering-run-0.3.0", "engineering-run-0.4.0",
+        )
         and manifest.get("status") == "complete"
         and manifest.get("purpose") == "development_engineering"
         and manifest.get("independent_external_claim") is False,
@@ -101,13 +103,29 @@ def _identity(manifest: dict) -> dict:
         all(_text(dataset.get(name)) for name in ("registry_id", "variant", "split", "lineage_state", "source"))
         and _hash(dataset.get("image_inventory_sha256"))
         and (_hash(dataset.get("label_csv_sha256")) or (
-            manifest["schema_version"] == "engineering-run-0.2.0"
+            manifest["schema_version"] in ("engineering-run-0.2.0", "engineering-run-0.3.0", "engineering-run-0.4.0")
             and _hash(dataset.get("label_manifest_sha256"))
             and _hash(dataset.get("label_map_sha256"))
             and dataset.get("label_map_reviewed") is True
         )),
         "Required dataset identity metadata is missing or invalid.",
     )
+    if manifest["schema_version"] in ("engineering-run-0.3.0", "engineering-run-0.4.0"):
+        recovery = manifest.get("recovery")
+        _required(
+            isinstance(recovery, dict)
+            and type(recovery.get("resume_supported")) is bool
+            and (not recovery["resume_supported"] or _hash(recovery.get("progress_identity_sha256")))
+            and recovery.get("analysis_requires_status") == "complete"
+            and recovery.get("incomplete_run_action") == "retain_directory_and_choose_a_new_output_path"
+            and manifest.get("resource_usage", {}).get("process_peak_rss_bytes") is not None,
+            "The run recovery policy or resource record is missing or invalid.",
+        )
+    if manifest["schema_version"] == "engineering-run-0.4.0":
+        _required(
+            _hash(dataset.get("source_image_inventory_sha256")),
+            "The original-source cohort fingerprint is missing or invalid.",
+        )
     labels = task.get("primary_native_labels")
     _required(
         isinstance(labels, list) and bool(labels) and all(_text(label) for label in labels)
@@ -218,22 +236,33 @@ def _studies(snapshot: bytes, manifest: dict) -> tuple[dict, dict]:
     return predictions, metadata
 
 
-def _summary(reference: dict, repeated: dict, labels: list[str]) -> dict:
-    differences = [abs(repeated[case][label] - reference[case][label]) for case in sorted(reference) for label in labels]
+def _summary_differences(differences: list[float]) -> dict:
     _required(all(isfinite(value) for value in differences), "Prediction drift exceeds finite numeric support.")
     ordered = sorted(differences)
     count = len(ordered)
     midpoint = count // 2
     median = ordered[midpoint] if count % 2 else ordered[midpoint - 1] + (ordered[midpoint] - ordered[midpoint - 1]) / 2
+    rank = .95 * (count - 1)
+    lower_rank = int(rank)
+    p95 = ordered[lower_rank] + (rank - lower_rank) * (ordered[min(lower_rank + 1, count - 1)] - ordered[lower_rank])
     mean = fsum(value / count for value in ordered)
     _required(isfinite(mean), "Mean prediction drift exceeds finite numeric support.")
     return {
         "rpd_median_absolute_drift": median,
         "max_absolute_drift": ordered[-1],
+        "p95_absolute_drift": p95,
         "mean_absolute_drift": mean,
         "n_differences": sum(value != 0 for value in ordered),
         "n_compared_scores": count,
     }
+
+
+def _summary(reference: dict, repeated: dict, labels: list[str]) -> tuple[dict, list[float]]:
+    differences = [
+        abs(repeated[case][label] - reference[case][label])
+        for case in sorted(reference) for label in labels
+    ]
+    return _summary_differences(differences), differences
 
 
 def compare_engineering_runs(run_dirs: Sequence[Path]) -> dict:
@@ -251,7 +280,7 @@ def compare_engineering_runs(run_dirs: Sequence[Path]) -> dict:
     try:
         directories = tuple(Path(directory).resolve() for directory in run_dirs)
         _required(len(set(directories)) == len(directories), "Each repeat must use a distinct run directory.")
-        runtime_manifest, comparisons = [], []
+        runtime_manifest, comparisons, aggregate_differences = [], [], []
         run_keys = set()
         reference_identity, reference_predictions, reference_metadata = None, None, None
         for index, directory in enumerate(directories):
@@ -278,10 +307,12 @@ def compare_engineering_runs(run_dirs: Sequence[Path]) -> dict:
                     metadata == reference_metadata,
                     "Runs have different study case sets, observation metadata or reference labels.",
                 )
-                comparisons.append(dict(
-                    reference_run_index=0, run_index=index,
-                    **_summary(reference_predictions, predictions, identity["task"]["primary_native_labels"]),
-                ))
+                summary, differences = _summary(
+                    reference_predictions, predictions,
+                    identity["task"]["primary_native_labels"],
+                )
+                aggregate_differences.extend(differences)
+                comparisons.append(dict(reference_run_index=0, run_index=index, **summary))
             runtime_manifest.append({
                 "run_index": index,
                 "manifest_sha256": hashlib.sha256(snapshot).hexdigest(),
@@ -297,6 +328,7 @@ def compare_engineering_runs(run_dirs: Sequence[Path]) -> dict:
             "cohort_sha256": reference_identity["cohort_sha256"],
             "artifact_integrity": "verified_against_each_manifest",
             "comparisons": comparisons,
+            "aggregate": _summary_differences(aggregate_differences),
             "runtime_manifest": runtime_manifest,
             "uncertainty": {"status": "not_estimated", "reason": "No resampling or confidence intervals were computed."},
             "claim_scope": "Descriptive numerical repeatability under matched development-engineering conditions; no clinical conclusion.",

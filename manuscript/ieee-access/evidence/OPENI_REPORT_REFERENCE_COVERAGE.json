@@ -1,0 +1,39 @@
+{
+  "source_url": "https://openi.nlm.nih.gov/imgs/collections/NLMCXR_reports.tgz",
+  "source_sha256": "8fb6de7eec73d8c3665067ad4bb003ccd57f971ae316d2642e1627ac7268667a",
+  "study": "Exact-base-term coverage census of the NLM public report release.",
+  "scope": "Report-level tag presence. Absence is not a verified negative. Multiple images can share one report.",
+  "source_code_sha256": "adb24d1ed9178b9cfca518b585601dcffeb14bc38660c9d1bcfcf79586f55a90",
+  "reports": 3955,
+  "reports_with_major_tags": 3955,
+  "reports_with_one_or_more_mapped_tags": 738,
+  "image_links": 7470,
+  "reports_without_image_link": 104,
+  "mapped_findings": {
+    "Atelectasis": {
+      "mesh_major_base": "pulmonary atelectasis",
+      "reports_with_tag": 332,
+      "linked_images_in_tagged_reports": 616
+    },
+    "Cardiomegaly": {
+      "mesh_major_base": "cardiomegaly",
+      "reports_with_tag": 375,
+      "linked_images_in_tagged_reports": 655
+    },
+    "Consolidation": {
+      "mesh_major_base": "consolidation",
+      "reports_with_tag": 30,
+      "linked_images_in_tagged_reports": 53
+    },
+    "Edema": {
+      "mesh_major_base": "pulmonary edema",
+      "reports_with_tag": 46,
+      "linked_images_in_tagged_reports": 87
+    },
+    "Pleural Effusion": {
+      "mesh_major_base": "pleural effusion",
+      "reports_with_tag": 161,
+      "linked_images_in_tagged_reports": 286
+    }
+  }
+}

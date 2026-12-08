@@ -34,6 +34,7 @@ model:
   checkpoint_id: REQUIRED_CHECKPOINT_BASENAME
   checkpoint_sha256: REQUIRED_64_HEX_SHA256
   source_commit: 9c3396f20d5d54e4fae241b8cb06ca45848e98c9
+  lineage_evidence_granularity: publication_family
   asset_config: /REQUIRED/configs/medclip-resnet50.assets.example.yaml
   asset_config_sha256: REQUIRED_64_HEX_SHA256
   preprocessing:

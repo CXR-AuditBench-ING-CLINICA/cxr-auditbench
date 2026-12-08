@@ -49,6 +49,8 @@ def _run_engineering(args: argparse.Namespace) -> int:
         result = run_engineering(
             args.config, args.location, args.checkpoint,
             args.source_dir, args.output, args.key_file,
+            approved_protocol_sha256=args.approved_protocol_sha256,
+            progress_dir=args.progress_dir,
         )
     except EngineeringRunError as error:
         if args.format == "json":
@@ -73,6 +75,27 @@ def _compare_runs(args: argparse.Namespace) -> int:
         print(json.dumps({"ok": False, "error": str(error)}, ensure_ascii=False))
         return 2
     print(json.dumps(result, indent=2, ensure_ascii=False))
+    return 0
+
+
+def _paired_image_research(args: argparse.Namespace) -> int:
+    from .evaluation.image_research import digest, run_paired_image_analysis
+    try:
+        secondary = {}
+        for name, location, expected in args.secondary:
+            path = Path(location)
+            if not name.endswith(".json") or Path(name).name != name or name in secondary or digest(path) != expected:
+                raise ValueError("Secondary evidence name or digest differs.")
+            secondary[name] = path
+        result = run_paired_image_analysis(
+            args.first, args.second, args.selection_protocol, args.selection_sha256,
+            args.analysis_protocol, args.analysis_sha256, args.output,
+            args.demographics, args.demographics_sha256, secondary,
+        )
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        print(json.dumps({"ok":False,"error":str(error)},ensure_ascii=False))
+        return 2
+    print(json.dumps(result,indent=2))
     return 0
 
 
@@ -106,11 +129,39 @@ def _evaluation(args: argparse.Namespace) -> int:
     from .evaluation.pipeline import AnalysisError, analyze_run, prepare_analysis
     try:
         result = (prepare_analysis(args.protocol, args.output) if args.action == "prepare"
-                  else analyze_run(args.run_dir, args.protocol, args.output))
+                  else analyze_run(args.run_dir, args.protocol, args.output, approved_protocol_sha256=args.approved_protocol_sha256))
     except AnalysisError as error:
         print(json.dumps({"ok": False, "error": str(error)}))
         return 2
     print(json.dumps(result, indent=2))
+    return 0
+
+
+def _benchmark_comparison(args: argparse.Namespace) -> int:
+    if not args.execute:
+        print(json.dumps({"ok": False, "error": "Paired analysis requires explicit --execute after the frozen protocol digest is approved."}))
+        return 2
+    from .evaluation.benchmark import BenchmarkComparisonError, compare_benchmark_runs
+    try:
+        result = compare_benchmark_runs(
+            args.model_a_run, args.model_b_run, args.protocol, args.output,
+            approved_protocol_sha256=args.approved_protocol_sha256,
+        )
+    except BenchmarkComparisonError as error:
+        print(json.dumps({"ok": False, "error": str(error)}, ensure_ascii=False))
+        return 2
+    print(json.dumps(result, indent=2, ensure_ascii=False))
+    return 0
+
+
+def _benchmark_validate(args: argparse.Namespace) -> int:
+    from .evaluation.benchmark import BenchmarkComparisonError, validate_benchmark_protocol
+    try:
+        result = validate_benchmark_protocol(args.protocol)
+    except BenchmarkComparisonError as error:
+        print(json.dumps({"ok": False, "error": str(error)}, ensure_ascii=False))
+        return 2
+    print(json.dumps(result, indent=2, ensure_ascii=False))
     return 0
 
 
@@ -164,10 +215,25 @@ def main(argv: Sequence[str] | None = None) -> int:
     engineering.add_argument("--source-dir", type=Path, default=Path("checkpoints/chexzero-source/pinned"))
     engineering.add_argument("--output", type=Path, required=True)
     engineering.add_argument("--key-file", type=Path, default=Path("data/pseudonym.key"))
+    engineering.add_argument(
+        "--approved-protocol-sha256", required=True,
+        help="Exact protocol.yaml SHA-256 returned by protocol validate; checked before reading location or weights.",
+    )
     engineering.add_argument("--format", choices=("text", "json"), default="text")
     engineering.add_argument("--execute", action="store_true", help="Explicitly execute on the intended compute host; omitted by preparation commands.")
+    engineering.add_argument("--progress-dir", type=Path)
     compare = run_actions.add_parser("compare", help="Compare repeatability of completed engineering evidence.")
     compare.add_argument("--runs", type=Path, nargs="+", required=True)
+    research = commands.add_parser("research", help="Analyze verified NIH image-level research results.")
+    research_actions = research.add_subparsers(dest="action", required=True)
+    paired_images = research_actions.add_parser("pair-images", help="Estimate paired patient-clustered image endpoints.")
+    for argument in ("first", "second", "selection-protocol", "analysis-protocol", "output"):
+        paired_images.add_argument("--"+argument,type=Path,required=True)
+    for argument in ("selection-sha256", "analysis-sha256"):
+        paired_images.add_argument("--"+argument,required=True)
+    paired_images.add_argument("--demographics",type=Path)
+    paired_images.add_argument("--demographics-sha256")
+    paired_images.add_argument("--secondary",action="append",nargs=3,metavar=("NAME","PATH","SHA256"),default=[])
     hpc = commands.add_parser("hpc", help="Prepare remote job files without connecting or executing.")
     hpc_actions = hpc.add_subparsers(dest="action", required=True)
     prepare = hpc_actions.add_parser("prepare", help="Render a manual Bash, Slurm or PBS job bundle.")
@@ -189,6 +255,18 @@ def main(argv: Sequence[str] | None = None) -> int:
         if action == "run":
             evaluation.add_argument("--run", dest="run_dir", type=Path, required=True)
             evaluation.add_argument("--execute", action="store_true")
+            evaluation.add_argument("--approved-protocol-sha256")
+    benchmark = commands.add_parser("benchmark", help="Run a keyed paired comparison over saved model predictions.")
+    benchmark_actions = benchmark.add_subparsers(dest="action", required=True)
+    benchmark_validate = benchmark_actions.add_parser("validate", help="Validate only a frozen comparison protocol and print its exact digest.")
+    benchmark_validate.add_argument("--protocol", type=Path, required=True)
+    benchmark_compare = benchmark_actions.add_parser("compare", help="Compute paired macro-AUROC and patient-bootstrap uncertainty.")
+    benchmark_compare.add_argument("--model-a-run", type=Path, required=True)
+    benchmark_compare.add_argument("--model-b-run", type=Path, required=True)
+    benchmark_compare.add_argument("--protocol", type=Path, required=True)
+    benchmark_compare.add_argument("--approved-protocol-sha256", required=True)
+    benchmark_compare.add_argument("--output", type=Path, required=True)
+    benchmark_compare.add_argument("--execute", action="store_true")
     challenge = commands.add_parser("challenge", help="Prepare paired image interventions only during explicit remote execution.")
     challenge_actions = challenge.add_subparsers(dest="action", required=True)
     generate = challenge_actions.add_parser("generate")
@@ -202,8 +280,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _protocol(args)
     if args.command == "evaluate":
         return _evaluation(args)
+    if args.command == "benchmark":
+        return _benchmark_validate(args) if args.action == "validate" else _benchmark_comparison(args)
     if args.command == "challenge":
         return _challenge(args)
+    if args.command == "research":
+        if (args.demographics is None) != (args.demographics_sha256 is None):
+            parser.error("Provide demographic evidence and its SHA-256 together.")
+        return _paired_image_research(args)
     if args.command == "hpc":
         return _prepare_hpc(args)
     if args.command == "data":

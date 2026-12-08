@@ -49,6 +49,38 @@ models:
     source_commit: 5c341db0fe0db2f663a2c136c7120a8b303f1d11
     probability_method: unscaled_positive_negative_prompt_softmax
     preprocessing_contract: configs/chexzero-chexpert-valid-engineering.yaml
+- model_id: chexzero_published_ensemble_10
+  status: candidate
+  primary_publication_doi: 10.1038/s41551-022-00936-9
+  task: zero-shot chest-radiograph classification ensemble
+  checkpoint_id: published-10-checkpoint-ensemble
+  checkpoint_sha256: pending-member-identification
+  code_repository: https://github.com/rajpurkarlab/CheXzero
+  code_commit: 5c341db0fe0db2f663a2c136c7120a8b303f1d11
+  license: MIT for repository code; external weight terms unresolved
+  auditability_grade: pending
+  known_training_or_pretraining_sources:
+  - dataset_id: mimic_cxr_jpg_v2_1_0
+    relation: PRETRAIN_DEVELOPMENT
+    source_ids:
+    - cz-paper
+    - cz-readme
+    evidence_file: registry/sources/models.json
+    note: Corpus-level overlap blocks external independence; ensemble-member split details require artifact review.
+  - dataset_id: chexpert
+    relation: PRETRAIN_DEVELOPMENT
+    source_ids:
+    - cz-paper
+    evidence_file: registry/sources/models.json
+    note: CheXpert contributed to checkpoint/ensemble selection; test evaluation does not erase the development role.
+  notes:
+  - Active MVP primary candidate. The pinned official notebook identifies ten member filenames and the pinned inference path averages each member's positive/negative prompt softmax scores. Local member hashes, asset access, license review and numerical parity remain open.
+  - The individually fingerprinted checkpoint under model_id chexzero is retained only for the historical engineering run; it is not a substitute for this ensemble.
+  - PadChest was evaluated in the publication, so no new or blind validation claim is made.
+  doi_verified: true
+  evidence_file: registry/sources/models.json
+  checked_on: '2026-11-16'
+  license_review_status: pending-weight-or-code-terms
 - model_id: medclip
   status: metadata_reviewed
   primary_publication_doi: 10.18653/v1/2022.emnlp-main.256
@@ -119,3 +151,61 @@ models:
   evidence_file: registry/sources/models.json
   checked_on: '2026-11-09'
   license_review_status: conflict
+- model_id: torchxrayvision_mimic_ch
+  status: candidate
+  primary_publication_doi: 10.48550/arXiv.2111.00595
+  primary_publication_url: https://proceedings.mlr.press/v172/cohen22a.html
+  publication_doi_note: The DOI identifies the author preprint; the peer-reviewed PMLR paper is the publication source.
+  task: supervised DenseNet121 chest-radiograph classification
+  checkpoint_id: mimic_ch-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+  checkpoint_sha256: pending
+  code_repository: https://github.com/mlmed/torchxrayvision
+  code_commit: be1cefcc4967c1143520070fb7d760dc3d485e07
+  license: code and checkpoint terms require review
+  auditability_grade: pending
+  known_training_or_pretraining_sources:
+  - dataset_id: mimic_cxr_jpg_v2_1_0
+    relation: PRETRAIN_DEVELOPMENT
+    source_ids:
+    - xrv-paper-pmlr
+    - xrv-models-pinned
+    evidence_file: registry/sources/models.json
+    note: MIMIC-CXR model candidate; exact training run and patient manifest are not linked to the downloadable binary.
+  notes:
+  - Candidate primary DenseNet variant; primary versus sensitivity selection remains pending.
+  - CheXpert Labeler describes the MIMIC label-generation method; it does not mean CheXpert images were training data.
+  - No checkpoint downloaded, hashed or evaluated.
+  - Raw logits require disabling the model's operating-threshold normalization and sigmoid in the exact inference contract.
+  doi_verified: true
+  evidence_file: registry/sources/models.json
+  checked_on: '2026-11-10'
+  license_review_status: pending-weight-or-code-terms
+- model_id: torchxrayvision_mimic_nb
+  status: candidate
+  primary_publication_doi: 10.48550/arXiv.2111.00595
+  primary_publication_url: https://proceedings.mlr.press/v172/cohen22a.html
+  publication_doi_note: The DOI identifies the author preprint; the peer-reviewed PMLR paper is the publication source.
+  task: supervised DenseNet121 chest-radiograph classification
+  checkpoint_id: mimic_nb-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+  checkpoint_sha256: pending
+  code_repository: https://github.com/mlmed/torchxrayvision
+  code_commit: be1cefcc4967c1143520070fb7d760dc3d485e07
+  license: code and checkpoint terms require review
+  auditability_grade: pending
+  known_training_or_pretraining_sources:
+  - dataset_id: mimic_cxr_jpg_v2_1_0
+    relation: PRETRAIN_DEVELOPMENT
+    source_ids:
+    - xrv-paper-pmlr
+    - xrv-models-pinned
+    evidence_file: registry/sources/models.json
+    note: MIMIC-CXR model candidate; exact training run and patient manifest are not linked to the downloadable binary.
+  notes:
+  - Candidate sensitivity DenseNet variant; selection as the sensitivity analysis remains pending.
+  - NegBio describes the MIMIC label-generation method; it does not mean CheXpert images were training data.
+  - No checkpoint downloaded, hashed or evaluated.
+  - Raw logits require disabling the model's operating-threshold normalization and sigmoid in the exact inference contract.
+  doi_verified: true
+  evidence_file: registry/sources/models.json
+  checked_on: '2026-11-10'
+  license_review_status: pending-weight-or-code-terms

@@ -1,0 +1,16 @@
+{
+  "schema_version": "chexzero-ensemble-manifest-0.1.0",
+  "aggregation": "arithmetic_mean_of_member_prompt_softmax_scores",
+  "members": [
+    {"filename": "best_128_0.0002_original_15000_0.859.pt", "sha256": "PENDING_MEMBER_SHA256"},
+    {"filename": "best_128_0.0002_original_8000_0.857.pt", "sha256": "PENDING_MEMBER_SHA256"},
+    {"filename": "best_128_5e-05_original_22000_0.855.pt", "sha256": "PENDING_MEMBER_SHA256"},
+    {"filename": "best_64_0.0001_original_16000_0.861.pt", "sha256": "PENDING_MEMBER_SHA256"},
+    {"filename": "best_64_0.0001_original_17000_0.863.pt", "sha256": "PENDING_MEMBER_SHA256"},
+    {"filename": "best_64_0.0001_original_35000_0.864.pt", "sha256": "PENDING_MEMBER_SHA256"},
+    {"filename": "best_64_0.0002_original_23000_0.854.pt", "sha256": "PENDING_MEMBER_SHA256"},
+    {"filename": "best_64_5e-05_original_16000_0.858.pt", "sha256": "PENDING_MEMBER_SHA256"},
+    {"filename": "best_64_5e-05_original_18000_0.862.pt", "sha256": "PENDING_MEMBER_SHA256"},
+    {"filename": "best_64_5e-05_original_22000_0.864.pt", "sha256": "PENDING_MEMBER_SHA256"}
+  ]
+}

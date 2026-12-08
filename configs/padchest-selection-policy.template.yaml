@@ -1,0 +1,17 @@
+schema_version: padchest-cohort-selection-policy-0.1.0
+status: template
+unit: study
+selected_images_per_study: 1
+include_manual_reference_only: true
+view_priority: PENDING_CLINICAL_SIGNOFF
+eligible_views: PENDING_CLINICAL_SIGNOFF
+exclude_pediatric: PENDING_AGE_CUTOFF_AND_SIGNOFF
+exclude_lateral_costal_and_other: PENDING_CLINICAL_SIGNOFF
+tie_break_rule: PENDING_DETERMINISTIC_RULE
+deduplication_rule: PENDING
+missing_or_uncertain_reference_policy: PENDING_LABEL_MAP_SIGNOFF
+source_release: PENDING_APPROVED_RELEASE
+preparation_notes:
+  - Template only. The exact policy bytes will be SHA-256 fingerprinted in both model protocols and the paired-comparison protocol.
+  - Selection and exclusion decisions must be frozen before any model scores are inspected.
+  - The builder must carry the policy fingerprint into every prepared-cohort manifest row.

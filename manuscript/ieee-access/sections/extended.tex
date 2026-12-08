@@ -1,0 +1,81 @@
+\section{Detailed multidimensional methodology}
+\subsection{Evaluation families and experimental maturity}
+Discrimination, paired uncertainty, estimand sensitivity and reference sensitivity have separate empirical analyses. Calibration and selective prediction were measured within NIH, under the specified weak-label and coverage contracts. Subgroup heterogeneity and acquisition robustness have observational and controlled sensitivity evidence. Attribution and localization have patient-disjoint box evidence and reset controls. Computational efficiency and reproducibility have synchronized run telemetry, a matched timing experiment and exact-scope replay evidence. Generalization and lineage retain unresolved external independence. OOD detection has within-NIH acquisition recognition only. Shortcut reliance has an artificial marker control; validated natural acquisition intervention and pathology-specific counterfactuals remain unmeasured. Prompt robustness has a declared holdout. Optional adversarial robustness remains outside the empirically admitted programme.
+\input{tables/model_inventory}
+
+\subsection{Reference and generalized performance}
+For a performance measure oriented so that larger values are preferred, the approved specification defines the external generalization gap as \(q_{\mathrm{ref}}-q_{\mathrm{ext},j}\), worst-site performance as \(\min_j q_j\), and retention ratio as \(q_{\mathrm{ext},j}/q_{\mathrm{ref}}\). The retention ratio requires a positive, interpretable denominator. Cohorts and references must be eligible before outputs of these equations can be interpreted. Current analyses establish within-NIH references, and the manuscript does not report these quantities as observed external effect estimates. Subgroup performance range is \(\max_g q_g-\min_g q_g\); compatible denominators and adequate support are needed for a meaningful estimate. It cannot adjudicate equity or clinical adequacy.
+
+\subsection{Calibration and conditional prediction}
+The Brier score is \(N^{-1}\sum_i(p_i-y_i)^2\). Brier skill is \(1-\mathrm{BS}_{\mathrm{model}}/\mathrm{BS}_{\mathrm{reference}}\), with fit prevalence as the reference in the refit experiment. Calibration intercept and slope are fitted on logit probability for an explicitly declared reference. Expected calibration error is the sum over bins of \((|B|/N)|\bar y_B-\bar p_B|\) for binary event calibration. Reporting includes the binning and probability construction. Coverage is the fraction accepted by a threshold and selective risk is the error under the accepted subset. The current classification analyses use balanced error where declared. The area under the risk--coverage curve depends on consistent loss and coverage range. An acceptance policy fitted on development data and evaluated elsewhere requires its own split independence.
+
+\subsection{Acquisition, dependence, and counterfactual specificity}
+The within-NIH AP/PA score condition is observed scanner acquisition. Pair formation never reuses images and binds identical weak-reference vectors. For recognition, thresholding the entropy score gives an ROC based on recorded view. A true site-origin OOD comparison additionally requires an independently admitted test domain and declaration of what constitutes shift. The border intervention is an artificial perturbation attached to a real radiograph. The approved shortcut index is
+\begin{equation}
+ \mathrm{SRI}=\frac{|q_\mathrm{clean}-q_\mathrm{removed}|}
+ {\max(|q_\mathrm{clean}|,\epsilon)} .
+\end{equation}
+The marker measurements are paired score shifts. They leave the validity requirements for a pathology-preserving natural feature intervention unresolved.
+
+The counterfactual consistency rate is the proportion of valid pairs with identical predictions under an intervention expected to preserve the clinical target. For a verified change to pathology \(k\), the off-target response index is
+\begin{equation}
+ \mathrm{OTRI}_{k}=\frac{\sum_{j\ne k}\operatorname{median}_{i}
+ |s_{ij}^{\mathrm{cf}(k)}-s_{ij}^{\mathrm{base}}|}{C-1}.
+\end{equation}
+The specificity index requires verified off-target preservation. Measuring score differences for arbitrary image editing does not satisfy that condition.
+
+\subsection{Spatial control and computational fidelity}
+The approved attribution-in-region fraction is \(A_{\rm ROI}=\sum_{x\in\mathrm{ROI}} A(x)/\sum_x A(x)\), where non-negative magnitude is defined by the declared attribution transform. Area-matched enrichment subtracts the mean \(A_{\rm ROI}\) across valid translations at the same size. The pointing condition uses the share of maximum-magnitude locations inside the box, which defines behavior on ties. The reset-control contrast compares enrichment between trained and reinitialized classifier outputs on the same image. Dice and intersection over union require predicted and reference mask sets. HD95 summarizes a high-quantile symmetric boundary distance under a declared physical spacing. They remain outside the classification output contract.
+
+The specification's run-to-run prediction drift is the median over cases and repeats of the absolute probability difference from a frozen execution. The replay artifacts report maxima for engineering tolerance, a separate estimand. Latency and throughput must bind preprocessing boundaries, batch, device and working conditions. GPU peak allocation is not the host RSS, device capacity or total allocator reservation.
+
+\section{Statistical assurance and benchmark integrity}
+The earlier simulation covered seven scenarios and 2,600 synthetic cohorts. In the 0.5 percent prevalence setting, 61 of 1,000 repetitions produced an interval and 50 covered the target. The estimable-run coverage was approximately 82 percent and the unconditional realized coverage was 5 percent. When combinations of rare findings and sample support are sparse, even a method with acceptable coverage conditional on returning an interval can fail to provide decision evidence in most sampled cohorts. The empirical analysis preserves degeneracy and support annotations. The numerical endpoint study fixes the data, compares independent random streams, and should be interpreted separately.
+
+The Benchmark Integrity Challenge injected twelve synthetic faults, with two separate clean controls. It exercised mismatches in artifact identity, observation alignment, rights, reference schema and unsupported outputs. The experiment distinguishes controlled fault detection from verifying all real-world inputs. A maliciously or accidentally false record that presents internally consistent identities still requires an independent custody anchor. A canonical metric calculation applied to mismatched observations can yield valid-looking but irrelevant results. Digest checks, key joins and reference equality therefore cover distinct problems.
+
+\section{Experimental designs and evidence hierarchy}
+Device and adapter qualification used synthetic fixtures and verified exact tensors before data admission. CPU and CUDA parity concerned device implementation and does not imply scientific equivalence of configurations. The archive001 pilot supported selected discrimination, acquisition, calibration and spatial experiments. The full archive002 partition and a distinct CheXzero shard had separately frozen definitions and confidence levels. Archive003 prospectively evaluated prompt and acquisition alternatives. Archive004 and the disjoint replication used controlled corner perturbations. The complete official cohort gives the broadest within-NIH support. Its paired image weighting, patient-equal sensitivity and expert-reference comparison are separate experimental identities.
+
+The four configured original-model outputs use a common Q95 derivative. It uses grayscale PNG8 source, verifies the encoded image bytes, and uses JPEG quality 95 with fixed subsampling, progressive and optimizer settings. The XRV PNG8 route verifies bounded payload and decoded channel format, maps the unsigned intensity range linearly to the pinned native scale, then applies the central crop and resize. A deterministic cached CheXzero preprocessing representation was checked against the uncached path. It remains attached to the same member and derivative inventory. GPU arithmetic effects therefore cannot be inferred from labels or architectures alone.
+
+The final figures include discrimination panels, risk--coverage and weak-reference calibration, reference differences, runtime and box controls. The statistical ledger retains technical values for perturbed and source inputs, with explicit unsupported entries. The previous output packages' immutable identity and current code revision are separate fields. SHA256 guards package bytes; external provenance still depends on accountable documentation and source evidence.
+
+\section{Extended evidence panels}
+The following tables show accessible aggregate observations. Configurations are abbreviated as XRV-CH, XRV-NB, CZ1 (single), CZ10 (ensemble), MedCLIP and CXR-CLIP. Numeric confidence values retain the protocol convention of each row. Entries with no interval remain descriptive or insufficient for interval inference. Patient counts can overlap between findings or evaluation strata and are not additive. Paired estimates are directed in the order specified by the row's model and comparator. Descriptive omission results are per exact checkpoint; digest prefixes identify members within the manifest.
+
+Several reported estimates share predictions but not contrasts. For example, subgroup and reference panels condition or re-label the same cohort; pooled discrimination uses the original eligible denominator. The bootstrap estimate and its endpoint Monte Carlo bands have distinct inferential targets. GPU engineering outcomes retain both the failed off-configuration replay and the successful historical-runtime replay. Numerical agreement in the common cohort does not provide a clinical validation decision.
+
+\begin{figure*}[!t]
+\centering\includegraphics[width=.85\textwidth]{figures/expanded-discrimination.pdf}
+\caption{Five common NIH findings, scored with release-specific model contracts.}
+\end{figure*}
+\begin{figure*}[!t]
+\centering\includegraphics[width=.85\textwidth]{figures/expanded-average-precision.pdf}
+\caption{Average precision for the eligible common findings and configurations under NIH weak labels.}
+\end{figure*}
+\begin{figure*}[!t]
+\centering\includegraphics[width=.83\textwidth]{figures/figure_1_bootstrap_endpoints.pdf}
+\caption{Historical and independent endpoint stability for the edema CheXzero ensemble-minus-single AUROC contrast.}
+\end{figure*}
+\begin{figure*}[!t]
+\centering\includegraphics[width=.84\textwidth]{figures/figure_3_spatial.pdf}
+\caption{Box localization against spatial and classifier-reset controls, with patient-cluster intervals.}
+\end{figure*}
+\begin{figure*}[!t]
+\centering\includegraphics[width=.82\textwidth]{figures/weak-calibration.pdf}
+\caption{Weak-reference calibration evidence with reported cohort and model support.}
+\end{figure*}
+\begin{figure*}[!t]
+\centering\includegraphics[width=.82\textwidth]{figures/edema-risk-coverage.pdf}
+\caption{Edema selective risk versus coverage in the reported within-NIH evaluation.}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering\includegraphics[width=.93\textwidth]{figures/observatory-overview.png}
+\caption{Observed browser output from the final aggregate build, with cohort, model, and evidence navigation.}
+\end{figure*}
+\begin{figure*}[!t]
+\centering\includegraphics[width=.93\textwidth]{figures/observatory-replay-inspector.png}
+\caption{Evidence inspector showing the successful historical-runtime replay artifact and distinct scientific eligibility.}
+\end{figure*}

@@ -1,0 +1,217 @@
+[
+  {
+    "sha256": "bcf963ab1649f47ca576513c55d14ec154abf88d9a711ff4189e4c645a9a8b94",
+    "name": "scale/NIH_EXPANDED_BENCHMARK_RESULTS.json",
+    "id": "expanded"
+  },
+  {
+    "sha256": "e0835cbfa522c968828e56f4047bf6cce291565c6d3e8251b4192ed82a2e4d19",
+    "name": "scale/PATIENT_WEIGHTED_SENSITIVITY.json",
+    "id": "weighted"
+  },
+  {
+    "sha256": "6720a8be61d62a9dda259aecf492448c1ef82ba544ea30ec17fc0cc3c62f5b3a",
+    "name": "scale/archive001-cli-reproduction/NIH_EXPANDED_BENCHMARK_RESULTS.json",
+    "id": "pilot"
+  },
+  {
+    "sha256": "68341c04cdf92bf0067f15cfeeb41ae1e405bdb432a616e5d97ab1a159e09d7b",
+    "name": "scale/NIH_EXPANDED_COHORT_MANIFEST.json",
+    "id": "cohort"
+  },
+  {
+    "sha256": "951bdb7257411c88e1aed7afeee64625b38b6e73392c0e72f82a70c1532269b8",
+    "name": "scale/EXPERT_REFERENCE_BENCHMARK.json",
+    "id": "expert"
+  },
+  {
+    "sha256": "101e7324cd30e09f078724d08e43d7cee5c7f6a002bc06911d9a8ee849ca8d68",
+    "name": "scale/MULTIDIMENSIONAL_RESULTS.json",
+    "id": "robust"
+  },
+  {
+    "sha256": "4faa76bee2ec15e6ee7788ed903c1d05e0ff6f60c8683b4c49e92c6fb5a58f4f",
+    "name": "scale/MODEL_ARTIFACT_PROVENANCE.json",
+    "id": "models"
+  },
+  {
+    "sha256": "fd62f86d0a9d9bc00ccb6fa46c914e3bf2af21b31f60f8f635e4abf9d43839eb",
+    "name": "scale/REPRODUCIBILITY_MANIFEST.json",
+    "id": "repro"
+  },
+  {
+    "sha256": "3b127816941039168721d8c8fb967af11f295bef1a566bf5be59ec63e8f750cf",
+    "name": "scale/UPDATED_REQUIREMENTS_AND_FINDINGS.csv",
+    "id": "trace"
+  },
+  {
+    "sha256": "9f2d3822b5cba83b35bee4daf394b5a7fd3d8df582965d1d9d06070b036249ab",
+    "name": "scale/mimic_ch-scale-attribution-maps.npz",
+    "id": "map_ch"
+  },
+  {
+    "sha256": "e60cee69fad6c6206a4e6f3583601ecc911f4387f08b0f24611d84691f46203c",
+    "name": "scale/mimic_nb-scale-attribution-maps.npz",
+    "id": "map_nb"
+  },
+  {
+    "sha256": "153ae09ac12b0f01e9a9150770ad750849e55aeea752ec477f30195448b9d20c",
+    "name": "pilot/evidence/frozen-device-drift.json",
+    "id": "drift"
+  },
+  {
+    "sha256": "9b7a75e6677bb912fa50a9984d13b7908d0d94a683694bd275b11fec23264c89",
+    "name": "repo/registry/lineage.csv",
+    "id": "lineage"
+  },
+  {
+    "sha256": "eb42d608b731e5d03382ed4ad453e8f1cc32d27de898674c13edf9089ec9c32e",
+    "name": "scale/evidence/chexzero-nih-archive001-results.json",
+    "id": "chexzero_single"
+  },
+  {
+    "sha256": "1a6c9d57387ab68ae2b9fad1fd3d78b2266ce2763967e8bc6729bfabdd8b1367",
+    "name": "scale/evidence/chexzero_single-archive001-patient-intervals.json",
+    "id": "chexzero_single_interval"
+  },
+  {
+    "sha256": "a144c0d659fbb204aab080dc5aebfea006e654ae26c1865af50e65c55c2cdce6",
+    "name": "scale/evidence/chexzero-ensemble-nih-archive001-results.json",
+    "id": "chexzero_published_ensemble_10"
+  },
+  {
+    "sha256": "ff39c646671ccd60c7d9b739573f8841f3e3c2d4165e120ab11321477f07509b",
+    "name": "scale/evidence/chexzero_published_ensemble_10-archive001-patient-intervals.json",
+    "id": "chexzero_published_ensemble_10_interval"
+  },
+  {
+    "sha256": "3c39891e0285dc78877660a603e911b91c7e979749d648bcfe0628d20df616ac",
+    "name": "scale/evidence/medclip-nih-archive001-results.json",
+    "id": "medclip"
+  },
+  {
+    "sha256": "027116088e55f9de7fb846656e5a820e0fab04659701fccbc976093af07f2b88",
+    "name": "scale/evidence/medclip-archive001-patient-intervals.json",
+    "id": "medclip_interval"
+  },
+  {
+    "sha256": "6cc47aeffab6d22a33ae7091c95af5c1cb1d3fdc29c928b5bdb3dbdce63a00a1",
+    "name": "scale/evidence/cxrclip-nih-archive001-results.json",
+    "id": "cxr_clip"
+  },
+  {
+    "sha256": "dfa041b0b4ec93301efce4c2b7027d50924e6e047560b97493bf46182c98f2fd",
+    "name": "scale/evidence/cxr_clip-archive001-patient-intervals.json",
+    "id": "cxr_clip_interval"
+  },
+  {
+    "sha256": "e2a11cb86e7d8ab12c3e3bfed2862b79d75d7e4450f863eca9de2c05199e53e8",
+    "name": "scale/evidence/expanded-mimic_ch/image-predictions.jsonl",
+    "id": "rows_mimic_ch"
+  },
+  {
+    "sha256": "894241e64936b3ffa3f22a196cbd14edbb99c8dc2e129324a6b6cc9542680540",
+    "name": "pilot/evidence/research-mimic_ch/image-predictions.jsonl",
+    "id": "pilot_rows_mimic_ch"
+  },
+  {
+    "sha256": "ab9d7646904b1ac633490ab916c052566850d64aafda85eef1f47b2be81e34e8",
+    "name": "scale/evidence/expanded-mimic_nb/image-predictions.jsonl",
+    "id": "rows_mimic_nb"
+  },
+  {
+    "sha256": "62ab17ed4ab9b9593bf492768e0ea75dba90273f6b1ea1dab838cbe3f1e86e21",
+    "name": "pilot/evidence/research-mimic_nb/image-predictions.jsonl",
+    "id": "pilot_rows_mimic_nb"
+  },
+  {
+    "sha256": "41f881b4a027ead03d47f64cc7d87d92e63a8f4086c63c56259536a74e7a23ad",
+    "id": "drift_actual",
+    "name": "pilot/PAIRED_CPU_GPU_DRIFT.json"
+  },
+  {
+    "sha256": "d49a23895906e932535116b27df73bd961eed43ff9fd46b1fb23c032c502b647",
+    "id": "pilot_repro",
+    "name": "pilot/EXPERIMENTAL_REPRODUCIBILITY_MANIFEST.json"
+  },
+  {
+    "sha256": "7fb4f7804f61036f5ad9e56b1ba92648155864fca026fe544e5c4a482cfc1e99",
+    "id": "pilot_cfg_mimic_ch",
+    "name": "pilot/evidence/research-mimic_ch/run-manifest.json"
+  },
+  {
+    "sha256": "390ef284c8d86728a2a384ba72b4ba1aca65a38ce02ffff9e0eb340b94904531",
+    "id": "pilot_cfg_mimic_nb",
+    "name": "pilot/evidence/research-mimic_nb/run-manifest.json"
+  },
+  {
+    "sha256": "114b56ad7d2818268881ada92c23f764335ef491dd47549b01971e0c446fe62f",
+    "id": "calibration",
+    "name": "followup/validation/nih-weak-calibration.json"
+  },
+  {
+    "sha256": "4fef56741a89fb1a97461360c3f90afdae1e4a2335eca9845c87239d62ea27cd",
+    "id": "prompt_diagnostic",
+    "name": "followup/validation/medclip-native-diagnostic.json"
+  },
+  {
+    "sha256": "b16c5d3dec9e2dabf2ace54e7fe1be8939f81b86215e3e8f7cd43fdfbfc403b2",
+    "id": "common",
+    "name": "followup/COMMON_COHORT_BENCHMARK_RESULTS.json"
+  },
+  {
+    "id": "archive002_cohorts",
+    "name": "mvp/validation/archive002-cohort-evidence.json",
+    "sha256": "3d006925867584f8714723c5aec8026e11346c424c791a67b29d44a28e8892c1"
+  },
+  {
+    "name": "mvp/validation/calibration-secondary.json",
+    "sha256": "47904080d415743fe4dd588f4e000acfde6d96be8d66ff7ff8ee3fd480957a73",
+    "id": "calibration_secondary"
+  },
+  {
+    "sha256": "8302c6ec43e06cb40db94ec142b7f86a4bb1103fafce506e193d36a135864e7a",
+    "name": "mvp/validation/prompt-acquisition-holdout.json",
+    "id": "prompt_holdout"
+  },
+  {
+    "sha256": "4fa06cc6d4dfe5e04dd6ae29d2b258db06bf8b6b2347c5755725fb2c6708ee17",
+    "name": "mvp/validation/prompt-holdout-cohort.json",
+    "id": "prompt_holdout_cohort"
+  },
+  {
+    "id": "attribution_controls",
+    "sha256": "1f8ccc884fd7ce76fa45c264c5bcd5faae6af238e0ce57e611699b2c7380002a",
+    "name": "mvp/validation/attribution-controls.json"
+  },
+  {
+    "name": "mvp/validation/border-control.json",
+    "sha256": "8ce881b23d48b338ea6a5f290b7558bfcd51ceb1e6ba035bc93c6280212a2f46",
+    "id": "border_control"
+  },
+  {
+    "sha256": "a818190636578a8e1f303cf461b9be357fefa131120dc883be7f4cab643994c6",
+    "id": "common_xrv_reuse",
+    "name": "mvp/validation/common-xrv-reuse.json"
+  },
+  {
+    "name": "mvp/validation/chexzero-ensemble-acquisition.json",
+    "sha256": "c4172a7fc809018c0925a08be7ed5da752da49cef16e4b33f1e5121ec4882717",
+    "id": "chexzero_holdout"
+  },
+  {
+    "sha256": "c2b5fd3efacd4a2f0f5b442d26be583bb0acca9376bdac6bcd7cdbd10d09fdc9",
+    "id": "reproduce_guide",
+    "name": "mvp/REPRODUCE_MVP.md"
+  },
+  {
+    "name": "mvp/COMMON_COHORT_BENCHMARK_RESULTS.json",
+    "sha256": "4bc353b40e413a40ced30b7006569a12496b6e1a154028b1db2c307eeaf1f3e5",
+    "id": "common_full"
+  },
+  {
+    "name": "mvp/validation/full-run-telemetry.json",
+    "sha256": "eacd9aff6a1fb3d4b7cb7ea1d170e62167e91a7e51f6aa93382b3dcd608cf980",
+    "id": "full_telemetry"
+  }
+]

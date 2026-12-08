@@ -1,9 +1,10 @@
-schema_version: hpc-profile-0.1.0
+schema_version: hpc-profile-0.2.0
 status: template
 scheduler: bash
 name: cxr-auditbench
 device: REQUIRED_CPU_OR_CUDA_DEVICE
 repeats: 3
+approved_protocol_sha256: REPLACE_WITH_REVIEWED_PROTOCOL_SHA256
 
 # Replace every REQUIRED path with its absolute path on the separate computer.
 paths:
