@@ -1,142 +1,142 @@
-# CXR-AuditBench: blueprint del proyecto
+# CXR -AuditBench: project blueprint
 
-_Resumen para planificación y presentación. Actualizado el 30 de noviembre de 2026 a partir del informe técnico integral y de la inspección documental del repositorio; no se ejecutaron pruebas ni inferencia para esta actualización._
+_ Summary for planning and presentation. Updated 30 November 2026 from the comprehensive technical report and the documentary inspection of the repository; no tests or inference were performed for this update. _
 
 ---
 
-## 🧭 Blueprint del proyecto
+## The project's Blueprint
 
-**CXR-AuditBench** es un benchmark modular y trazable para evaluar modelos de radiografías de tórax entre datasets y condiciones. Busca mantener conectados los artefactos exactos del modelo, las versiones de los datasets, el mapeo de etiquetas, la inferencia, la evaluación estadística y los informes mediante una procedencia explícita.
+**CXR -AuditBench** is a modular and traceable benchmark to evaluate chest X-ray models between datasets and conditions. It seeks to keep the exact model artifacts, versions of datasets, label mapping, inference, statistical evaluation and reports connected by an explicit source.
 
-### Alcance global y primer hito
+### Global scope and first milestone
 
-La propuesta científica aprobada conserva tres fases: (I) registro, linaje y elegibilidad; (II) motor de evaluación multidimensional; y (III) benchmark congelado con Model Audit Cards. El alcance global incluye generalización externa, calibración, incertidumbre y abstención, OOD, shortcuts y contrafactuales, subgrupos, robustez de adquisición, localización/XAI cuando la tarea lo permita, reproducibilidad y comportamiento computacional. El MVP de dos modelos es el primer hito ejecutable de esta plataforma, no una sustitución de su alcance.
+The approved scientific proposal retains three phases: (I) registration, lineage and eligibility; (II) multi-dimensional assessment engine; and (III) frozen benchmark with Model Audit Cards. The overall scope includes external generalization, calibration, uncertainty and abstention, OOD, short cuts and counter-current, subgroups, acquisition robustness, n/XAI located when the task allows, reproducibility and computational behavior. The MVP of two models is the first executable milestone of this platform, not a replacement of its range.
 
-El MVP propuesto compara el **ensemble publicado de diez checkpoints de CheXzero** con **TorchXRayVision DenseNet121 `mimic_ch`**, sobre los mismos estudios elegibles de PadChest con referencia manual. `mimic_nb` se propone como análisis de sensibilidad. Como pregunta complementaria, el **Benchmark Integrity Challenge (BIC)** evaluaría si los controles detectan comparaciones inválidas sin una tasa inaceptable de falsos bloqueos, usando únicamente fixtures sintéticos o permitidos y un oráculo definido antes de ejecutarlo. Las decisiones científicas siguen pendientes de aprobación; el benchmark PadChest aún no se ha ejecutado.
+The proposed MVP compares the **published ensemble of ten CheXzero checkpoints** with * TorchXRayVision DenseNet121 `mimic_ch` **, on the same eligible studies of PadChest with manual reference. `mimic_nb` is proposed as a sensitivity analysis. As a supplementary question, **Benchmark Integrity Challenge (BIC)** * would assess whether the controls detected so invalid without an unacceptable rate of false blockades, using only fixtures or a synthetic approval of Padchestone has not yet been executed.
 
-El proyecto no resume la evidencia en un puntaje único de seguridad. Presenta estimaciones, incertidumbre, soporte, procedencia y el estado explícito `INSUFFICIENT_EVIDENCE` cuando falta evidencia o una regla preespecificada.
+The project does not summarize the evidence in a single security score. It presents estimates, uncertainty, support, provenance and explicit state `INSUFFICIENT_EVIDENCE` when evidence or a prespecified rule is missing.
 
-## 🏗️ Arquitectura del proyecto
+## The project's architecture
 
 ```mermaid
 flowchart LR
-    accTitle: Arquitectura de CXR-AuditBench
-    accDescr: Los datos autorizados y los artefactos exactos pasan por preparación de cohorte, auditoría de imágenes, adaptadores, inferencia, evaluación estadística pareada y reporte de evidencia. Los componentes aún pendientes para el MVP están marcados.
+    accTitle: CXR-AuditBench Architecture
+    accDescr: The exact data and artifacts pass through cohort preparation, image audit, adapters, inference, combined statistical evaluation and evidence report. The components still pending for the MVP are marked.
 
-    cfg["Protocolo, registro y mapa de etiquetas versionados"] --> elig["Elegibilidad y linaje"]
-    data["Dataset autorizado y etiquetas manuales"] --> cohort["Lector de cohorte y selección de estudios\nIntegración PadChest pendiente"]
-    cohort --> audit["Decodificación y auditoría de imagen\nSoporte PNG gris 16-bit preparado"]
-    model["Pesos y fuente exactos del modelo"] --> adapt["Adaptadores\nEnsemble CheXzero pendiente\nIntegración XRV al runner pendiente"]
+    cfg["Protocol, registration and map of versioned labels"] --> elig["Eligibility and lineage"]
+    data["Authorized dataset and manual labels"] --> cohort["Cohort reader and study selection\nPadChest integration pending"]
+    cohort --> audit["Image decoding and audit\n16-bit grey PNG support prepared"]
+    model["The exact weights and source of the model"] --> adapt["Adapters\nEnsemble CheXzero pending\nXRV integration to the pending runner"]
     audit --> adapt
     elig --> adapt
-    adapt --> infer["Predicciones normalizadas por estudio"]
-    infer --> eval["Evaluación primaria\nΔ macro-AUROC + IC agrupado por paciente"]
+    adapt --> infer["Standard predictions by study"]
+    infer --> eval["Primary evaluation\nΟ macro- AUROC + patient-grouped CI"]
     cohort --> eval
-    eval --> evidence["Evidencias e informe de auditoría"]
+    eval --> evidence["Evidence and audit report"]
     cfg --> evidence
 ```
 
-| Módulo | Responsabilidad | Estado para el MVP |
+| Module | Responsabilidad | Status for MVP |
 |---|---|---|
-| `registry/` | Registrar modelos, datasets, etiquetas, acceso y linaje conocido | Existe; el registro de linaje y elegibilidad está documentado. |
-| `adapters/` | Traducir entradas y salidas específicas a contratos compartidos | Existe el adaptador de un checkpoint CheXzero para ingeniería previa; faltan el ensemble y la integración XRV al runner. |
-| `harmonization/` | Aplicar mapeos versionados y revisados entre etiquetas | Existe la estructura; faltan el mapeo PadChest y su aprobación clínica. |
-| `inference/` | Producir predicciones normalizadas desde una configuración elegible y congelada | Existe un runner general; falta la cohorte PadChest y el despacho de los adaptadores objetivo. |
-| `evaluation/` | Calcular la estimación primaria, incertidumbre y análisis secundarios por separado | Existen módulos generales; el bootstrap pareado por paciente está implementado y evaluado sintéticamente. |
-| `evidence/` y `reporting/` | Conservar procedencia y exportar estimaciones, límites y estados | Existen tarjetas e informes; todavía no hay evidencia PadChest. |
-| `configs/`, `schemas/`, `scripts/` | Definir contratos, configuraciones y operaciones reproducibles | Existen; los perfiles de cómputo son plantillas, no validaciones de hardware real. |
+| `registry/` | Register models, datasets, labels, access and known lineage | It exists; the registration of lineage and eligibility is documented. |
+| `adapters/` | Translate specific inputs and outputs to shared contracts | There is an adapter for a Checkpoint CheXzero for prior engineering; the ensemble and XRV integration to the runner are missing. |
+| `harmonization/` | Apply versioned and revised mapping between labels | The structure exists; the PadChest mapping and its clinical approval are missing. |
+| `inference/` | Produce standard predictions from an eligible and frozen configuration | There is a general runner; the PadChest cohort and the office of the target adapters are missing. |
+| `evaluation/` | Calculate primary estimate, uncertainty and secondary analysis separately | There are general modules; the peer-to-patient bootstrap is implemented and evaluated synthetically. |
+| `evidence/` y `reporting/` | Maintain provenance and export estimates, limits and states | There are cards and reports; there is still no PadChest evidence. |
+| `configs/`, `schemas/`, `scripts/` | Definir contratos, configuraciones y operaciones reproducibles | They exist; the computation profiles are templates, not actual hardware validations. |
 
-**Flujo de radiografía a resultado:** una vez autorizados los datos, el lector selecciona estudios elegibles y sus etiquetas manuales; la auditoría verifica la representación de la imagen; cada adaptador exacto del modelo produce scores; se alinean las predicciones con las etiquetas por estudio; el análisis primario calcula el contraste pareado y su incertidumbre por paciente; finalmente, la capa de evidencia registra entradas y limitaciones. El adaptador de inferencia no decide si la comparación es científicamente válida: eso depende del protocolo y las verificaciones de linaje.
+**X-ray flow to result:** once the data is authorized, the reader selects eligible studies and their manual labels; the audit verifies the image representation; each exact model adaptor produces scores; the predictions are aligned with the labels per study; the primary analysis calculates the paired contrast and its uncertainty per patient; finally, the evidence layer records inputs and limitations. The inference adaptor does not decide whether the comparison is scientifically valid: this depends on the protocol and the lineage verifications.
 
-## ❓ Preguntas de investigación
+## - Research questions
 
-### Pregunta global del proyecto
+### Global question of the project
 
-¿Puede una infraestructura auditable identificar fallos de generalización, calibración, abstención, OOD, shortcuts, subgrupos, robustez y reproducibilidad que las métricas publicadas originalmente no muestran?
+Can an auditable infrastructure identify generalization, calibration, abstention, OOD, short cuts, subgroups, robustness and reproducibility that the original published metrics do not show?
 
-### Pregunta primaria propuesta
+### Proposed primary research question
 
-En los mismos estudios elegibles de PadChest con etiquetas de referencia manual, ¿cuál es la diferencia pareada de macro-AUROC entre el ensemble publicado de CheXzero de diez checkpoints y TorchXRayVision DenseNet121 `mimic_ch`?
+In the same eligible studies of PadChest with manual reference labels, what is the paired difference of macro-AUROC between the published ten-checkpoint CheXzero and TorchXRayVision DenseNet121 `mimic_ch`?
 
 \[
 \Delta = \operatorname{macroAUROC}(\text{CheXzero}) - \operatorname{macroAUROC}(\text{XRV mimic\_ch})
 \]
 
-Se propone un intervalo del 95% mediante bootstrap pareado agrupado por paciente, usando los mismos pacientes remuestreados para ambos modelos. Este contraste compara dos artefactos publicados; por sí solo no identifica un efecto causal de entrenamiento “zero-shot” frente a “supervisado”. El par de modelos, la cohorte, el mapeo de etiquetas, la regla de vistas/imágenes y otras decisiones deben aprobarse y congelarse.
+An interval of 95% is proposed by a patient-grouped paired bootstrap, using the same resampled patients for both models. This contrast compares two published artifacts; it alone does not identify a causal effect of "zero- shot" training against "supervised." The pair of models, the cohort, the label mapping, the vistas/im rule and other decisions should be approved and frozen.
 
-### Preguntas secundarias (solo si se especifican y hay soporte)
+### Secondary questions (only if specified and supported)
 
-1. ¿Cambia el contraste primario bajo opciones de sensibilidad predefinidas, como `mimic_nb`, el tratamiento de la jerarquía de etiquetas o una cohorte solo PA?
-2. ¿Cómo varían las estimaciones por etiqueta y por estratos de vista elegibles, mostrando soporte e incertidumbre para cada estrato?
-3. ¿Reproducen las implementaciones exactas las salidas de sus fuentes oficiales con entradas idénticas y dentro de una tolerancia declarada antes de evaluar?
+1. Does the primary contrast change under predefined sensitivity options, such as `mimic_nb`, the treatment of the label hierarchy or a single PA cohort?
+2. How do estimates vary by label and by eligible layers of view, showing support and uncertainty for each layer?
+3. Do the exact implementations reproduce the exits from your official sources with identical inputs and within a declared tolerance before assessing?
 
-### Pregunta complementaria sobre integridad del benchmark
+### Additional question on the integrity of the benchmark
 
-¿Los controles de linaje, alineación por claves, identidad de artefactos y protocolo congelado reducen la aceptación de comparaciones inválidas frente a un flujo de referencia, manteniendo una tasa de falsos bloqueos predeclarada? Esta pregunta evalúa la plataforma, no el rendimiento clínico de los modelos.
+Do lineage controls, key alignment, artifacts identity and frozen protocol reduce the acceptance of invalid comparisons against a reference flow, maintaining a rate of false predeclared blocks? This question evaluates the platform, not the clinical performance of the models.
 
-La calibración transferida, la sensibilidad a prompts, la predicción selectiva, la robustez de adquisición, las disparidades entre subgrupos y el marco general de seis dimensiones quedan como análisis separados o futuros. No entran automáticamente en el resultado del MVP: cada uno necesita un estimando válido, autorización de datos, soporte y reglas preespecificadas. La calibración transferida desde MIMIC está registrada actualmente como `INSUFFICIENT`, porque no se ha establecido un linaje fuente limpio y disjunto para los dos modelos propuestos.
+The transferred calibration, the sensitivity to prompts, the selective prediction, the robustness of acquisition, the disparities between subgroups and the general six-dimensional framework are left as separate or future analysis. They do not automatically enter the result of the MVP: each one needs a valid estimation, data authorization, support and prespecified rules. The calibration transferred from MIMIC is currently recorded as `INSUFFICIENT`because a clean and disjoint source lineage has not been established for the two proposed models.
 
-## 🎯 Qué se quiere evaluar
+## What is to be assessed?
 
-El MVP busca evaluar la **discriminación comparativa en una cohorte común externa al entrenamiento**, con incertidumbre y procedencia explícitas. También busca comprobar que los adaptadores de software corresponden a las implementaciones oficiales antes de analizar sus predicciones.
+The MVP seeks to assess the **comparative discrimination in a common cohort outside the training**, with explicit uncertainty and provenance. It also seeks to check that the software adapters correspond to the official implementations before analyzing their predictions.
 
-El resultado por sí solo no demostrará seguridad clínica, beneficio para pacientes, superioridad causal, equivalencia ni generalización a todos los hospitales. No se afirmará que los modelos son “comparables” o “equivalentes” sin un margen científicamente justificado y aprobado antes de ver los resultados. PadChest ya aparece en evaluaciones publicadas: debe describirse como externa a los corpus de entrenamiento relevantes, pero previamente reportada; no como un conjunto nuevo o ciego.
+The result alone will not demonstrate clinical safety, benefit for patients, causal superiority, equivalence or generalization to all hospitals. It will not be stated that the models are "comparable" or "equivalent" without a scientifically justified and approved margin before seeing the results. PadChest already appears in published evaluations: it must be described as external to the relevant but previously reported training corpus; not as a new or blind set.
 
-## 📍 Estado actual
+## - current State
 
-### Estado al 30 de noviembre de 2026
+### State to 30 November 2026
 
-La revisión técnica reporta 397/397 comprobaciones en el entorno Linux con dependencias CPU ampliadas, pero las comprobaciones son de ingeniería y no evidencian rendimiento clínico. En la misma instantánea, **0 de 24 pares modelo-dataset** cumplían elegibilidad externa; **12 hashes** identificaban archivos candidatos, sin demostrar paridad numérica; y el registro conservaba **18 hallazgos abiertos** (1 P0, 12 P1, 4 P2 y 1 P3). No hay una estimación primaria de PadChest. Estos valores son la línea base transcrita del informe del 30 de noviembre y no se reejecutaron.
+Technical review reports 397/397 verifications in the Linux environment with expanded CPU dependencies, but the verifications are engineering and do not show clinical performance **0 of 24 pairs model-dataset** they met external eligibility; **12 hashes** they identified candidate files, without showing numerical parity; and the record kept **18 open findings** (1 P0, 12 P1, 4 P2 and 1 P3) There is no primary estimate of PadChest. These values are the transcribed base line of the November 30 report and were not reexecuted.
 
-Después de esa instantánea se incorporaron cambios locales: alineación del bootstrap por IDs de estudio; hash calculado sobre el mapa XRV canónico one-to-one; puerta CLI/HPC para comparar los bytes del protocolo con el SHA-256 aprobado antes de leer la ubicación del dataset o cargar pesos; RPD agregado sobre diferencias estudio-etiqueta de todas las repeticiones; linaje con alcance de evidencia explícito; y controles de dependencias opcionales y de ejecución Linux. La evidencia de publicación ahora queda separada de evidencia que identifica el checkpoint exacto. Estos cambios no se han probado después de editarse; no se cuentan como hallazgos cerrados hasta revisarlos y validarlos.
+After that instant, local changes were incorporated: alignment of the bootstrap by study IDs; hash calculated on the map XRV canonical one-to-one; CLI/HPC door to compare protocol bytes with the SHA-256 approved before reading the location of the dataset or loading weights; RPD added on study differences - label of all repetitions; lineage with explicit evidence range; and controls of optional and Linux execution dependencies. The publication evidence is now separated from the data that have not been validated and has not been tested as an accurate data-based change.
 
 ### Preparado en el repositorio
 
-- Registro modular, documentación de linaje, contratos de datos/modelos, módulos de evaluación, registros de evidencia y generación de tarjetas e informes.
-- Bootstrap pareado por paciente para la diferencia propuesta de macro-AUROC.
-- Se registraron **56 pruebas focalizadas aprobadas** para bootstrap, auditoría de imágenes, manifiestos, mapeo de etiquetas y contratos XRV sintéticos. No cargaron pesos oficiales ni establecieron paridad numérica.
-- Una simulación de bootstrap en 1.000 cohortes balanceadas informó cobertura empírica de 94,1% (IC Monte Carlo de Wilson al 95%: 92,46%–95,40%). Es una comprobación de software en un solo escenario balanceado, no evidencia de rendimiento o precisión en PadChest.
-- Plan de acceso y revisión metadata-first de PadChest. Según el último registro de estado, la solicitud era un borrador no enviado; no se habían descargado ni procesado metadata o imágenes PadChest.
+- Modular record, lineage documentation, datos/modelos contracts, evaluation modules, evidence records and card and report generation.
+- Patient-pounded Bootstrap for the proposed difference of macro-AUROC.
+- **56 approved focused tests** for bootstrap, image audit, manifests, map of labels and synthetic XRV contracts were recorded. They did not load official weights or set numerical parity.
+- A bootstrap simulation in 1.000 balanced cohorts reported empirical coverage of 94,1% (Wilson's Mount Carlo IC to 95%: 92,46% - 95,40%). It is a software check in a single balanced scenario, not evidence of performance or accuracy in PadChest.
+- Metadata-first access and review plan by PadChest. According to the latest status record, the application was an unsent draft; no metadata or PadChest images had been downloaded or processed.
 
-### Ejecución histórica de ingeniería (no es el benchmark MVP)
+### Historical engineering execution (not the MVP benchmark)
 
-Se ejecutó un solo checkpoint de CheXzero —no el ensemble de diez modelos— en CheXpert-v1.0-small validation: **202 imágenes frontales de 200 estudios y 200 pacientes**. Los scores de varias imágenes se promediaron por estudio. Es una ejecución de ingeniería sobre datos de desarrollo, no una evaluación externa independiente ni una réplica del ensemble publicado.
+A single Checkpoint of CheXzero - not the ten-model ensemble - was executed in CheXpert- v1.0-small validation: **202 front images of 200 studies and 200 patients**. The scores of several images were averaged by study. It is an engineering execution on development data, not an independent external evaluation or a replica of the published ensemble.
 
-| Hallazgo | AUROC | Precisión promedio (AP) | Brier | ECE |
+| Hallazgo | AUROC | Average accuracy (AP) | Brier | ECE |
 |---|---:|---:|---:|---:|
 | Atelectasia | 0.7829 | 0.6168 | 0.2483 | 0.2124 |
 | Cardiomegalia | 0.8444 | 0.7131 | 0.2447 | 0.2532 |
-| Consolidación | 0.8845 | 0.5443 | 0.2486 | 0.3401 |
+| Consolidation | 0.8845 | 0.5443 | 0.2486 | 0.3401 |
 | Edema | 0.8746 | 0.7291 | 0.2461 | 0.2949 |
 | Derrame pleural | 0.8824 | 0.8063 | 0.2460 | 0.3150 |
 
-Tres repeticiones en CPU produjeron cero diferencias en los 1.000 scores comparados por estudio. No se estimaron intervalos de confianza; Brier y ECE de esta cohorte no demuestran calibración clínica.
+Three repetitions in CPU produced zero differences in 1.000 scores compared by study. No confidence intervals were estimated; Brier and ECE of this cohort do not demonstrate clinical calibration.
 
-### Puertas que faltan antes de ejecutar el benchmark
+### Requirements before running the benchmark
 
-1. Cerrar autorización y gobernanza: release, usos permitidos, usuarios, host, derivados, retención, publicación y determinación ética.
-2. Completar identidad y elegibilidad: hashes de pesos descargables, código/licencias, linaje a nivel de artefacto y pares sin `UNKNOWN` para afirmaciones externas.
-3. Aprobar cohorte y mapa clínico: reglas de referencia, semántica, vistas, exclusiones, deduplicación y soporte.
-4. Integrar el lector y los modelos; demostrar alineación por claves, paridad y ejecución con fixtures sin acceder a imágenes de evaluación.
-5. Congelar estimando, soporte, réplicas, incertidumbre y análisis secundarios; todo digest modificado requiere otra aprobación.
-6. Completar el preflight G1–G7 y obtener la segunda autorización explícita antes de inferir en la cohorte confirmatoria.
+1. Close authorization and governance: release, permitted uses, users, host, derivatives, retention, publication and ethical determination.
+2. Complete identity and eligibility: fleshy weight hashes, called digo/licencias, artefact-level lineage and pairs without `UNKNOWN` for external claims.
+3. Approval of cohort and clinical map: reference rules, semantics, views, exclusions, duplication and support.
+4. Integrate the reader and the models; demonstrate key alignment, parity and execution with fixtures without access to evaluation images.
+5. Freezing by estimating, supporting, replicas, uncertainty and secondary analysis; all modified digest requires another approval.
+6. Complete the G1-G7 preflight and obtain the second explicit authorization before inferring into the confirmatory cohort.
 
-OTRI permanece fuera del software: aún no tiene una definición operativa aprobada y faltan pares contrafactuales clínicamente válidos.
+OTRI remains outside the software: it does not yet have an approved operational definition and it lacks clinically valid counterfactual pairs.
 
-El detalle está en [estado del proyecto](STATUS.md), [alcance de entrega](DELIVERY_SCOPE.md), [protocolo de investigación](RESEARCH_PROTOCOL.md), [decisiones pendientes de firma](research/DECISIONS_FOR_SIGNATURE_2026-11-16.md) y [plan de acceso a PadChest](research/PADCHEST_ACCESS_AND_METADATA_FIRST_2026-11-16.md). Las plantillas HPC/scheduler son opcionales; ningún supercomputador específico es un requisito metodológico.
+The detail is in [project status](STATUS.md), [delivery scope](DELIVERY_SCOPE.md), [research protocol](RESEARCH_PROTOCOL.md), [unsigned decisions](research/DECISIONS_FOR_SIGNATURE_2026-11-16.md) and [PadChest access plan](research/PADCHEST_ACCESS_AND_METADATA_FIRST_2026-11-16.md). HPC/scheduler templates are optional; no specific supercomputer is a methodological requirement.
 
-## ✨ Novedad potencial del proyecto
+## The project's potential development
 
-La contribución potencial es **metodológica y de reproducibilidad**: un flujo modular que conecte el linaje exacto de modelos y datos con verificaciones de elegibilidad, una comparación pareada en cohorte común, incertidumbre a nivel de paciente e informes que conserven el estado de evidencia insuficiente en lugar de completar vacíos con un puntaje. El diseño también separa inferencia de análisis offline, para revisar y reportar predicciones sin cambiar silenciosamente el modelo o el protocolo.
+The potential contribution is **methodological and reproducibility**: a modular flow that connects the exact lineage of models and data with eligibility verifications, a common cohort-like comparison, uncertainty at patient level and reports that keep the state of insufficient evidence rather than complete gaps with a score. The design also separates offline analysis inference, to review and report predictions without silently changing the model or protocol.
 
-Debe presentarse como una **contribución potencial**, no como “el primer benchmark” ni como un hallazgo científico demostrado. La comparación principal no se ha ejecutado, varias decisiones siguen sin firma y falta una revisión bibliográfica enfocada para establecer qué aspectos son novedosos frente a benchmarks existentes de radiografía de tórax. PadChest también cuenta con evaluaciones publicadas. La afirmación de novedad debe concretarse después de esa revisión y de obtener resultados auditables.
+It should be presented as a **potential contribution**, not as "the first benchmark" or as a proven scientific finding. The main comparison has not been implemented, several decisions remain unsigned and a focused bibliographic review is missing to determine what aspects are novel against existing chest X-ray benchmarks. PadChest also has published assessments. The statement of novelty must be made after that review and to obtain auditable results.
 
-## 📚 Documentos del proyecto
+## - Project documents
 
-- [Arquitectura](ARCHITECTURE.md)
-- [Protocolo de investigación](RESEARCH_PROTOCOL.md)
+- [Architecture](ARCHITECTURE.md)
+- [Research Protocol](RESEARCH_PROTOCOL.md)
 - [Hoja de ruta](PROJECT_ROADMAP_2026-11-16.md)
-- [Resumen de la ejecución histórica de CheXzero](../outputs/chexzero-first-run-summary.md)
-- [Cobertura sintética del bootstrap](research/BOOTSTRAP_COVERAGE_2026-11-16.md)
-- [Comparación primaria y revisión del linaje](research/PRIMARY_COMPARISON_2026-11-10.md)
-- [Acceso PadChest y revisión metadata-first](research/PADCHEST_ACCESS_AND_METADATA_FIRST_2026-11-16.md)
+- [Summary of the historical performance of CheXzero](../outputs/chexzero-first-run-summary.md)
+- [Synthetic bootstrap coverage](research/BOOTSTRAP_COVERAGE_2026-11-16.md)
+- [Primary comparison and lineage review](research/PRIMARY_COMPARISON_2026-11-10.md)
+- [PadChest access and metadata review -first](research/PADCHEST_ACCESS_AND_METADATA_FIRST_2026-11-16.md)

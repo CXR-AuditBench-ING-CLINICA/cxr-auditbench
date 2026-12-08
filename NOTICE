@@ -1,0 +1,11 @@
+CXR-AuditBench
+
+The Apache License 2.0 applies to the original CXR-AuditBench software and
+first-party implementation documentation unless a file states otherwise.
+
+Third-party software, data, model weights, checkpoints, and publisher templates
+are governed by their own terms. Registry entries describe source and access
+conditions; they do not convey redistribution rights. Scientific manuscripts,
+the historical technical specification, publication figures, and accompanying
+research artifacts are excluded from the repository-wide software license
+unless they carry an express license of their own.

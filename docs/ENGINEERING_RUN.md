@@ -1,31 +1,31 @@
-# Primera ejecución de ingeniería
+# First execution of engineering
 
-El protocolo de configs/chexzero-chexpert-valid-engineering.yaml prepara una ejecución local de CheXzero sobre las imágenes frontales de CheXpert valid. El archivo debe contener el SHA-256 del checkpoint obtenido antes de ejecutar. Un marcador pendiente bloquea el run.
+The configs/chexzero-chexpert-valid-engineering.yaml protocol prepares a local CheXzero execution on the front images of CheXpert valid. The file must contain the SHA-256 of the checkpoint obtained before running. A pending marker blocks the run.
 
-La cohorte se fija antes de predicciones: 234 imágenes auditadas, selección de sus 202 frontales, cobertura de los 200 estudios y 200 pacientes, y media de scores por estudio. No se seleccionan casos por etiqueta ni se usa valid como sustituto del test de 500 estudios.
+The cohort is fixed before predictions: 234 audited images, selection of their front 202, coverage of the 200 studies and 200 patients, and a mean of scores per study. No cases are selected by label or used as a substitute for the 500 study test.
 
 ## Contrato
 
-La configuración requiere status frozen, purpose development_engineering y independent_external_claim false. Los hashes del CSV y de la auditoría de imágenes deben coincidir con la copia local. Se decodifican todas las imágenes, se rechaza contenido duplicado y se verifica cobertura frontal completa. El modelo recibe el hash esperado de cada JPEG y debe comprobarlo al leer los bytes para inferencia.
+The configuration requires status frozen, purpose development_engineering and independent_external_claim fail. CSV and image audit hashes must match the local copy. All images are decoded, duplicate content rejected and complete front coverage verified. The model receives the expected hash of each JPEG and must be checked when reading the bytes for inference.
 
-CheXpert valid participó en el desarrollo de CheXzero. Los resultados son observaciones de ingeniería sobre datos de desarrollo. No establecen validación externa independiente, seguridad clínica, comparación entre modelos ni replicación del ensemble publicado.
+CheXpert valid participated in the development of CheXzero. The results are engineering observations on development data. They do not establish independent external validation, clinical safety, comparison between models or replication of the published ensemble.
 
-Los scores son las estimaciones de softmax positivo/negativo sin factor de escala. Se informan AUROC, average precision, Brier y ECE de diez bins por hallazgo. El uso de Brier/ECE declara la semántica de la estimación; no presupone que esté calibrada. La incertidumbre se marca como not_estimated: no se crean intervalos de confianza ficticios.
+Scores are the estimates of positivo/negativo softmax without scale factor. AUROC, average precision, Brier and ECE are reported for 10 bins per find. Brier/ECE's use declares the estimation semantics; it does not presuppose it is calibrated. The uncertainty is marked as not_estimated: no fictitious confidence intervals are created.
 
 ## API
 
-run_engineering recibe rutas para configuración, conexión local del dataset, checkpoint, fuente oficial, directorio nuevo de resultados y clave privada de pseudónimos. El directorio de resultados debe ser nuevo; un directorio existente no se sobrescribe. Las ejecuciones nuevas emiten manifiestos `engineering-run-0.4.0`, registran el máximo RSS del proceso y, cuando se usa CUDA, la memoria máxima asignada/reservada reportada por PyTorch. El tiempo y la memoria son datos operativos, no una evaluación de rendimiento clínico.
+run_engineering receives routes for configuration, local connection of the dataset, checkpoint, official source, new results directory and private password of pseudonyms. The results directory must be new; an existing directory is not overwritten. New executions emit `engineering-run-0.4.0` manifests, record the maximum RSS process and, when using CUDA, the maximum asignada/reservada memory reported by PyTorch. Time and memory are operational data, not a clinical performance assessment.
 
-La CLI además requiere `--approved-protocol-sha256`: es el SHA-256 de los bytes exactos del protocolo congelado, obtenido con `protocol validate`. Se compara antes de abrir la ubicación del dataset o construir/cargar el modelo. Cambiar un byte requiere revisar y aprobar el nuevo digest.
+The CLI also requires `--approved-protocol-sha256`: it is the SHA-256 of the exact bytes of the frozen protocol, obtained with `protocol validate`. It is compared before opening the location of the dataset or construir/cargar model. Changing a byte requires revision and approval of the new digest.
 
-Instalar las dependencias opcionales:
+Install optional units:
 
     uv sync --frozen --extra inference
     uv run --no-sync python scripts/fetch_chexzero_sources.py
 
-El script recupera únicamente cinco archivos pequeños oficiales fijados a commit y SHA-256, conservando LICENSE y NOTICE. El checkpoint se obtiene desde el enlace público documentado en docs/research/CHEXZERO_EXECUTION_2026-11-09.md y se debe verificar contra el hash del protocolo antes de cargarlo.
+The script recovers only five small official files set to commit and SHA-256, retaining LICENSE and NOTICE. Checkpoint is obtained from the public link documented in docs/research/CHEXZERO_EXECUTION_2026-11-09.md and must be checked against the protocol hash before loading it.
 
-Ejecutar desde la raíz:
+Run from the root:
 
     uv run --no-sync cxr-auditbench run engineering \
       --config configs/chexzero-chexpert-valid-engineering.yaml \
@@ -33,25 +33,25 @@ Ejecutar desde la raíz:
       --approved-protocol-sha256 <protocol_sha256> \
       --output runs/chexzero-valid-engineering-01
 
-La conexión local y la fuente del modelo usan las rutas predeterminadas documentadas. Para otra instalación se proporcionan --location y --source-dir. No se usa clip.load ni se descargan pesos base adicionales: el modelo se construye desde el checkpoint completo con torch.load(weights_only=True).
+The local connection and the model source use the documented default routes. For another installation are provided --location and --source-dir. No clip.load is used or additional base weights are downloaded: the model is built from the complete checkpoint with torch.load (weights_only = True).
 
-La conexión local es data/local-chexpert.json, ignorada por Git. Las rutas de pacientes y los identificadores originales se mantienen en memoria. Las tablas exportan HMAC de imagen, estudio y paciente con una clave aleatoria de 32 bytes conservada localmente y con permisos privados. Conservar esa clave es necesario para reconstruir los mismos pseudónimos.
+The local connection is data/local-chexpert.json, ignored by Git. The patient routes and the original identifiers are kept in memory. The tables export HMAC of image, study and patient with a random key of 32 bytes preserved locally and with private permits. To keep that key is necessary to rebuild the same pseudonyms.
 
-## Comparación primaria del MVP
+## Primary comparison of MVP
 
-Las dos ejecuciones se preparan por separado con una misma clave de pseudónimos y contrato de etiquetas. El runner verifica el hash de cada representación y conserva el hash de origen declarado en el manifiesto del cohort builder. El loader no autentica esa declaración contra una segunda copia del original; esa relación debe generarse y custodiarse en la preparación autorizada. La comparación primaria usa `cxr-auditbench benchmark compare` sobre los directorios completos; no invoca modelos ni abre radiografías, pero sí lee predicciones guardadas y calcula el bootstrap pareado. La guía detallada es [PRIMARY_BENCHMARK_COMPARISON.md](PRIMARY_BENCHMARK_COMPARISON.md).
+The two executions are prepared separately with the same pseudonyms and label contract key. The runner verifies the hash of each representation and retains the hash of origin declared in the cohort builder manifesto. The loader does not authenticate that statement against a second copy of the original; that relationship must be generated and preserved in the authorized preparation `cxr-auditbench benchmark compare` on the complete directories; does not invoke models or open X-rays, but does read saved predictions and calculates the paired bootstrap [PRIMARY _ BENCHMARK _ COMPARISON.md](PRIMARY_BENCHMARK_COMPARISON.md).
 
-## Evidencia producida
+## Evidence produced
 
-- configuration.yaml: bytes exactos de la configuración usados para su hash.
-- configuration.json: representación legible del contrato.
-- data-audit.json: auditoría agregada de decodificación, identidad y cohortes.
-- image-predictions.jsonl: scores y referencias por imagen con pseudónimos.
-- study-predictions.jsonl: media por estudio y enlaces a casos de imagen.
-- metrics.json: métricas descriptivas por hallazgo y denominadores.
-- report.md: tabla local de resultados, alcance y límites.
-- run-manifest.json: hashes de configuración, checkpoint, fuentes y artefactos, versiones de software, seed, dispositivo y tiempos.
+- configuration.yaml: exact bytes of the configuration used for your hash.
+- configuration.json: legible representation of the contract.
+- data- audit.json: aggregate audit of decoding, identity and cohorts.
+- image-predictions.jsonl: scores and image references with pseudonyms.
+- study-predictions.jsonl: mean per study and links to image cases.
+- metrics.json: descriptive metrics by finding and denominators.
+- report.md: local table of results, scope and limits.
+- run- manifest.json: configuration hashes, checkpoint, sources and artifacts, software versions, seed, device and times.
 
-Si la inferencia falla, el directorio conserva un registro de fallo saneado. SIGTERM, SIGHUP y Ctrl+C se convierten en estado `interrupted` cuando Python puede procesar la señal; una terminación forzada puede dejar el manifiesto en `running`. El analizador solo acepta estado `complete`. No existe reanudación: conserva el directorio parcial y usa un destino nuevo para reintentar. No se serializan excepciones de librerías que puedan contener rutas o identificadores. Los resultados, pesos, clave y datos se mantienen fuera de Git.
+If the inference fails, the directory retains a healthy failure record. SIGTERM, SIGHUP and Ctrl + C are converted into `interrupted` state when Python can process the signal; a forced termination can leave the manifest in `running`. The analyzer only accepts `complete` state. There is no resumption: it retains the partial directory and uses a new destination to retry. No exceptions of bookstores that can contain routes or identifiers are serialized. The results, weights, key and data are kept out of Git.
 
-El campo runtime_seconds mide inferencia, agregación y generación de evidencia; excluye la preparación del dataset y la carga del modelo. No equivale a latencia de extremo a extremo ni a una medida clínica de rendimiento operativo.
+The runtime_seconds field measures inference, aggregation and evidence generation; it excludes the preparation of the dataset and the load of the model. It does not amount to end-to-end latency or to a clinical measure of operational performance.

@@ -1,11 +1,11 @@
-# Pruebas del software
+# Software tests
 
-Esta carpeta se reserva para pruebas automatizadas de la implementación: validación de esquemas, adaptadores, métricas y reportes. Se mantendrá separada de **src/cxr_auditbench/evaluation/**, que contiene las pruebas científicas aplicadas a los modelos.
+This folder is reserved for automated implementation tests: validation of schemes, adapters, metrics and reports. It will be kept separate from ** src/cxr_auditbench/evaluation/**, which contains the scientific tests applied to the models.
 
-Las pruebas actuales verifican registros, elegibilidad, CSV, decodificación, métricas, ejecución de ingeniería con modelo sintético y comparación de artefactos. Ejecutar desde la raíz:
+Current tests verify records, eligibility, CSV, decoding, metrics, engineering execution with synthetic model and device comparison. Run from the root:
 
     uv run --no-sync python -m unittest discover -s tests -v
 
-No descargan datos, cargan pesos ni producen resultados clínicos.
+They do not download data, load weights and produce clinical results.
 
-Las pruebas numéricas opcionales del preprocesador CheXzero requieren uv sync --frozen --extra inference. En la instalación base esas pruebas se omiten explícitamente; las pruebas del ejecutor usan imágenes y un modelo sintéticos.
+The optional numerical tests of the CheXzero preprocessor require uv sync --frozen --extra inference. In the base installation these tests are explicitly omitted; the executor tests use images and a synthetic model.

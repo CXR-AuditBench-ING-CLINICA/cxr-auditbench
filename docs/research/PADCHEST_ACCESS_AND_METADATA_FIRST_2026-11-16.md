@@ -1,32 +1,32 @@
-# Acceso a PadChest y revisión de metadata antes de imágenes
+# PadChest access and methadata review before images
 
-_Plan de acceso y datos — 16 de noviembre de 2026_
+_ Access and data plan - 16 November 2026 _
 
 ---
 
 ## 📍 Lo verificado
 
-La página oficial de BIMCV publica una muestra y una descarga completa de PadChest, informa aproximadamente 1,02 TB para la release completa y pide una solicitud formal para acceder a la base clínica completa. El acuerdo permite uso de investigación, prohíbe redistribuir copias y enlaces de descarga fuera de la organización, y requiere evaluación/permiso separado para usos no académicos. No establece que deba usarse un supercomputador; sí exige confirmar que cualquier copia y procesamiento están dentro de la organización que cumple el acuerdo. [Portal oficial PadChest](https://bimcv.cipf.es/bimcv-projects/padchest/) · [Acuerdo de investigación de BIMCV](https://bimcv.cipf.es/bimcv-projects/padchest/padchest-dataset-research-use-agreement/)
+The official BIMCV page publishes a sample and a full download of PadChest, reports approximately 1,02 TB for full release and requests a formal request to access the full clinical base. The agreement allows for research use, prohibits redistributing copies and download links outside the organization, and requires evaluationn/permiso separate for non-academic uses. It does not provide that a supercomputer should be used; it does require confirmation that any copy and processing are within the organization that meets the agreement. [Official portal PadChest](https://bimcv.cipf.es/bimcv-projects/padchest/) · [BIMCV Research Agreement](https://bimcv.cipf.es/bimcv-projects/padchest/padchest-dataset-research-use-agreement/)
 
-**Bloqueo de términos:** la cláusula 7 también prohíbe modificar o crear obras derivadas del dataset, con una excepción que remite a la cláusula 2. Esa redacción es amplia y no permite asumir que metadata agregada, pseudónimos, manifiestos de cohorte o archivos preprocesados estén permitidos. Antes de descargar metadata o generar cualquier derivado, el investigador responsable debe obtener interpretación escrita de BIMCV y revisión institucional sobre el análisis propuesto, publicación de código/resultados y ubicación de cómputo. Hasta entonces, este repositorio contiene solo el plan y software genérico; no se procesará PadChest.
+**Blocking of terms:** the 7 clause also prohibits the modification or creation of works derived from the dataset, with an exception that refers to the 2 clause. This wording is extensive and does not allow to assume that aggregate metadata, pseudonyms, cohort manifests or pre-processed files are permitted. Before downloading metadata or generating any derivative, the responsible researcher must obtain written interpretation of BIMCV and institutional review of the proposed analysis, publication of digo/resultados and compute location. Until then, this repository contains only the Chest software and will not be processed;
 
-El portal actual lista la descarga completa y la muestra. La posibilidad de obtener primero solo el CSV debe confirmarse con el equipo BIMCV; la solicitud todavía no se ha enviado, el acuerdo no se ha aceptado y no se ha descargado ningún archivo.
+The current portal lists the complete download and sample. The possibility to get only the CSV first must be confirmed with the BIMCV computer; the request has not yet been sent, the agreement has not been accepted and no files have been downloaded.
 
-## 🧮 Orden propuesto de procesamiento
+## Proposed order of processing
 
-1. Solicitar a BIMCV la release/versionado, el acuerdo aplicable, el diccionario de campos, acceso metadata-first y una interpretación escrita de la cláusula 7 para el procesamiento, los agregados, manifiestos y publicación planeados.
-2. Obtener revisión institucional del acuerdo y confirmar la ubicación de cómputo autorizada antes de recibir o abrir archivos.
-3. Solo si ambas revisiones autorizan la actividad, revisar metadata y diccionario: comprobar columnas, estados de fuente manual, IDs de estudio/paciente, proyección/posición, edad disponible y campos jerárquicos.
-4. Si BIMCV y la institución autorizan los derivados necesarios, crear el informe agregado sin identificadores: informes/estudios/pacientes seleccionados, conteos positivos y negativos por etiqueta, prevalencia con y sin descendientes, proporción pediátrica, vistas y distribución del número de estudios por paciente.
-5. Con conteos autorizados, estimar el ancho esperado del IC de Δ mediante escenarios preespecificados de tamaños de clúster, correlación y desempeño; registrar las hipótesis antes de ver scores.
-6. Presentar los conteos y escenarios para firmar el denominador, el soporte mínimo y, si procede, el margen δ. δ requiere justificación científica; no se deriva de la prevalencia.
-7. Solo después de autorización escrita, congelar la selección y solicitar/descargar/procesar lo permitido en la máquina institucional autorizada.
+1. To request BIMCV the release/versionado, the applicable agreement, the field dictionary, methadata-first access and a written interpretation of the 7 clause for the processing, aggregates, manifests and publication planned.
+2. Get institutional review of the agreement and confirm the authorized computation location before receiving or opening files.
+3. Only if both reviews authorize the activity, review metadata and dictionary: check columns, manual source states, estudio/paciente IDs, projected n/posici on, age available and hierarchical fields.
+4. If BIMCV and the institution allow the necessary derivatives, create the added report without identifiers: selected informes/estudios/pacientes, positive and negative counts by label, prevalence with and without descendants, paediatric proportion, views and distribution of the number of studies per patient.
+5. With authorized counts, estimate the expected width of the CI of ∞ by prespecified scenarios of cluster sizes, correlation and performance; record the assumptions before seeing scores.
+6. To present the counts and scenarios to sign the denominator, the minimum support and, if appropriate, the margin δ. ∞ requires scientific justification; it is not derived from the prevalence.
+7. Only after written authorisation, freeze the selection and solicitar/descargar/procesar allowed it on the approved institutional machine.
 
-La solicitud no debe incluir el archivo CSV, imágenes, IDs, ni enlaces privados en Git, correo a terceros o informes compartibles. Las salidas de metadata serán agregadas y el material fuente permanecerá en el espacio autorizado.
+The request should not include the CSV file, images, IDs, or private links in Git, third party mail or compartable reports. Metadata outputs will be added and the source material will remain in the authorized space.
 
 ## ✉️ Borrador de solicitud al proveedor
 
-No se ha enviado este texto. Completar los campos entre corchetes y presentarlo por el canal oficial de BIMCV; la cuenta y la declaración de la institución deben pertenecer al usuario/investigador responsable.
+This text has not been sent. Complete the fields in square brackets and present it on the official BIMCV channel; the account and the statement of the institution must belong to the responsible usuario/investigador.
 
 > **Subject:** PadChest research access and metadata-first review
 >
@@ -41,17 +41,17 @@ No se ha enviado este texto. Completar los campos entre corchetes y presentarlo 
 > Thank you,
 > [name, institutional email, affiliation]
 
-## 🖥️ Cómputo: recomendación operativa
+## Cópico: operational recommendation
 
-El supercomputador no es un requisito metodológico del contraste de AUROC ni aparece como requisito en el acuerdo consultado. Un equipo local con GPU podría bastar si BIMCV y la institución autorizan esa ubicación y si almacenamiento y rendimiento son suficientes. La elección no se cierra hasta tener la respuesta escrita sobre el acuerdo y los requisitos del entorno. El HPC queda como opción por política, volumen, almacenamiento, disponibilidad de GPU o calendario.
+The supercomputer is not a methodological requirement of the contrast of AUROC nor is it a requirement in the agreement consulted. A local team with GPU could suffice if BIMCV and the institution authorize that location and if storage and performance are sufficient. The choice is not closed until the written response on the agreement and the environment requirements is given. HPC is left as an option by policy, volume, storage, availability of GPU or calendar.
 
-La descarga completa tiene un tamaño publicado de alrededor de 1,02 TB. No hay evidencia para copiar la release completa a un equipo personal ni para asumir que el supercomputador pendiente forma parte de la organización autorizada; ambos puntos requieren confirmación del investigador responsable y la institución.
+The complete download has a published size of around 1,02 TB. There is no evidence to copy the complete release to a personal team or to assume that the pending supercomputer is part of the authorized organization; both points require confirmation from the responsible researcher and the institution.
 
 ## 🧾 Bloqueos actuales
 
-- No se recibió confirmación de acceso ni se aceptaron términos.
-- La interpretación de la cláusula 7 para metadata, cohortes derivadas, pseudónimos, preprocesamiento y publicación está pendiente; esto bloquea cualquier lectura o transformación de PadChest hasta recibir confirmación escrita y revisión institucional.
+- No confirmation of access was received and no terms were accepted.
+- The interpretation of the 7 clause for metadata, derived cohorts, pseudonyms, preprocessing and publication is pending; this blocks any reading or transformation of PadChest until written confirmation and institutional review.
 - No se sabe si BIMCV permite acceso metadata-only antes de la descarga.
-- La ubicación institucional y la política de procesamiento local/remoto no están confirmadas.
-- El archivo de etiquetas, el diccionario y los IDs exactos de la release no están disponibles para comprobar el esquema.
-- CheXpert test requiere acceso a sus imágenes además de la etiqueta pública; ese conjunto tampoco se ha verificado localmente.
+- The institutional location and local/remoto processing policy are not confirmed.
+- The label file, dictionary and exact release IDs are not available to check the scheme.
+- CheXpert test requires access to your images in addition to the public label; this set has also not been verified locally.

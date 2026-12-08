@@ -1,65 +1,65 @@
-# Alcance de la entrega de software
+# Scope of software delivery
 
-*Estado al 16 de noviembre de 2026. La preparación de fases 1–4 está autorizada; la inferencia requiere una segunda aprobación del protocolo congelado.*
+* State to 16 November 2026. Preparation of 1 - 4 phases is authorized; inference requires a second approval of the frozen protocol. *
 
 ---
 
-## 🎯 Qué significa preparado
+## What does it mean prepared?
 
-La entrega reúne módulos, contratos, configuraciones y documentación para organizar una ejecución futura. Se ejecutaron 56 pruebas focalizadas de bootstrap, auditoría de imágenes, manifiestos, mapeo y preprocesamiento sintético XRV; 13 corresponden al bootstrap. También se simuló cobertura con 1.000 cohortes balanceadas; sus límites están en [el informe de cobertura](research/BOOTSTRAP_COVERAGE_2026-11-16.md). Las pruebas de XRV no cargan checkpoint oficial ni verifican paridad numérica. No se presentan métricas clínicas nuevas ni se afirma soporte confirmado de binarios oficiales o hardware remoto.
+The delivery brings together modules, contracts, configurations and documentation to organize a future execution. 56 focused bootstrap tests, image audit, manifests, mapping and XRV synthetic preprocessing were performed; 13 are for bootstrap. It also simulated coverage with 1.000 balanced cohorts; its limits are in [the coverage report](research/BOOTSTRAP_COVERAGE_2026-11-16.md). XRV tests do not charge official checkpoint or check numerical parity. No new clinical metrics are presented or confirmed support of official binaries or remote hardware is claimed.
 
-No se han iniciado inferencias nuevas del benchmark, entrenamientos, conversiones de checkpoints, análisis de predicciones reales ni trabajos del scheduler durante esta preparación. El acceso de datos y de cómputo todavía no está confirmado. No es necesario compartir secretos para completar perfiles de hardware, scheduler y rutas.
+No new Benchmark inferences, training, Checkpoints conversions, analysis of actual predictions or the scheduler's work have been initiated during this preparation. Data and computation access is not yet confirmed. No secrets need to be shared to complete hardware profiles, scheduler and routes.
 
-El [historial del proyecto](STATUS.md) conserva los recorridos de CheXzero documentados antes de esta restricción. Esos antecedentes no se borran ni se cuentan como validación de los módulos recién incorporados; tampoco constituyen una evaluación externa independiente.
+The [project history](STATUS.md) keeps the CheXzero routes documented before this restriction. These records are not deleted or counted as validation of newly incorporated modules; they are also not an independent external evaluation.
 
-## 📦 Componentes y comprobación disponible
+## ▪ Components and available verification
 
-| Componente | Implementación preparada | Evidencia actual y límite |
+| Componente | Implementation prepared | Current evidence and limit |
 | --- | --- | --- |
-| Registros y elegibilidad | Seis registros de modelo, cuatro datasets, linaje, acceso, etiquetas y barreras de comparación | Validación estructural correcta para 24 pares; las barreras científicas y de licencia siguen activas. |
-| Entrada y formatos de cohorte | CSV CheXpert; manifiesto mixto JPEG/PNG gris 16-bit | Pruebas sintéticas; no se abrió PadChest. El lector autorizado desde metadata todavía falta. |
-| Adaptadores del benchmark | CheXzero individual para ingeniería previa; MedCLIP/CXR-CLIP `draft`; adaptador XRV local con mapa revisado y carga estricta | Aún falta ensemble CheXzero de diez miembros y despacho XRV en el runner. No se cargó checkpoint. MedCLIP/CXR-CLIP están pausados del MVP activo. |
-| Métricas y seis dimensiones | Módulos generales; bootstrap pareado de diferencia de macro-AUROC por paciente | 56 pruebas focalizadas, incluida la simulación de cobertura y casos sintéticos de PNG/XRV. Un escenario balanceado no valida prevalencias bajas, PadChest ni suficiencia estadística real; los casos XRV no verifican el checkpoint oficial o paridad. |
-| Análisis offline | Preparación de protocolo y conexión explícita de agregados, evidencia y tarjeta | Integración mediante ejecuciones ficticias en directorios temporales; no se analizan resultados reales ahora. |
-| Tarjetas de auditoría | Estados derivados, agregación por dimensión y JSON/Markdown/HTML | Pruebas sintéticas de umbrales, CI, texto malicioso, referencias, copias, hashes y no sobrescritura. Sin puntuación global de seguridad. |
-| Preparación de cómputo | Perfiles Bash, Slurm y PBS como plantillas reutilizables | HPC es opcional; no se ha probado scheduler o GPU real. La selección de cómputo depende de autorización institucional y términos de datos. PBS se pausa del MVP operativo. |
+| Registros y elegibilidad | Six model records, four datasets, lineage, access, labels and comparison barriers | Correct structural validation for 24 pairs; scientific and licensing barriers remain active. |
+| Entrada y formatos de cohorte | CSV CheXpert; manifiesto mixto JPEG/PNG gris 16-bit | Synthetic tests; PadChest was not opened. The authorized reader from methadata is still missing. |
+| Benchmark adapters | Individual CheXzero for prior engineering; MedCLIP/CXR-CLIP `draft`; local XRV adapter with revised map and strict load | Ten-member CheXzero is still missing and XRV is on the run. Checkpoint was not loaded. MedCLIP/CXR-CLIP is paused from the active MVP. |
+| Metric and six-dimensional | General modules; paired macro-AUROC difference bootstrap per patient | 56 focused tests, including the simulation of coverage and synthetic cases of PNG/XRV. A balanced scenario does not value low prevalence, PadChest or real statistical sufficiency; XRV cases do not verify official checkpoint or parity. |
+| Ofline analysis | Preparation of protocol and explicit connection of aggregates, evidence and card | Integration through fictitious executions in temporary directories; no real results are analyzed now. |
+| Audit cards | Derivatives, dimension aggregation and JSON/Markdown/HTML | Synthetic tests of thresholds, CI, malicious text, references, copies, hashes and non-overwriting. No overall safety score. |
+| Computer preparation | Bash, Slurm and PBS profiles as reusable templates | HPC is optional; no real GPU or Scheduler has been tested. The computer selection depends on institutional authorization and data terms. PBS is paused from the operational MVP. |
 
-Los módulos de análisis no adquieren por sí mismos datos externos, anotaciones de subgrupos ni pares transformados. Para PadChest, la cláusula 7 del acuerdo prohíbe ampliamente derivados; BIMCV y la institución deben interpretar por escrito si permiten metadata agregada, manifiestos y salidas antes de procesar el dataset. Las fuentes y los límites de cada implementación están en [CLASSIFICATION_METRICS.md](CLASSIFICATION_METRICS.md), [EVALUATION_SUITES.md](EVALUATION_SUITES.md), [MODEL_ADAPTERS.md](MODEL_ADAPTERS.md), [AUDIT_CARDS.md](AUDIT_CARDS.md) y [HPC.md](HPC.md).
+The analysis modules do not themselves acquire external data, subgroup notes or transformed pairs. For PadChest, clause 7 of the agreement widely prohibits derivatives; BIMCV and the institution must interpret in writing if they allow aggregate metadata, manifests and outputs before processing the dataset. The sources and limits of each implementation are in [CLASSIFICATION _ METRICS.md](CLASSIFICATION_METRICS.md), [EVALUATION _ SUITES.md](EVALUATION_SUITES.md), [MODEL _ ADAPTERS.md](MODEL_ADAPTERS.md), [AUDIT _ CARDS.md](AUDIT_CARDS.md) and [HPC.md](HPC.md).
 
-## 📊 Las seis dimensiones
+## - The six dimensions
 
-| Dimensión | Software disponible | Condición pendiente para interpretar evidencia real |
+| Dimension | Software disponible | Condition pending to interpret real evidence |
 | --- | --- | --- |
-| Generalización externa | Comparaciones por sitio, brecha EGG y peor sitio WSP | Cohortes elegibles, tarea y escala compatibles, ontología revisada y linaje suficiente para una afirmación externa. |
-| Calibración | Brier y ECE cuando el contrato declara probabilidades | Semántica de salida verificada, bins y soporte preespecificados; una salida en `[0,1]` no demuestra calibración. |
-| Predicción selectiva | Riesgo-cobertura y AURC con empates tratados conjuntamente | Regla de decisión, confianza, soporte y política de uso establecidos previamente. |
-| Atajos y contrafactuales | Comparaciones emparejadas, SRI y CCR | Intervención validada, pares correctos y preservación del objetivo; no basta una transformación de imagen arbitraria. |
-| Subgrupos | Soporte por grupo y disparidad SPR | Categorías públicas autorizadas, correspondencia de cohortes y soporte mínimo justificado. |
-| Robustez de adquisición | Comparaciones emparejadas entre condición original y modificada | Perturbaciones o condiciones de adquisición justificadas y validadas; no se generan resultados de robustez sin esos pares. |
+| External generalization | Comparison by site, EGG divide and worst WSP site | Eligible cohorts, compatible task and scale, revised ontology and sufficient lineage for an external affirmation. |
+| Calibration | Brier y ECE cuando el contrato declara probabilidades | Verified output semantics, bins and prespecified support; an output in `[0,1]` does not demonstrate calibration. |
+| Selective prediction | Risks -coverage and AURC with jointly treated emates | Rule of decision, trust, support and previously established policy of use. |
+| Atajos y contrafactuales | Comparaciones emparejadas, SRI y CCR | Validated intervention, correct pairs and preservation of the objective; an arbitrary image transformation is not enough. |
+| Subgrupos | Group support and SPR disparity | Authorized public categories, cohort correspondence and minimum justified support. |
+| Acquisition theft | Matched comparisons between original and modified condition | Perturbations or conditions of acquisition justified and validated; no robustness results are generated without these pairs. |
 
-EGG, WSP, PRR, SPR, SRI y CCR se identifican como propuestas operativas del proyecto cuando corresponde; su implementación no los convierte en indicadores clínicos validados. Los estados `PASS`, `WARN` y `FAIL` requieren reglas preespecificadas. Cuando faltan reglas, intervalos exigidos o evidencia suficiente, la tarjeta conserva `INSUFFICIENT_EVIDENCE` y explica el motivo.
+EGG, WSP, PRR, SPR, SRI and CCR are identified as operational project proposals when appropriate; their implementation does not make them validated clinical indicators. `PASS`, `WARN` and `FAIL` states require prespecified rules. When rules, required intervals or sufficient evidence are missing, the card retains `INSUFFICIENT_EVIDENCE` and explains the reason.
 
-## 🖥️ Entorno de cómputo pendiente
+## Compute environment
 
-| Información | Estado actual | Cómo se representa |
+| Information | Current status | How is it represented |
 | --- | --- | --- |
-| Acceso de datos y compute | Aún no confirmado | La solicitud de PadChest sigue como borrador; secretos fuera de Git. GPU local o clúster deben estar autorizados por la organización responsable. |
-| Scheduler | Sin confirmar | Ejemplos Bash, Slurm y PBS; se selecciona y completa el perfil real posteriormente. |
-| GPU y VRAM | Sin confirmar | Dispositivo y recursos explícitos; sin selección ni fallback automático. |
-| Driver, CUDA y bibliotecas | Sin confirmar | Entorno específico pendiente de fijar en destino, compatible con el adaptador y la GPU. |
-| Rutas, cuenta, cola o partición | Sin confirmar | Placeholders `REQUIRED` y perfiles `template` bloquean la preparación como si fueran valores reales. |
-| Datos, pesos y assets exactos | Deben verificarse para el entorno de destino | Contratos, SHA-256, procedencia, términos y archivos offline; no se descargan ni convierten en esta entrega. |
+| Data and computer access | Not yet confirmed | PadChest's request follows as draft; secrets outside Git. GPU local or cluster must be authorized by the responsible organization. |
+| Scheduler | Unconfirmed | Examples Bash, Slurm and PBS; the actual profile is then selected and completed. |
+| GPU y VRAM | Unconfirmed | explicit devices and resources; no automatic selection or fallback. |
+| Driver, CUDA and libraries | Unconfirmed | Specific environment to be fixed in destination, compatible with the adapter and the GPU. |
+| Routes, counters, queues or partitions | Unconfirmed | Placeholders `REQUIRED` and `template` profiles block preparation as if they were real values. |
+| Accurate data, weights and assets | They must be verified for the destination environment | Contracts, SHA-256, provenance, terms and offline files; are not downloaded or converted into this delivery. |
 
-Generar un bundle no ejecuta sus scripts. La compatibilidad binaria, memoria necesaria, paridad numérica y determinismo solo podrán comprobarse en el sistema autorizado elegido. El usuario mantiene el control del lanzamiento y dará una segunda aprobación explícita una vez revisado el commit/hash congelado.
+Generating a bundle does not run its scripts. The binary compatibility, necessary memory, numerical parity and determinism can only be checked in the approved system chosen. The user maintains the launch control and will give a second explicit approval once the frozen commit/hash is reviewed.
 
-## 📋 Recorrido después de recibir acceso
+## - Tour after access
 
-1. Firmar las decisiones científicas propuestas y pedir acceso a metadata de PadChest antes de imágenes; verificar términos y el esquema autorizado.
-2. Integrar el loader PNG, las reglas de cohorte y los adaptadores del ensemble CheXzero y XRV, con cargas locales estrictas y pruebas de paridad.
-3. Completar la validación sintética, revisar perfiles de cómputo opcionales y preparar un bundle reproducible.
-4. Congelar el protocolo por commit/hash y solicitar una segunda aprobación explícita de ejecución.
-5. Solo tras esa aprobación y los accesos autorizados, ejecutar replicaciones y comparación primaria; luego calcular Δ + IC y documentar evidencia.
+1. Sign the proposed scientific decisions and ask for access to PadChest metadata before images; check terms and the approved scheme.
+2. Integrate the PNG loader, cohort rules and CheXzero and XRV ensemble adapters, with strict local loads and parity tests.
+3. Complete synthetic validation, review optional compute profiles and prepare a reproducible bundle.
+4. Freeze the protocol by commit/hash and request a second explicit execution approval.
+5. Only after that approval and the authorized accesses, run replications and primary comparison; then calculate ∞ + IC and document evidence.
 
-La entrega actual cubre preparación y comprobaciones de software. La aceptación científica, la validación de binarios y el funcionamiento en el entorno de cómputo autorizado permanecen explícitamente pendientes.
+The current delivery covers software preparation and checks. Scientific acceptance, binary validation and operation in the authorized computation environment remain explicitly pending.
 
-El diseño científico en curso está en [RESEARCH_PROTOCOL.md](RESEARCH_PROTOCOL.md) y [PRIMARY_COMPARISON_2026-11-10.md](research/PRIMARY_COMPARISON_2026-11-10.md). La calibración transferida queda `INSUFFICIENT` hasta documentar una fuente de ajuste independiente de CheXzero y de la DenseNet seleccionada.
+The current scientific design is in [RESEARCH_PROTOCOL.md](RESEARCH_PROTOCOL.md) and [PRIMARY_COMPARISON_2026-11-10.md](research/PRIMARY_COMPARISON_2026-11-10.md). The transferred calibration remains `INSUFFICIENT` until it documents a separate adjustment source of CheXzero and the selected DenseNet.

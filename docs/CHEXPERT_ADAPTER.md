@@ -1,19 +1,19 @@
 # Adaptador local de CheXpert original
 
-El usuario confirmó acceso autorizado a CheXpert original. Se localizaron train y valid de la variante small en MIT/caché Kaggle, con resultados de inspección en docs/CHEXPERT_DATA_DISCOVERY.md. El adaptador trabaja con archivos locales y produce resúmenes agregados; no exporta rutas de pacientes, ejecuta modelos ni modifica datos.
+The user confirmed authorized access to the original CheXpert. Train and valid of the small variant were located in MIT/cach and Kaggle, with inspection results in docs/CHEXPERT_DATA_DISCOVERY.md. The adapter works with local files and produces aggregate summaries; it does not export patient routes, run models or modify data.
 
 ## Contratos admitidos
 
-- **train/valid**: CSV por imagen con Path, Frontal/Lateral, AP/PA y las 14 columnas originales de etiquetas. Preserva positivo, negativo, incierto (-1) y no mencionado (vacío) como estados diferentes.
-- **test**: CSV por estudio con Study y las 14 etiquetas binarias. En la referencia oficial examinada los valores son 0/1. Cada Study selecciona explícitamente view1_frontal.jpg dentro de su directorio; se empareja por clave, no por posición entre listas.
+- ** train/valid**: CSV by image with Path, Frontal/Lateral, AP/PA and 14 original label columns. Positive, negative, uncertain (- 1) and not mentioned (empty) as different states.
+- **test**: CSV per study with Study and 14 binary tags. In the official reference examined the values are 0/1. Each Study explicitly selects view1_frontal.jpg within its directory; it is set by key, not by position between lists.
 
-Las etiquetas de un mismo estudio deben coincidir entre sus imágenes. Los conteos de etiquetas usan estudios como denominador; los conteos de vistas usan imágenes. Por ello un estudio con dos vistas no duplica la prevalencia observada.
+The labels of the same study should match their images. The label counts use studies as a denominator; the view counts use images. Therefore, a two-view study does not double the observed prevalence.
 
-Se exige declarar la partición. El adaptador rechaza rutas absolutas, traversal, escapes por symlink, selecciones duplicadas, aliases al mismo archivo, mezclas de carpetas de release, inconsistencias de vistas, claves CSV duplicadas y etiquetas inválidas. Los errores contienen número de fila y tipo de problema; omiten los identificadores originales.
+The partition is required to be declared. The adapter rejects absolute routes, traversal, synlink escapes, duplicate selections, allies to the same file, release folder mixes, view inconsistencies, duplicate CSV keys and invalid tags. Errors contain row number and problem type; they omit the original identifiers.
 
-## Inspeccionar una copia local
+## Inspect a local copy
 
-Ejemplo si las filas comienzan con CheXpert-v1.0/ y la raíz indicada ya apunta a esa carpeta:
+Example if the rows start with CheXpert- v1.0 / and the indicated root already points to that folder:
 
     uv run --no-sync cxr-auditbench data inspect-chexpert \
       --csv /ruta/local/groundtruth.csv \
@@ -21,32 +21,32 @@ Ejemplo si las filas comienzan con CheXpert-v1.0/ y la raíz indicada ya apunta 
       --path-prefix CheXpert-v1.0 \
       --split test --expected-studies 500 --check-images --format json
 
-Si image-root apunta a la carpeta padre que contiene CheXpert-v1.0, se omite path-prefix. La eliminación de prefijo es exacta y explícita: no se intenta adivinar la organización del disco.
+If you imagine -root points to the parent folder containing CheXpert- v1.0, you omit path-prefix. The prefix removal is accurate and explicit: no attempt is made to guess the organization of the disk.
 
-Para valid se usa --split valid y el CSV original correspondiente. No se deben intercambiar validación y test. El header de valid se contrastó con un sample oficial; el header completo de train se comprobará contra la copia local.
+For valid it is used --split valid and the corresponding original CSV. No validation and test should be exchanged. The valid header was contrasted with an official sample; the complete train header will be checked against the local copy.
 
-La opción --check-images comprueba presencia de archivos JPEG y aliases por identidad de archivo (dispositivo/inodo), incluidos hardlinks. La deduplicación de copias con contenido idéntico requerirá hashes de imágenes; esta etapa no verifica decodificación ni píxeles. Sin esa opción el resumen indica expresamente que las imágenes no se comprobaron. El código de salida es 0 para inspección consistente y 2 para entradas inválidas.
+The --check-images check the presence of JPEG files and file identity aliases (dispositivo/inodo), including hardlinks. Copies with identical content will require image hashes; this stage does not verify decoding or pixels. Without this option the summary expressly indicates that the images were not checked. The output code is 0 for consistent inspection and 2 for invalid inputs.
 
-La opción --decode-images implica --check-images y añade verificación de JPEG, carga completa de píxeles sin tolerar truncados, límites de bytes/píxeles, dimensiones, modos, fingerprints de bytes y píxeles e inventario agregado vinculado a las rutas. No redimensiona ni modifica imágenes. Los duplicados exactos se informan por conteos; el ejecutor de ingeniería los bloquea antes de inferencia. El resumen solo contiene agregados y hashes, sin rutas de pacientes.
+The --decode-images option involves --check-images and adds verification of JPEG, full load of pixels without tolerating truncated, bytes/p limits, dimensions, modes, byte and pixel fingerpoints and aggregate inventory linked to the routes. No redimensione or modification of images. The exact duplicates are reported by count; the engineering executor blocks them before inference. The summary contains only aggregates and hashes, without patient routes.
 
-La copia local de valid pasó esta comprobación: sus 234 JPEG son modo L y no tienen duplicados exactos detectados por bytes o píxeles. El informe local está en outputs/local-chexpert/valid-decoded.json.
+The local valid copy passed this check: its 234 JPEG are L mode and have no exact duplicates detected by bytes or pixels. The local report is in outputs/local-chexpert/valid-decoded.json.
 
-## Identidad de la referencia del test
+## Test reference identity
 
-La referencia pública fijada al commit a03eb3438ca55c28eb4379dd0dd09e3b38c0c414 tiene SHA-256:
+The public reference fixed to the a03eb3438ca55c28eb4379dd0dd09e3b38c0c414 commit has SHA-256:
 
     307325997d3260cf2a08b7d6314bb5707391fa255cf83cd9427f6d49b15867c0
 
-Puede comprobarse añadiendo:
+It can be checked by adding:
 
     --expected-csv-sha256 307325997d3260cf2a08b7d6314bb5707391fa255cf83cd9427f6d49b15867c0
 
-reference_fingerprint_matched significa coincidencia binaria con el hash suministrado. Un hash arbitrario suministrado por el llamador no acredita procedencia. Cambiar saltos de línea o añadir un newline cambia el hash aunque el contenido tabular sea equivalente. Para este fingerprint concreto la procedencia está registrada en docs/research/CHEXPERT_FORMATS_2026-11-09.md.
+reference_fingerprint_matched means binary coincidence with the supplied hash. An arbitrary hash provided by the caller does not credit provenance. Changing line leaps or adding a newline changes the hash even if the tabular content is equivalent. For this particular fingerprint provenance is recorded in docs/research/CHEXPERT_FORMATS_2026-11-09.md.
 
-La referencia pública se recuperó en data/chexpert-reference/groundtruth.csv, una ruta local ignorada por Git. Se inspeccionaron sus 500 estudios/500 pacientes sin acceso a imágenes. La igualdad del CSV, su header o su tamaño no prueba la identidad del archivo de imágenes ni una replicación de rendimiento.
+The public reference was recovered on data/chexpert-reference/groundtruth.csv, a local route ignored by Git. Your 500 estudios/500 patients were inspected without access to images. The equality of the CSV, its header or its size does not prove the identity of the image file or a performance replication.
 
 ## Primer experimento
 
-configs/chexpert-original-replication.yaml prepara el alcance de una replicación de CheXzero sobre el test original. Sigue en borrador con inferencia deshabilitada: faltan pesos exactos, términos, SHA-256, prompts/ensemble, preprocesamiento y protocolo estadístico.
+configs/chexpert-original-replication.yaml prepares the scope of a CheXzero replication on the original test. It is still in draft with disable inference: exact weights, terms, SHA-256, prompts/ensemble, preprocessing and statistical protocol are missing.
 
-La confirmación de acceso se registra como declaración del usuario y no borra los hallazgos documentales de licencia o versiones pendientes. CheXpert conserva su relación de desarrollo en la matriz global.
+The access confirmation is recorded as a user statement and does not delete the license documentary findings or pending versions. CheXpert retains its development relationship in the global matrix.

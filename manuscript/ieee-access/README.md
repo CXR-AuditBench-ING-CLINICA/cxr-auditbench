@@ -1,6 +1,6 @@
 # IEEE Access manuscript source
 
-The private source has three entry points. `main.tex` gives the comprehensive manuscript, `submission.tex` gives the editorial candidate, and `supplementary.tex` gives the supplementary document. Editable analysis sections, the IEEEtran bibliography database, and figures and tables are versioned alongside the entry points. Final authorship, correspondence and institutional declarations require verification.
+The manuscript source has three entry points. `main.tex` gives the comprehensive manuscript, `submission.tex` gives the editorial candidate, and `supplementary.tex` gives the supplementary document. Editable analysis sections, the IEEEtran bibliography database, and figures and tables are versioned alongside the entry points. Final authorship, correspondence and institutional declarations require verification.
 
 Use the unmodified official [IEEE Access template archive](https://ieeeaccess.ieee.org/wp-content/uploads/2026/05/ACCESS_latex_template_20260513-1-1.zip). Its verified SHA256 is `60c7efc9db8ac9e8bdb31c550ad4e03cb6f258a878ececc0bc690b6203e45a67`. The original archive is supplied separately. The builder checks this digest and copies the required official class, style, fonts, maps and assets into an isolated build directory. It preserves the template's typography and geometry.
 

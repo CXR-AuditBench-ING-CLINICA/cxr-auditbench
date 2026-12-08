@@ -1,55 +1,55 @@
 # Contrato ejecutable de CheXzero — 9 de noviembre de 2026
 
-La carpeta pública enlazada por los autores se pudo enumerar mediante su HTML. Contiene diez checkpoints .pt. Se fijó **best_64_0.0001_original_16000_0.861.pt** como candidato explícito para una prueba de ingeniería de un solo modelo. La elección no se basa en escoger la mayor cifra del nombre y no reproduce el ensemble del artículo.
+The public folder linked by the authors could be listed using their HTML. It contains ten checkpoints .pt. It was set **best_64_0.0001_original_16000_0.861.pt** as an explicit candidate for a single model engineering test. The choice is not based on choosing the highest number of the name and does not reproduce the article ensemble.
 
 ## Identidad y descarga
 
-- Fuente original: [README del laboratorio](https://github.com/rajpurkarlab/CheXzero/blob/5c341db0fe0db2f663a2c136c7120a8b303f1d11/README.md).
+- Original source: [Laboratory README](https://github.com/rajpurkarlab/CheXzero/blob/5c341db0fe0db2f663a2c136c7120a8b303f1d11/README.md).
 - Carpeta de pesos: https://drive.google.com/drive/folders/1makFLiEMbSleYltaRxw81aBhEDMpVwno
-- File ID del candidato: **1YCV_8fHTBzMMX3DKzhsBLK4Czrp03ju-**.
-- URL pública de descarga comprobada por cabeceras: https://drive.usercontent.google.com/download?id=1YCV_8fHTBzMMX3DKzhsBLK4Czrp03ju-&export=download&authuser=0&confirm=t
+- File ID of the candidate: **1YCV _ 8fHTBzMMX3DKzhsBLK4Czrp03ju-**.
+- Public download URL checked by header: https://drive.usercontent.google.com/download?id=1YCV_8fHTBzMMX3DKzhsBLK4Czrp03ju-&export=download&authuser=0&confirm=t
 - Content-Disposition devuelve el nombre esperado y Content-Length declara **353,548,709 bytes**; Content-Type es application/octet-stream.
-- El archivo recuperado de 353,548,709 bytes tiene SHA-256 **8f5f2679d205476b2e8f8c5112d010008b85ee3d17286cf4d301e50857282006**. Esta huella se calculó tras la descarga y fija la identidad local; no es una firma publicada por los autores. La inspección tensorial y arquitectura se comprueban durante carga restringida.
+- The recovered 353,548,709 bytes file has SHA-256 **8f5f2679d205476b2e8f8c512d010008b85e3d17286cf4d301e50857282006**. This print was calculated after the download and set the local identity; it is not a signature published by the authors. Tensory inspection and architecture are checked during restricted load.
 
-La recuperación posterior de pesos se documentó en el manifiesto local checkpoints/chexzero/download-manifest.json y su procedencia publicable en registry/sources/chexzero-engineering.json. La inspección tensorial pertenece al manifiesto de ejecución.
+The subsequent recovery of weights was documented in the local checkpoints/chexzero/download-manifest.json manifesto and its publicable provenance in registry/sources/chexzero-engineering.json.. Tensorial inspection belongs to the execution manifesto.
 
-## Fuente del modelo y tokenizer
+## Model source and tokenizer
 
-CheXzero incluye su fork de CLIP como módulos raíz del mismo commit: model.py, clip.py y simple_tokenizer.py. No existe una carpeta clip con __init__.py en ese árbol. Los archivos oficiales consultados se conservaron localmente bajo checkpoints/chexzero-source/pinned/, con SHA-256 y Git blob SHA en source-manifest.json.
+CheXzero includes your CLIP fork as root modules of the same commit: model.py, clip.py and simple _ okenizer.py. There is no clip folder with _ _ init _ _ .py on that tree. Official files consulted were kept locally low checkpoints/chexzero-source/pinned/, with SHA-256 and Git blob SHA in source-manifest.json.
 
-El BPE bpe_simple_vocab_16e6.txt.gz pertenece al mismo commit. Se recuperó el binario y se comprobó su Git blob SHA **7b5088a527f720063f044eb928eee315f63b2fc0**. Sus 1,356,917 bytes tienen SHA-256 **924691ac288e54409236115652ad4aa250f48203de50a9e4722a6ecd48d6804a**.
+The BPE bpe_simple_vocab_16e6.txt.gz belongs to the same commit. The binary was recovered and its Git blob SHA **7b5088a527f720063f044eb928eeeee315f63b2fc0** * The 1,356,917 bytes have SHA-256 ** 924691ac288e54409236115652ad4222500f48203de50a9476dd4d480a *.
 
-[model.build_model](https://github.com/rajpurkarlab/CheXzero/blob/5c341db0fe0db2f663a2c136c7120a8b303f1d11/model.py) infiere la arquitectura desde shapes del state_dict y carga sus pesos. Esto permite evitar clip.load, que descargaría un checkpoint base adicional. Es válido solo si el archivo recuperado resulta un state_dict completo y compatible. El constructor convierte capas a FP16; para la primera ejecución CPU se debe convertir de nuevo con float(), mantener eval() y registrar el dispositivo y runtime.
+[model. build_model](https://github.com/rajpurkarlab/CheXzero/blob/5c341db0fe0db2f663a2c136c7120a8b303f1d11/model.py) inhale the architecture from state_dict shapes and load its weights. This allows you to avoid clip.load, which would download an additional base checkpoint. It is valid only if the recovered file is a complete and compatible state_dict. The builder converts layers to FP16; for the first CPU execution it must be converted back to float (), keep eval () and record the device and run time.
 
-SimpleTokenizer puede usarse directamente, conservando el algoritmo oficial de tokenize: SOT, tokens del texto y EOT, relleno con ceros y context_length **77**. Sus dependencias directas son ftfy y regex; el archivo del BPE fija el vocabulario. No se necesita otro modelo lingüístico.
+SimpleTokenizer can be used directly, by preserving the official tokenize algorithm: SOT, text tokens and EOT, filled with zeros and context_length **77**. Its direct dependencies are ftfy and regex; the BPE file sets the vocabulary. No other language model is needed.
 
-## Contrato de píxeles
+## Pixel contract
 
-La ruta oficial no utiliza el preprocesador estándar de CLIP. [data_process.py](https://github.com/rajpurkarlab/CheXzero/blob/5c341db0fe0db2f663a2c136c7120a8b303f1d11/data_process.py) hace lo siguiente:
+The official route does not use the standard CLIP preprocessor. [data_process.py](https://github.com/rajpurkarlab/CheXzero/blob/5c341db0fe0db2f663a2c136c7120a8b303f1d11/data_process.py) does the following:
 
-1. Decodifica con OpenCV y convierte BGR a RGB.
-2. Redimensiona con PIL ANTIALIAS, equivalente al enum LANCZOS moderno, manteniendo aspecto: el lado mayor pasa a 320 y cada dimensión se calcula con int(), truncando.
-3. Centra la imagen sobre un canvas negro PIL de modo L y tamaño 320 × 320; el paste convierte a escala de grises.
+1. Decode with OpenCV and convert BGR to RGB.
+2. Redimensione with PIL ANTIALIAS, equivalent to the modern LANCZOS enum, maintaining appearance: the larger side passes to 320 and each dimension is calculated with int (), truncating.
+3. Focus the image on a black PIL L-mode and size 320 × 320; the paste converts to grey scale.
 4. Guarda esos valores en HDF5 bajo la clave cxr.
 
-[zero_shot.py](https://github.com/rajpurkarlab/CheXzero/blob/5c341db0fe0db2f663a2c136c7120a8b303f1d11/zero_shot.py) repite el plano gris en tres canales, convierte a tensor y normaliza en escala 0–255 con media **101.48761** y desviación **83.43944**. Después aplica Resize a 224 con interpolación BICUBIC sobre el tensor.
+[zero_shot.py](https://github.com/rajpurkarlab/CheXzero/blob/5c341db0fe0db2f663a2c136c7120a8b303f1d11/zero_shot.py) repeats the grey plane in three channels, converts to tensor and normalizes in scale 0 - 255 with mean * 101.48761 **and deviation** 83.43944 **. Then it applies Resize to 224 with BICUBIC interpolation over the tensor.
 
-Las dependencias históricas fijaban torchvision 0.11.3. Su [implementación tensorial](https://github.com/pytorch/vision/blob/v0.11.3/torchvision/transforms/functional_tensor.py) convierte antialias=None en False y usa align_corners=False para bicúbica. Al adaptar a torchvision moderno se debe especificar antialias=False, registrar la adaptación y verificarla con un ejemplo sintético de referencia. Normalizar como imagen CLIP estándar o aplicar directamente el resize PIL a 224 cambia el contrato.
+The historical units set 0.11.3 torchvision. Its [tensorial implementation](https://github.com/pytorch/vision/blob/v0.11.3/torchvision/transforms/functional_tensor.py) converts antialias = None into Fasse and uses align_corners = Fasse for bicubic. When adapting to modern torchvision it must be specified antialias = Fasse, record the adaptation and verify it with a synthetic reference example. Standardize as standard CLIP image or apply the PIL resize directly to 224 changes the contract.
 
 ## Prompts y scores
 
-El [notebook fijado](https://github.com/rajpurkarlab/CheXzero/blob/5c341db0fe0db2f663a2c136c7120a8b303f1d11/notebooks/zero_shot.ipynb) define el par **("{}", "no {}")** y context_length 77. Los cinco nombres del experimento inicial son Atelectasis, Cardiomegaly, Consolidation, Edema y Pleural Effusion, conservando texto y capitalización.
+The [fixed notebook](https://github.com/rajpurkarlab/CheXzero/blob/5c341db0fe0db2f663a2c136c7120a8b303f1d11/notebooks/zero_shot.ipynb) defines the pair **("{}," "no {})** and context_length 77. The five names of the initial experiment are Atelececstasy, Cardiomegaly, Consolidation, Edema and Pleural Efusion, retaining text and capitalization.
 
-La ruta run_softmax_eval normaliza embeddings y devuelve exp(cos_pos)/(exp(cos_pos)+exp(cos_neg)). No aplica logit_scale ni multiplica las similitudes por 100 en esa ruta. Ese resultado se registra como score del modelo; la transformación no demuestra calibración clínica. El ensemble promedia las predicciones de checkpoints; una corrida con uno solo debe declararse como tal.
+The run_softmax_eval route normalizes embeddings and returns exp (cos_pos) / (exp (cos_pos) + exp (cos_neg). It does not apply logit_scale or multiply the similarities by 100 on that route. This result is recorded as a model score; the transformation does not show clinical calibration. The average ensemble of the checkpoints predictions; a run with only one should be declared as such.
 
-## Licencia y carga
+## License and loading
 
-LICENSE declara MIT para el software del laboratorio y NOTICE conserva la atribución MIT de OpenAI. El README anuncia los checkpoints para inferencia pública, pero no se encontró un documento separado de licencia por peso. Se registra ese límite sin inferir permiso de redistribución de los binarios. No apareció una restricción adicional en el listado público consultado.
+LICENSE declares MIT for laboratory software and NOTICE retains OpenAI's MIT attribution. README announces the checkpoints for public inference, but no separate license document was found. This limit is recorded without inferring a binary redistribution permit. No additional restriction appeared in the public list consulted.
 
-Para inspeccionar un checkpoint tensorial se usará torch.load con map_location="cpu" y weights_only=True, seguido de validación del tipo y claves. La [documentación de serialización de PyTorch](https://docs.pytorch.org/docs/2.15/notes/serialization.html) distingue esta carga restringida de la ejecución de objetos Python arbitrarios. Si el archivo no es compatible con esa ruta, debe inspeccionarse el motivo; no se cambia silenciosamente a deserialización sin restricciones.
+To inspect a tensorial checkpoint, torch.load will be used with map_location = "cpu" and weights_only = True, followed by type and key validation. The [PyTorch serialization documentation](https://docs.pytorch.org/docs/2.15/notes/serialization.html) distinguishes this restricted load from the execution of arbitrary Python objects. If the file is not compatible with that route, the motive must be inspected; it is not silently changed to unrestricted deerialization.
 
-El código oficial utiliza CPU en load_clip y su predict convierte a NumPy. Una adaptación MPS exige transferir explícitamente los resultados a CPU antes de NumPy y registrar la diferencia. La disponibilidad y equivalencia numérica en MPS no se establecen por la lectura del código.
+The official code uses CPU in load_clip and its predict converts to NumPy. A MPS adaptation requires explicit transfer of the results to CPU before NumPy and record the difference. The numerical availability and equivalence in MPS are not established by the reading of the code.
 
-## Alcance
+## Scope
 
-CheXpert valid participó en desarrollo/selección. Este contrato prepara una ejecución de ingeniería sobre datos de desarrollo. No establece independencia externa, rendimiento clínico ni reproducción completa del artículo.
+CheXpert valid participated in desarrollo/selecci on. This contract prepares an engineering execution on development data. It does not establish external independence, clinical performance or complete reproduction of the article.

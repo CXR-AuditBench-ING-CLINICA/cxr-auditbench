@@ -229,15 +229,15 @@ def render_markdown(card: dict) -> str:
     metadata = card["metadata"]
     lines = [
         "# Model Audit Card", "",
-        f"Modelo: {_md(metadata['model_id'])}; dataset: {_md(metadata['dataset_id'])}; benchmark: {_md(metadata['benchmark_version'])}.",
-        "", f"Alcance declarado: {_md(metadata['claim_scope'])}.",
+        f"Model: {_md(metadata['model_id'])}; dataset: {_md(metadata['dataset_id'])}; benchmark: {_md(metadata['benchmark_version'])}.",
+        "", f"Declared scope: {_md(metadata['claim_scope'])}.",
         "", _md(card["claims_boundary"]), "",
-        f"Protocolo SHA-256: {_md(metadata['protocol_sha256'])}.", "",
+        f"Protocol SHA-256: {_md(metadata['protocol_sha256'])}.", "",
     ]
     for dimension in card["dimensions"]:
         lines.extend([
             f"## {_md(dimension['dimension'])}: {dimension['status']}", "",
-            "| Hallazgo | Métrica | Estimación | IC 95% | n | Estado |",
+            "| Finding | Metric | Estimate | 95% CI | n | Status |",
             "| --- | --- | ---: | --- | ---: | --- |",
         ])
         for item in dimension["evidence"]:
@@ -249,17 +249,17 @@ def render_markdown(card: dict) -> str:
         for item in dimension["evidence"]:
             rule = item["rule"]
             criterion = (
-                "Sin regla preespecificada." if rule is None else
+                "No prespecified rule." if rule is None else
                 f"direction={rule['direction']}; pass={_display(rule['pass'])}; warn={_display(rule['warn'])}; "
                 f"use_confidence_bound={rule['use_confidence_bound']}."
             )
             lines.extend([
                 f"- {_md(item['label'])} / {_md(item['metric'])}: {_md(item['rationale'])} {_md(item['decision_rationale'])}",
-                f"  Criterio: {_md(criterion)}",
+                f"  Criterion: {_md(criterion)}",
             ])
             if item["artifacts"]:
                 links = ", ".join(f"[{_md(ref)}]({quote(ref, safe='/._-~')})" for ref in item["artifacts"])
-                lines.append("  Artefactos: " + links)
+                lines.append("  Artifacts: " + links)
         lines.append("")
     return "\n".join(lines).rstrip() + "\n"
 
@@ -269,7 +269,7 @@ def render_html(card: dict) -> str:
     metadata = card["metadata"]
     e = lambda value: escape(str(value), quote=True)
     pieces = [
-        "<!doctype html><html lang=\"es\"><head><meta charset=\"utf-8\">",
+        "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">",
         "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">",
         "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\">",
         "<title>Model Audit Card</title><style>",
@@ -277,15 +277,15 @@ def render_html(card: dict) -> str:
         "table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccd2d8;padding:.5rem;text-align:left}th{background:#eef2f5}",
         ".state{font-weight:700}.boundary{padding:1rem;border-left:4px solid #526579;background:#f4f6f8}code{overflow-wrap:anywhere}",
         "</style></head><body><main><h1>Model Audit Card</h1>",
-        f"<p>Modelo: {e(metadata['model_id'])}; dataset: {e(metadata['dataset_id'])}; benchmark: {e(metadata['benchmark_version'])}.</p>",
-        f"<p>Alcance declarado: {e(metadata['claim_scope'])}.</p>",
+        f"<p>Model: {e(metadata['model_id'])}; dataset: {e(metadata['dataset_id'])}; benchmark: {e(metadata['benchmark_version'])}.</p>",
+        f"<p>Declared scope: {e(metadata['claim_scope'])}.</p>",
         f"<p class=\"boundary\">{e(card['claims_boundary'])}</p>",
-        f"<p>Protocolo SHA-256: <code>{e(metadata['protocol_sha256'])}</code></p>",
+        f"<p>Protocol SHA-256: <code>{e(metadata['protocol_sha256'])}</code></p>",
     ]
     for dimension in card["dimensions"]:
         pieces.append(f"<section><h2>{e(dimension['dimension'])}: <span class=\"state\">{e(dimension['status'])}</span></h2>")
-        pieces.append("<table><caption>Evidencia agregada por hallazgo y métrica</caption><thead><tr>")
-        pieces.extend(f"<th scope=\"col\">{title}</th>" for title in ("Hallazgo", "Métrica", "Estimación", "IC 95%", "n", "Estado"))
+        pieces.append("<table><caption>Aggregate evidence by finding and metric</caption><thead><tr>")
+        pieces.extend(f"<th scope=\"col\">{title}</th>" for title in ("Finding", "Metric", "Estimate", "95% CI", "n", "Status"))
         pieces.append("</tr></thead><tbody>")
         for item in dimension["evidence"]:
             ci = "—" if item["lower_95_ci"] is None else f"[{_display(item['lower_95_ci'])}, {_display(item['upper_95_ci'])}]"
@@ -297,17 +297,17 @@ def render_html(card: dict) -> str:
             pieces.append(f"<li><strong>{e(item['label'])} / {e(item['metric'])}</strong>: {e(item['rationale'])} {e(item['decision_rationale'])}")
             rule = item["rule"]
             if rule is None:
-                pieces.append("<p>Criterio: sin regla preespecificada.</p>")
+                pieces.append("<p>Criterion: no prespecified rule.</p>")
             else:
                 pieces.append(
-                    f"<p>Criterio: {e(rule['direction'])}; pass={e(_display(rule['pass']))}; "
+                    f"<p>Criterion: {e(rule['direction'])}; pass={e(_display(rule['pass']))}; "
                     f"warn={e(_display(rule['warn']))}; use_confidence_bound={e(rule['use_confidence_bound'])}.</p>"
                 )
             if item["artifacts"]:
                 links = ", ".join(
                     f"<a href=\"{e(quote(ref, safe='/._-~'))}\">{e(ref)}</a>" for ref in item["artifacts"]
                 )
-                pieces.append("<p>Artefactos: " + links + "</p>")
+                pieces.append("<p>Artifacts: " + links + "</p>")
             pieces.append("</li>")
         pieces.append("</ul></section>")
     pieces.append("</main></body></html>\n")

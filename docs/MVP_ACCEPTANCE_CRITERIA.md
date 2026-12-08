@@ -1,21 +1,21 @@
-# Gates de aceptación del MVP
+# MVP acceptance rates
 
-Fuente: especificación técnica, Apéndice C, página 22. Los umbrales, los inventarios y los SHA256 del contrato proceden de una revisión independiente. Los inventarios y valores de evidencia se revisan en cada paquete según su ámbito y aplicabilidad.
+Source: Technical specification, Appendix C, 22 page. Contract thresholds, inventories and SHA256 come from an independent review. Inventories and evidence values are reviewed in each package according to their scope and applicability.
 
-| Gate | Criterio de ingeniería | Evidencia requerida |
+| Gate | Engineering criterion | Evidence required |
 | --- | --- | --- |
-| C01 | 100 % de DOI primarios verificados | Inventario esperado y registro de DOI por modelo/dataset, con atestación verificable. |
-| C02 | 100 % de checkpoints descargables con SHA256 | Inventario y hash calculado sobre cada archivo esperado. |
-| C03 | 100 % del linaje externo completo | Cada afirmación externa enlaza evidencia a nivel de checkpoint y release, excluyendo UNKNOWN. N/A explícito cuando el paquete carece de afirmaciones externas. |
-| C04 | 100 % de reproducción en muestra aleatoria congelada | IDs aprobados, digest de la fuente esperada y replay coincidente. |
-| C05 | Todas las pruebas unitarias de métricas primarias pasan | Inventario exacto y reporte de ejecución. |
-| C06 | 100 % de artefactos críticos completos | Inventario contractual y SHA256 de cada archivo. |
-| C07 | Investigación obligatoria si RPD excede la tolerancia | Medición, tolerancia prospectiva y evidencia de investigación cuando aplica. |
-| C08 | Evidencia para todos los PASS/WARN/FAIL | Inventario de decisiones y enlaces verificables. |
-| C09 | Nueva versión ante cambios posteriores al resultado | Identidad del protocolo anterior fijada en el contrato aprobado, comparación de hashes y versión actualizada si cambió. La primera versión declara ambos campos del predecesor como nulos. |
+| C01 | 100 % de DOI primarios verificados | Expected inventory and DOI registration by modelo/dataset, with verifiable warning. |
+| C02 | 100% of downloadable checkpoints with SHA256 | Inventory and hash calculated on each expected file. |
+| C03 | 100% of the complete external lineage | Each external statement links evidence at the checkpoint level and releases, excluding UNKNOWN. N/A explicit when the package lacks external statements. |
+| C04 | 100% reproduction in frozen random sample | IDs aprobados, digest de la fuente esperada y replay coincidente. |
+| C05 | All unit tests of primary metrics pass | Accurate inventory and execution report. |
+| C06 | 100% of complete critical artifacts | Contractual inventory and SHA256 of each file. |
+| C07 | Mandatory investigation if RPD exceeds tolerance | Measurement, prospective tolerance and research evidence when applied. |
+| C08 | Evidence for all PASS/WARN/FAIL | Inventory of verifiable decisions and links. |
+| C09 | New version for post-result changes | Identity of the previous protocol set out in the approved contract, comparison of hashes and updated version if changed. The first version declares both fields of the predecessor as null and void. |
 
 ```bash
 python scripts/verify_mvp_acceptance.py --help
 ```
 
-`tests/test_mvp_acceptance.py` incluye contrato limpio y mutaciones independientes. El verificador chequea integridad y consistencia del paquete suministrado. Atestaciones externas, aleatorización de la muestra, autenticidad histórica y aprobación científica requieren revisión de sus fuentes. El estado actual es verificación sintética de la ingeniería de gates. La ejecución confirmatoria sigue cerrada.
+`tests/test_mvp_acceptance.py` includes clean contract and independent mutations. The verifier checks the integrity and consistency of the package provided. External attacks, sample randomization, historical authenticity and scientific approval require revision of its sources. The current state is synthetic verification of the gate engineering. The confirmatory execution remains closed.

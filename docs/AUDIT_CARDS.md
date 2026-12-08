@@ -1,111 +1,111 @@
-# Tarjetas de auditoría de modelos
+# Model audit cards
 
-*Referencia de software: entradas agregadas, estados derivados y exportación local. Todos los valores numéricos de los ejemplos son sintéticos.*
+* Software reference: aggregate inputs, derivative states and local export. All the numerical values of the examples are synthetic. *
 
 ---
 
-## 🎯 Propósito y límites
+## ▪ Purpose and limits
 
-Una tarjeta conserva la evidencia por dimensión, hallazgo y métrica junto con su incertidumbre, soporte, criterio y artefactos de auditoría. El módulo no calcula inferencias, ajusta modelos ni inicia experimentos. Puede prepararse y probarse antes de disponer del supercomputador.
+A card retains the evidence by dimension, finding and metric together with its uncertainty, support, criteria and audit devices. The module does not calculate inferences, adjusts models or starts experiments. It can be prepared and tested before the supercomputer is available.
 
-Un estado `PASS` significa que la evidencia satisface la regla suministrada para esa métrica. La tarjeta incluye un límite explícito: su contenido no establece seguridad clínica, autorización ni idoneidad para desplegar un modelo. No produce puntuación compuesta, clasificación global de modelos ni compensaciones entre dimensiones.
+A `PASS` state means that the evidence meets the rule provided for that metric. The card includes an explicit limit: its content does not establish clinical security, authorization or suitability to deploy a model. It does not produce composite score, global model classification or compensation between dimensions.
 
-Las entradas deben contener exclusivamente agregados. No se deben incluir identificadores de pacientes, imágenes, predicciones individuales ni tablas por paciente en metadatos, etiquetas, justificaciones o archivos adjuntos. La validación del generador comprueba estructura y rutas; no certifica que el contenido adjunto esté desidentificado ni que el método científico sea válido.
+Entries should contain only aggregates. No patient identifiers, images, individual predictions or tables per patient should be included in metadata, labels, justifications or attached files. The validation of the generator checks structure and routes; it does not certify that the attached content is unidentified or that the scientific method is valid.
 
-## ⚙️ Flujo de generación
+## Gist of the Commission
 
 ```mermaid
 flowchart LR
-    accTitle: Generación de tarjetas de auditoría
-    accDescr: El generador valida agregados y reglas, deriva estados individuales, conserva el peor estado por dimensión y exporta una tarjeta con sus artefactos seleccionados y hashes.
+    accTitle: Generation of audit cards
+    accDescr: The generator is valid for aggregates and rules, derives individual states, retains the worst state by dimension and exports a card with its selected artifacts and hashes.
 
-    aggregate_input[📥 Agregados y reglas] --> validate_contract[🔍 Validar contrato]
-    validate_contract --> derive_states[⚙️ Derivar estados]
-    derive_states --> aggregate_dimensions[📊 Conservar estado por dimensión]
-    aggregate_dimensions --> export_bundle[📦 Exportar tarjeta y artefactos]
+    aggregate_input[- Attachments and rules] --> validate_contract[- Validate contract]
+    validate_contract --> derive_states[In this case, the Commission is not in a position to consider whether the aid is to be granted to the Member States]
+    derive_states --> aggregate_dimensions[) To maintain state by dimension]
+    aggregate_dimensions --> export_bundle[▪ Export card and artifacts]
 ```
 
-La evaluación prepara los agregados; la tarjeta únicamente aplica reglas ya declaradas. Las reglas y su política de incertidumbre deben quedar fijadas en el protocolo antes de los experimentos. No hay umbrales clínicos predeterminados en este módulo.
+The evaluation prepares the aggregates; the card only applies rules already declared. The rules and its uncertainty policy must be set in the protocol before the experiments. There are no pre-determined clinical thresholds in this module.
 
-## 📋 API pública
+## Public API
 
-El módulo se encuentra en `cxr_auditbench.reporting.audit_card`; las funciones también se exportan desde `cxr_auditbench.reporting`.
+The module is found in `cxr_auditbench.reporting.audit_card`; the functions are also exported from `cxr_auditbench.reporting`.
 
-| Función | Resultado y efectos |
+| Function | Resultado y efectos |
 | --- | --- |
-| `build_audit_card(metadata: dict, evidence: list[dict]) -> dict` | Valida entradas agregadas, normaliza números y SHA-256, deriva los estados y devuelve una tarjeta determinista. No lee archivos. |
-| `render_markdown(card: dict) -> str` | Revalida la tarjeta y devuelve Markdown con tablas de agregados y referencias relativas. No lee archivos. |
-| `render_html(card: dict) -> str` | Revalida la tarjeta y devuelve HTML autónomo con texto escapado, encabezados accesibles y política de contenido restrictiva. No carga recursos externos. |
-| `write_audit_card(card: dict, destination: Path, *, artifact_sources: Mapping[str, Path] \| None = None) -> dict` | Crea un directorio nuevo con los formatos, las copias seleccionadas y el manifiesto de hashes. Devuelve sus rutas absolutas. |
+| `build_audit_card(metadata: dict, evidence: list[dict]) -> dict` | Valid added inputs, normalize numbers and SHA-256, drift states and return a deterministic card. Do not read files. |
+| `render_markdown(card: dict) -> str` | Highlight the card and return Markdown with add tables and relative references. Do not read files. |
+| `render_html(card: dict) -> str` | Highlight the card and return HTML with autonomous text, accessible headers and restrictive content policy. No external resources are charged. |
+| `write_audit_card(card: dict, destination: Path, *, artifact_sources: Mapping[str, Path] \| None = None) -> dict` | It creates a new directory with the formats, selected copies and the hash manifesto. It returns its absolute routes. |
 
-Los errores de contrato o escritura se expresan mediante `AuditCardError`, subclase de `ValueError`. Los renderizadores reconstruyen los estados antes de aceptar una tarjeta; no admiten que un consumidor cambie manualmente un `FAIL` a `PASS`.
+The contract or writing errors are expressed by `AuditCardError`, `ValueError` subclass. The renderizers reconstruct the states before accepting a card; they do not allow a consumer to manually change a `FAIL` to `PASS`.
 
 ### Metadatos obligatorios
 
-Se requieren exactamente cinco claves, con valores de texto no vacíos y de una sola línea:
+It requires exactly five keys, with non-empty text values and a single line:
 
 | Clave | Contenido |
 | --- | --- |
-| `model_id` | Identificador del modelo o configuración evaluada. |
-| `dataset_id` | Identificador y versión de la cohorte definida en el protocolo. |
-| `benchmark_version` | Versión declarada del benchmark. |
-| `protocol_sha256` | SHA-256 completo: 64 caracteres hexadecimales, normalizados a minúsculas. |
-| `claim_scope` | Alcance de las afirmaciones sustentadas por los agregados; debe limitarse a la evaluación declarada. |
+| `model_id` | Identifier of the model or configuration evaluated. |
+| `dataset_id` | Identifier and version of the cohort defined in the protocol. |
+| `benchmark_version` | Reported version of the Benchmark. |
+| `protocol_sha256` | SHA-256 complete: 64 hexadecimal characters, standard to lower case. |
+| `claim_scope` | The scope of the statements supported by the aggregates; it should be limited to the declared assessment. |
 
-### Evidencia obligatoria
+### Mandatory evidence
 
-Cada registro requiere exactamente estas claves. No admite un campo `status` de entrada. La tupla `(dimension, label, metric)` debe ser única en la tarjeta. Se requiere al menos un registro; los nombres de dimensiones no están restringidos a una lista cerrada.
+Each record requires exactly these keys. It does not support an input `status` field. The `(dimension, label, metric)` tupla must be unique on the card. At least one record is required; the size names are not restricted to a closed list.
 
-| Clave | Tipo y validación |
+| Clave | Type and validation |
 | --- | --- |
-| `dimension`, `metric`, `label` | Texto no vacío, de una línea; `label` puede ser `all`. |
-| `estimate` | Número real finito o `None`. |
-| `lower_95_ci`, `upper_95_ci` | Ambos números reales finitos con `lower <= upper`, o ambos `None`. |
-| `n` | Entero no negativo; los booleanos no son enteros válidos para este contrato. El productor debe definir su unidad de soporte en el protocolo. |
-| `artifacts` | Lista de referencias POSIX relativas, sin duplicados dentro del registro. |
-| `rule` | `None` o regla completa con las cuatro claves descritas abajo. |
-| `applicable` | Booleano explícito. |
-| `rationale` | Justificación no vacía, de una sola línea. |
+| `dimension`, `metric`, `label` | Non-empty text, from a line; `label` can be `all`. |
+| `estimate` | Fit real number or `None`. |
+| `lower_95_ci`, `upper_95_ci` | Both finite real numbers with `lower <= upper`, or both `None`. |
+| `n` | Non-negative entero; booleans are not integers valid for this contract. The producer must define its support unit in the protocol. |
+| `artifacts` | List of relative, unduplicated POSIX references within the registry. |
+| `rule` | `None` or complete rule with the four keys described below. |
+| `applicable` | Boolean explicit. |
+| `rationale` | Not empty, one-line justification. |
 
-Un intervalo percentil puede excluir la estimación puntual. Esa situación se conserva y no se rechaza por sí sola. El generador no calcula el intervalo ni comprueba su cobertura: el productor de evidencia debe justificar el método y el agrupamiento estadístico.
+A percentile interval can exclude the point estimate. This situation is preserved and not rejected on its own. The generator does not calculate the interval or check its coverage: the evidence producer must justify the method and statistical grouping.
 
-La regla tiene exactamente `direction`, `pass`, `warn` y `use_confidence_bound`. `direction` admite `higher_is_better` o `lower_is_better`; los umbrales deben ser finitos y seguir el orden `pass >= warn` cuando mayor es mejor o `pass <= warn` cuando menor es mejor. Se permiten umbrales iguales. `use_confidence_bound` debe ser booleano.
+The rule has exactly `direction`, `pass`, `warn` and `use_confidence_bound`. `direction` supports `higher_is_better` or `lower_is_better`; the thresholds must be finite and follow the `pass >= warn` command when it is better or `pass <= warn` when it is better. Equal thresholds are allowed. `use_confidence_bound` must be boolean.
 
-## 📊 Estados y agregación
+## - States and aggregation
 
-| Estado individual | Condición |
+| Individual State | Status |
 | --- | --- |
-| `NOT_APPLICABLE` | `applicable=False`, con justificación conservada. La estructura sigue siendo obligatoria. |
-| `INSUFFICIENT_EVIDENCE` | Registro aplicable sin soporte (`n=0`), sin estimación, sin referencias de artefactos, sin regla o sin el IC requerido por la regla. La tarjeta añade el motivo concreto. |
-| `PASS` | El valor de decisión satisface el umbral `pass`, inclusive. |
+| `NOT_APPLICABLE` | `applicable=False`, with preserved justification. The structure remains mandatory. |
+| `INSUFFICIENT_EVIDENCE` | Applicable record without support (`n=0`), no estimate, no device references, no rule or no IC required by the rule. The card adds the specific motive. |
+| `PASS` | The decision value meets the `pass` threshold, including. |
 | `WARN` | No satisface `pass`, pero satisface `warn`, inclusive. |
-| `FAIL` | No satisface ninguno de los dos umbrales. |
+| `FAIL` | It does not meet either of the thresholds. |
 
-El valor de decisión es la estimación puntual cuando `use_confidence_bound=False`. Con `True`, es el límite inferior del IC para `higher_is_better` y el límite superior para `lower_is_better`. Una regla que pide incertidumbre no cae silenciosamente en la estimación puntual si falta el intervalo.
+The decision value is the point estimate when `use_confidence_bound=False`. With `True`, it is the lower limit of the IC for `higher_is_better` and the upper limit for `lower_is_better`. A rule that asks for uncertainty does not fall silently in the point estimate if the interval is missing.
 
-La dimensión conserva la precedencia `FAIL > WARN > INSUFFICIENT_EVIDENCE > PASS`. Un resultado favorable no compensa un fallo. Los registros no aplicables se excluyen de esta comparación; la dimensión solo queda `NOT_APPLICABLE` cuando todos sus registros lo son. Los estados se conservan separados entre dimensiones.
+The dimension retains the `FAIL > WARN > INSUFFICIENT_EVIDENCE > PASS` precedence. A favorable result does not compensate for a failure. Non-applicable records are excluded from this comparison; the dimension only remains `NOT_APPLICABLE` when all their records are. The states are kept separate between dimensions.
 
 ## 📦 Bundle autocontenido
 
-`destination` debe ser un directorio nuevo. Una ruta existente, un archivo existente o un enlace simbólico de destino se rechazan sin sobrescribirlos. Los archivos se crean de forma exclusiva. Un fallo de escritura puede dejar un bundle parcial para inspección; se debe usar un destino nuevo para reintentar.
+`destination` must be a new directory. An existing route, an existing file or a symbolic destination link are rejected without overwriting them. Files are created exclusively. A writing failure can leave a partial bundle for inspection; a new destination should be used to retry.
 
-| Salida | Contenido |
+| Exit | Contenido |
 | --- | --- |
-| `card.json` | Tarjeta estructurada, registros normalizados, estados y huellas de evidencia. |
-| `card.md` | Lectura y revisión en Markdown. |
-| `card.html` | Lectura local en navegador, sin dependencias externas. |
-| Referencias seleccionadas | Copias exactas de los agregados identificados por `artifacts`. |
-| `card-manifest.json` | SHA-256 y tamaño en bytes de cada formato y archivo adjunto. |
+| `card.json` | Structured card, standard records, statements and evidence prints. |
+| `card.md` | Reading and review in Markdown. |
+| `card.html` | Local reading in browser, without external dependencies. |
+| Selected references | Accurate copies of the aggregates identified by `artifacts`. |
+| `card-manifest.json` | SHA-256 and byte size of each format and file attached. |
 
-`artifact_sources` debe cubrir exactamente las referencias distintas seleccionadas en la evidencia. Sus claves son las rutas de destino relativas y sus valores, los archivos agregados fuente. Solo se copian esos archivos. `None` es válido cuando no hay referencias; los enlaces de evidencia no quedan apuntando a archivos ausentes. No se admiten fuentes que sean enlaces simbólicos, directorios, archivos ausentes ni el mismo archivo fuente bajo nombres duplicados.
+`artifact_sources` must cover exactly the different references selected in the evidence. Its keys are the relative destination routes and their values, the source aggregated files. Only those files are copied. `None` is valid when there are no references; the evidence links are not left pointing to absent files. No sources are allowed that are symbolic links, directories, absent files or the same source file under duplicate names.
 
-Las referencias admiten subdirectorios, como `aggregates/metrics.json`. Se rechazan rutas absolutas, esquemas como `https:`, separadores de Windows, segmentos vacíos, `.` y `..`. También se bloquean colisiones entre nombres, diferencias que solo dependen de mayúsculas y minúsculas, conflictos archivo/directorio y los nombres reservados de la tarjeta. Las etiquetas se escapan y los destinos de enlaces se codifican para evitar interpretar texto suministrado como HTML activo.
+The references support subdirectories such as `aggregates/metrics.json`. Absolute routes, schemes such as `https:`, Windows separators, empty segments, `.` and `..` are rejected. Also, collisions between names are blocked, differences that depend only on capital and lower cases, archivo/directorio conflicts and reserved card names. Labels are escaped and link destinations are encoded to avoid interpreting text supplied as active HTML.
 
-El manifiesto permite verificar la integridad de las copias generadas; no autentica su origen ni demuestra que los agregados sigan el protocolo. El SHA-256 del propio manifiesto se devuelve en el resultado de escritura. Las rutas absolutas de salida se devuelven al llamador y no se insertan como referencias dentro de la tarjeta.
+The manifesto allows to verify the integrity of the generated copies; it does not authenticate their origin or show that the aggregates follow the protocol. The SHA-256 of the manifesto itself is returned to the writing result. Absolute output routes are returned to the caller and are not inserted as references within the card.
 
-## 🧪 Ejemplo y comprobación sintéticos
+## ☐ Synthetic example and testing
 
-Este ejemplo solo construye una tarjeta en memoria. Los umbrales inventados sirven para verificar el comportamiento del software.
+This example only builds a card in memory. Invented thresholds serve to verify the behavior of the software.
 
 ```python
 from cxr_auditbench.reporting import build_audit_card, render_markdown
@@ -116,7 +116,7 @@ card = build_audit_card(
         "dataset_id": "synthetic-dataset",
         "benchmark_version": "test-0.1",
         "protocol_sha256": "a" * 64,
-        "claim_scope": "Verificación sintética de estados del software",
+        "claim_scope": "Synthetic verification of software states",
     },
     evidence=[{
         "dimension": "classification",
@@ -134,19 +134,19 @@ card = build_audit_card(
             "use_confidence_bound": True,
         },
         "applicable": True,
-        "rationale": "Ejemplo inventado sin interpretación clínica",
+        "rationale": "Fabricated example without clinical interpretation",
     }],
 )
 assert card["dimensions"][0]["status"] == "WARN"  # Usa el límite 0.7.
 markdown_text = render_markdown(card)
 ```
 
-Para exportar posteriormente agregados ya autorizados, la integración llama a `write_audit_card(card, nuevo_destino, artifact_sources={"metrics.json": ruta_agregado})`. El módulo lee únicamente las fuentes seleccionadas y copia su contenido al bundle; no ejecuta el modelo.
+To export already authorized aggregates, the integration calls `write_audit_card(card, nuevo_destino, artifact_sources={"metrics.json": ruta_agregado})`. The module reads only the selected sources and copies their content to the bundle; it does not run the model.
 
-La batería de comprobación usa agregados inventados y directorios temporales:
+The check battery uses invented aggregates and time directories:
 
 ```bash
 .venv/bin/python -m unittest tests.test_audit_card -v
 ```
 
-Comprueba límites inclusivos, dirección de mejora, IC conservadores, evidencia ausente, no aplicabilidad, precedencia sin compensaciones, rechazo de estados manipulados, texto malicioso, rutas, hashes, copias y protección frente a sobrescrituras. No requiere CheXpert, credenciales, GPU ni resultados experimentales.
+Check inclusive limits, improvement direction, conservative IC, absent evidence, non-applicability, uncompensated precedence, rejection of manipulated states, malicious text, routes, hashes, copies and protection against overwriting. No CheXpert, credentials, GPU or experimental results are required.

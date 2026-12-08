@@ -1,67 +1,67 @@
-# CLI del proyecto
+# Project CLI
 
-La CLI separa preparación de metadatos y ejecución explícita. Los comandos registry, protocol, hpc prepare y evaluate prepare no cargan pesos ni procesan radiografías. La ejecución futura queda a cargo del usuario en un entorno autorizado, local o remoto; HPC es opcional.
+The CLI separates metadata preparation and explicit execution. Record, protocol, hpc prepare and evaluate prepare do not load weights or process X-rays. Future execution is carried out by the user in an authorized, local or remote environment; HPC is optional.
 
-## Instalación reproducible
+## Reproductable installation
 
-Requiere Python 3.11 o superior y uv. Desde la raíz del proyecto:
+It requires Python 3.11 or above and uv. From the root of the project:
 
     uv sync --frozen
     uv run --no-sync cxr-auditbench registry validate
     uv run --no-sync cxr-auditbench registry eligibility --all
 
-La instalación alternativa es crear un entorno virtual y ejecutar pip install -e .; esa ruta resuelve el rango de dependencias de pyproject.toml. uv.lock fija la dependencia de ejecución para la ruta recomendada. El entorno de inferencia de cada modelo se fijará por separado. Prepararlo no autoriza inferencia; se requiere protocolo congelado y una segunda aprobación explícita.
+The alternative installation is to create a virtual environment and run pipe install -e.; that route resolves the range of dependencies of pyproject.toml. uv.lock sets the execution unit for the recommended route. The inference environment of each model will be set separately. Preparing it does not authorize inference; frozen protocol and a second explicit approval are required.
 
 ## Comandos
 
-Validar estructura, claves YAML duplicadas, estados, referencias de modelos y datasets, filas CSV duplicadas y cobertura de la matriz:
+Validate structure, duplicate YAML keys, states, model and dataset references, duplicate CSV rows and matrix coverage:
 
     cxr-auditbench registry validate --root . --format json
 
-Consultar las barreras para una comparación:
+Consult the barriers for a comparison:
 
     cxr-auditbench registry eligibility --model chexzero --dataset chexpert --root . --format json
 
-Consultar todas las combinaciones registradas:
+Check all registered combinations:
 
     cxr-auditbench registry eligibility --all --root . --format json
 
-La raíz predeterminada es la carpeta actual. Desde otra carpeta se debe proporcionar la ruta del proyecto mediante --root.
+The default root is the current folder. From another folder the project path must be provided by --root.
 
-## Significado de los resultados
+## Meaning of the results
 
-- Código 0 en validate: los registros son estructuralmente consistentes. Puede quedar metadata pendiente.
-- Código 0 en eligibility: todos los pares consultados cumplen los requisitos declarados de esta puerta de elegibilidad.
-- Código 2: archivos o argumentos inválidos.
-- Código 3 en eligibility: al menos un par está bloqueado; el resultado enumera sus razones.
+- 0 code in validate: the records are structurally consistent. Metadata may be left pending.
+- 0 code in eligibility: all the pairs consulted meet the declared requirements of this eligibility door.
+- 2 code: invalid files or arguments.
+- 3 code in eligibility: at least one pair is blocked; the result lists its reasons.
 
-La puerta verifica declaraciones registradas y coherencia; no descubre automáticamente contaminación ni demuestra independencia científica. Una persona debe resolver las fuentes y sus limitaciones antes de declarar EXTERNAL_ELIGIBLE.
+The door verifies recorded statements and consistency; it does not automatically discover pollution or demonstrate scientific independence. A person must resolve the sources and their limitations before declaring EXTERNAL_ELIGIBLE.
 
-## Requisitos de elegibilidad externa
+## External eligibility requirements
 
-El checkpoint y la versión del dataset deben coincidir exactamente con la fila de linaje. Solo EXTERNAL_ELIGIBLE puede superar esta puerta. Un uso de desarrollo documentado en el modelo bloquea el par aunque el CSV declare lo contrario. REPORTED_TEST permanece diferenciado: una replicación reportada necesita su propio protocolo y no se convierte automáticamente en una nueva evaluación externa.
+The checkpoint and the version of the dataset must match exactly the line row. Only EXTERNAL_ELIGIBLE can overcome this door. A documented development use in the model blocks the pair even if the CSV declares otherwise. REPORTED_TEST remains differentiated: a reported replication needs its own protocol and does not automatically become a new external evaluation.
 
-Modelo y dataset requieren estado ready, DOI verificado y licencia revisada. El dataset requiere acceso registrado, referencia estándar, partición y etiquetas nativas documentadas. El modelo requiere SHA-256, commit completo de código y un contrato de entrada revisado que especifique resolución, canales, normalización, vistas y fuente.
+Model and dataset require ready status, verified DOI and revised license. The dataset requires registered access, standard reference, partition and documented native tags. The model requires SHA-256, complete code commitment and a revised entry contract that specifies resolution, channels, standardization, views and source.
 
-El protocolo y el mapa de etiquetas deben estar congelados, sus políticas de incertidumbre deben concordar y todas las etiquetas canónicas deben tener un mapping aceptado y con fuente a una etiqueta nativa existente. Las salidas deben coincidir con el orden canónico.
+The protocol and the map of labels must be frozen, their uncertainty policies must match and all canon labels must have an accepted mapping and source to an existing native label. The outputs must match the canon order.
 
-El contrato puede declarar multilabel-scores o multilabel-probabilities. En el segundo caso se exige una conversión a probabilidades documentada; una similitud no se acepta automáticamente. La calibración clínica requiere además su propia evidencia.
+The contract may declare multilabel- scores or multilabel- probabilities. In the second case, a conversion to documented probabilities is required; a similarity is not automatically accepted. Clinical calibration also requires your own evidence.
 
-Los registros actuales no están ready y el protocolo sigue en borrador; el resultado esperado de eligibility es 3. Las barreras son parte del resultado del proyecto, no un error de ejecución.
+The current records are not ready and the protocol is still in draft; the expected result of eligibility is 3. The barriers are part of the project outcome, not an execution error.
 
-## Verificación del software
+## Software verification
 
     uv run --no-sync python -m unittest discover -s tests -v
 
-Las pruebas usan registros temporales y sintéticos. Cubren contaminación conocida, linaje desconocido, discrepancias de checkpoint/release, estados pendientes, metadatos malformados, labels ambiguas y contratos de salida.
+The tests use temporary and synthetic records. They cover known pollution, unknown lineage, checkpoint/release discrepancies, pending states, malformed metadata, ambiguous labels and exit contracts.
 
-## Inspección de CheXpert
+## CheXpert inspection
 
-El subcomando data inspect-chexpert usa --csv, --image-root y --split. Las opciones --path-prefix, --check-images, --expected-studies y --expected-csv-sha256 controlan la selección y las comprobaciones explícitas. El contrato y ejemplos están en docs/CHEXPERT_ADAPTER.md. Esta inspección es independiente de una ejecución de inferencia y no autoriza por sí sola claims de rendimiento.
+The subcommand data inspect-chexpert uses --csv, --image-root and --split. The options --path-prefix, --check-images, --expected-studies and --expected-csv- sha256 control the selection and explicit checks. The contract and examples are in docs/CHEXPERT_ADAPTER.md. This inspection is independent of an inference execution and does not by itself authorize performance claims.
 
-## Preparación sin experimentos
+## Preparation without experiments
 
-Congelar declaraciones completas y validar su copia:
+Freeze full statements and validate your copy:
 
     cxr-auditbench protocol freeze \
       --template configs/chexzero-chexpert-hpc.template.yaml \
@@ -69,17 +69,17 @@ Congelar declaraciones completas y validar su copia:
     cxr-auditbench protocol validate \
       --config outputs/protocols/chexzero-prepared/protocol.yaml
 
-Esto comprueba el contrato, no la existencia de los datos, pesos, rutas remotas o GPU. Las huellas del ejemplo corresponden a la copia small del historial documentado; no se transfieren automáticamente a otra variante original. Las plantillas MedCLIP/CXR-CLIP exigen completar hashes y assets antes de congelarlas.
+This checks the contract, not the existence of data, weights, remote routes or GPU. The prints of the example correspond to the small copy of the documented history; they are not automatically transferred to another original variant. MedCLIP/CXR-CLIP templates require to complete hashes and assets before freezing them.
 
-Preparar un plan de análisis solo desde su YAML:
+Prepare an analysis plan only from your YAML:
 
     cxr-auditbench evaluate prepare \
       --protocol configs/analysis.example.yaml \
       --output outputs/analysis/prepared
 
-Cuando existan dos ejecuciones completas, el comparador primario podrá leerlas sin volver a inferir:
+Where there are two complete executions, the primary comparator may read them without further inferring:
 
-Primero se valida únicamente el protocolo congelado y se obtiene su SHA-256 exacto:
+First only the frozen protocol is validated and your SHA-256 is obtained exactly:
 
     cxr-auditbench benchmark validate \
       --protocol /AUTHORIZED/protocols/benchmark-comparison.yaml
@@ -94,19 +94,19 @@ Luego se copia `protocol_sha256` a `--approved-protocol-sha256` en el comparador
       --output /AUTHORIZED/analysis/primary-comparison \
       --execute
 
-Este comando sí lee y analiza predicciones guardadas y calcula incertidumbre; `--execute` permanece requerido. La plantilla actual no está aprobada, y el comando no debe utilizarse hasta cerrar el acceso y la firma del protocolo.
+This command does read and analyze saved predictions and calculates uncertainty; `--execute` remains required. The current template is not approved, and the command should not be used until the access and signature of the protocol is closed.
 
-Preparar un bundle Bash, Slurm o PBS después de completar el perfil y cambiar status a ready:
+Prepare a Bash, Slurm or PBS bundle after completing the profile and changing status to ready:
 
     cxr-auditbench hpc prepare \
       --profile configs/hpc/site.yaml \
       --output outputs/hpc/site-prepared
 
-El perfil `hpc-profile-0.2.0` requiere `approved_protocol_sha256`, calculado sobre los bytes exactos de `protocol.yaml`. Obténlo con `cxr-auditbench protocol validate --config /REMOTE/protocol.yaml` y copia el campo `protocol_sha256`. El script remoto compara ese hash antes de crear resultados o abrir datos; el comando de ejecución vuelve a comprobarlo antes de leer la ubicación o cargar pesos. Los perfiles de ejemplo siguen en template y se rechazan mientras tengan placeholders. Ninguno de estos preparadores se conecta al centro ni envía trabajos. Todas las salidas requieren directorios nuevos.
+The `hpc-profile-0.2.0` profile requires `approved_protocol_sha256`, calculated on the exact bytes of `protocol.yaml`. Get it with `cxr-auditbench protocol validate --config /REMOTE/protocol.yaml` and copy the `protocol_sha256` field. The remote script compares that hash before creating results or opening data; the execution command rechecks it before reading the location or loading weights. The example profiles remain in temperate and are rejected while they have placeholders. None of these preparers connect to the center or send jobs. All outputs require new directories.
 
-## Ejecución futura y manual en el supercomputador
+## Future and manual execution on the supercomputer
 
-Estos comandos se documentan para el usuario; no se ejecutan durante la entrega actual:
+These commands are documented for the user; they are not executed during the current delivery:
 
     cxr-auditbench run engineering --execute \
       --config /REMOTE/protocol.yaml --location /REMOTE/location.json \
@@ -122,6 +122,6 @@ Estos comandos se documentan para el usuario; no se ejecutan durante la entrega 
       --protocol /REMOTE/challenge.yaml --manifest /PRIVATE/cohort.jsonl \
       --image-root /PRIVATE/images --output /REMOTE/challenges/new-pair
 
-Sin --execute los tres comandos se detienen antes de abrir entradas del experimento. La API Python es de bajo nivel: invocar directamente run_engineering, analyze_run o generate_challenge sí realiza el trabajo correspondiente, y se reserva para el lanzamiento futuro o para fixtures sintéticos.
+Without --execute the three commands stop before opening experiment entries. The API Python is low level: directly invoke run_engineering, analyze_run or generate_challenge does the corresponding work, and is reserved for future launch or for synthetic fixtures.
 
-run compare --runs compara artefactos completos sin volver a inferir, pero sí lee y analiza predicciones. data inspect-chexpert lee CSV y, si se solicita, imágenes. Tampoco se invocan ahora sobre datos reales. Las instrucciones científicas están en EVALUATION_SUITES.md y CHALLENGES.md.
+run compare --runs compare complete artifacts without re-inferring, but do read and analyze predictions. data inspect-expert reads CSV and, if requested, images. They are not now invoked on real data. Scientific instructions are in EVALUATION_SUITES.md and CHALLENGES .md.

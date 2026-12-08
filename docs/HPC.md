@@ -1,36 +1,36 @@
-# Preparación para un supercomputador separado
+# Preparation for a separate supercomputer
 
-El objetivo actual es entregar software, perfiles y scripts revisables. HPC es una opción de cómputo, no un requisito del diseño. Se puede usar una GPU local autorizada o un clúster si lo requieren la organización, el volumen de datos, el almacenamiento o el rendimiento. No se necesita compartir contraseñas, tokens, claves SSH ni otros secretos para preparar perfiles.
+The current objective is to deliver reviewable software, profiles and scripts. HPC is a computation option, not a design requirement. You can use an authorized local GPU or a cluster if required by the organization, data volume, storage or performance. No passwords, tokens, SSH keys or other secrets are needed to prepare profiles.
 
-El entorno concreto todavía no está confirmado: faltan scheduler, GPU/VRAM, CUDA y rutas remotas. Ninguno de los ejemplos se presenta como configuración real de la institución.
+The specific environment is not yet confirmed: there is a lack of Scheduler, GPU/VRAM, CUDA and remote routes. None of the examples are presented as a real institution configuration.
 
-## Perfiles disponibles
+## Available profiles
 
-| Perfil | Uso previsto | Archivo |
+| Perfil | Planned use | Archivo |
 | --- | --- | --- |
-| Bash | Terminal de una máquina o instancia GPU ya asignada | configs/hpc/bash.example.yaml |
+| Bash | Terminal of an already assigned GPU machine or instance | configs/hpc/bash.example.yaml |
 | Slurm | Sistema que recibe trabajos mediante sbatch | configs/hpc/slurm.example.yaml |
-| PBS/OpenPBS | Plantilla reutilizable para futuros sistemas qsub; fuera del MVP operativo actual | configs/hpc/pbs.example.yaml |
+| PBS/OpenPBS | Reusable template for future qsub systems; outside the current operational MVP | configs/hpc/pbs.example.yaml |
 
-Los ejemplos tienen status template, rutas REQUIRED y recursos sin asignar. El preparador los rechaza hasta que se editen y se marquen ready. No inventa partición, cola, cuenta, modelo de GPU ni cantidades de recursos. Ningún perfil autoriza por sí solo la ejecución: para inferencia del benchmark se requiere protocolo congelado y una segunda aprobación explícita del usuario.
+The examples have temperate status, REQUIRED routes and unallocated resources. The prepper rejects them until they are edited and set. It does not invent partition, tail, account, GPU model or amounts of resources. No profile in itself authorizes the execution: for the default of the benchmark it requires frozen protocol and a second explicit user approval.
 
-La configuración del scheduler es distinta del protocolo científico. Preparar un trabajo no congela cohortes, métricas o reglas de elegibilidad; el protocolo remoto debe estar revisado y congelado de forma independiente.
+The configuration of the scheduler is different from the scientific protocol. Preparing a work does not freeze cohorts, metrics or eligibility rules; the remote protocol must be reviewed and frozen independently.
 
-## Qué debe completar el perfil
+## What should complete the profile
 
-- Scheduler real y nombre del trabajo.
-- Dispositivo explícito cpu, cuda o cuda:N, coherente con el protocolo.
-- Número de repeticiones de la serie.
-- Rutas POSIX absolutas del repositorio, Python, protocolo, archivo de conexión de datos, checkpoint, fuente fijada y directorio nuevo de resultados.
-- Ruta privada de la clave de pseudónimos y rutas del dataset/CSV.
-- CPUs, memoria GiB, tiempo HH:MM:SS y GPUs. Para CPU, gpus debe ser cero.
-- Partición/cuenta de Slurm o cola/cuenta de PBS si la institución las exige. El gpu_type de Slurm es opcional y debe coincidir con el nombre GRES del centro.
+- Real sweeter and work name.
+- explicit device cpu, cuda or cuda: N, consistent with protocol.
+- Number of repetitions in the series.
+- POSIX absolute repository routes, Python, protocol, data connection file, checkpoint, fixed source and new results directory.
+- Private route of the pseudonyms key and routes of the dataset/CSV.
+- CPUs, GiB memory, HH time: MM: SS and GPUs. For CPU, gpus must be zero.
+- n/cuenta from Slurm or cola/cuenta from PBS participated if required by the institution. Slurm gpu_type is optional and must match the center GRES name.
 
-El programa valida estructura y coherencia de estas declaraciones; no contacta el equipo remoto para verificarlas. La compatibilidad entre driver, CUDA, PyTorch, GPU y entorno se comprobará en el sistema de destino.
+The valid structure and consistency of these statements; do not contact the remote equipment to verify them. The compatibility between driver, CUDA, PyTorch, GPU and environment will be checked in the destination system.
 
-## Generar archivos, sin ejecutar
+## Generate files, not run
 
-Crear una copia editable del ejemplo apropiado y completar los campos. La interfaz Python es:
+Create an editable copy of the appropriate example and complete the fields. Python interface is:
 
     from pathlib import Path
     from cxr_auditbench.hpc import prepare_hpc_bundle
@@ -46,41 +46,41 @@ La CLI equivalente es:
       --profile configs/hpc/site.yaml \
       --output outputs/hpc/site-prepared
 
-La carpeta de destino debe ser nueva. La preparación lee únicamente el perfil y escribe los archivos siguientes:
+The destination folder should be new. The preparation reads only the profile and writes the following files:
 
-- run.sh: script Bash autocontenido para lanzamiento manual.
+- run.sh: Bash script self-contained for manual launch.
 - submit.slurm o submit.pbs: script autocontenido cuando se elige ese scheduler.
 - profile.normalized.json: perfil validado.
 - paths.example.json: mapa de rutas declarado.
-- location.example.json: plantilla de conexión al dataset; no se instala automáticamente.
-- README.md: instrucciones del paquete y límites de preparación.
-- run-plan.json: estado prepared_not_executed y hashes/tamaños de los artefactos.
+- location. example.json: connection template to the dataset; is not installed automatically.
+- README .md: package instructions and preparation limits.
+- Run- plan.json: state prepared_not_executed and hashes/tama devices.
 
-Los scripts se guardan sin permiso ejecutable. Generarlos no inicia Python de inferencia, carga pesos, lee radiografías, instala dependencias, crea una instancia GPU ni envía trabajos.
+The scripts are kept without executable permission. Generating them does not start Python of inference, load weights, read x-rays, install dependencies, create an GPU instance or send jobs.
 
-## Antes del lanzamiento manual en el equipo remoto
+## Before manual launch on remote equipment
 
-Tras la segunda aprobación, el usuario instala el entorno apropiado y coloca el código, protocolo congelado, datos autorizados, pesos exactos y fuentes fijadas en las rutas del perfil. La plantilla de conexión debe revisarse; la declaración de acceso queda deliberadamente pendiente en el ejemplo. El preparador no transfiere datos ni crea esa conexión real. La autorización institucional debe cubrir el lugar de procesamiento seleccionado, sea local o remoto.
+After the second approval, the user installs the appropriate environment and places the code, frozen protocol, authorized data, exact weights and sources fixed on the profile routes. The connection template must be reviewed; the access declaration is deliberately pending in the example. The preacher does not transfer data or create that real connection. The institutional authorization must cover the selected processing site, whether local or remote.
 
-Cuando una persona lance el script, este comprobará primero que el protocolo esté congelado, que use el dispositivo declarado y que sus threads no excedan las CPUs del perfil. El directorio raíz de resultados debe ser nuevo. Cada repetición invoca el comando de ejecución explícito con --execute y conserva sus propios artefactos; la comparación ocurre después de las repeticiones exitosas.
+When a person launches the script, it will first check that the protocol is frozen, that it uses the declared device and that its threats do not exceed the profile CPUs. The root directory of results must be new. Each repetition invokes the explicit execution command with --execute and keep its own artifacts; the comparison occurs after successful repetitions.
 
-Los comandos de lanzamiento se muestran en el README generado para que el usuario los ejecute en destino. No son acciones realizadas por el preparador:
+The launch commands are shown in the README generated for the user to run in destination. They are not actions made by the prepper:
 
 - Bash: bash run.sh.
 - Slurm: sbatch submit.slurm.
 - PBS: qsub submit.pbs.
 
-Las directivas Slurm usan una tarea en un nodo, cpus-per-task, memoria y GRES gpu. PBS usa select y el recurso ngpus; los nombres de recursos y etiquetas del centro deben confirmarse. No se generan comandos module load, activaciones de entorno, solicitudes a cuentas ni instalaciones por red sin información del sistema.
+The Slurm directives use a task in a node, cpus-per-task, memory and GRES gpu. PBS uses select and the ngpus resource; the resource names and tags of the center must be confirmed. No modular load commands, environment activations, account requests or network facilities are generated without system information.
 
-El trabajo deja las bibliotecas de Hugging Face en modo offline y configura CUBLAS_WORKSPACE_CONFIG antes de Python. Esto no sustituye la preparación de assets ni garantiza por sí solo determinismo en una GPU concreta.
+The work leaves the Hugging Face libraries in offline mode and configures CUBLAS_WORKSPACE_CONFIG before Python. This does not replace the preparation of assets or guarantee by itself determinism in a specific GPU.
 
-## Verificación de software realizada
+## Software verification carried out
 
-Las pruebas de tests/test_hpc.py usan perfiles sintéticos y carpetas temporales. Comprueban hashes, ausencia de sobrescrituras, rechazo de templates/inyecciones y renderizado de los tres schedulers. La revisión bash -n analiza sintaxis; no ejecuta los comandos generados. No se ha probado un scheduler ni una GPU real como parte de este módulo.
+The evidence of tests/test_hpc.py they use synthetic profiles and temporary folders. They check hashes, lack of overwriting, rejection of templates/inyecciones and renderized of the three Schedulers. The basic review -n analyzes syntax; it does not run the generated commands. No actual Scheduler or GPU has been tested as part of this module.
 
-## Fuentes técnicas
+## Technical sources
 
-Consulta de documentación oficial el 10 de noviembre de 2026:
+Official 10 November 2026 documentation consultation:
 
-- [SchedMD: sbatch](https://slurm.schedmd.com/sbatch.html), directivas, asignación y comportamiento de scripts de Slurm.
-- [OpenPBS: manual de qsub](https://github.com/openpbs/openpbs/blob/master/doc/man1/qsub.1B), scripts y opciones de envío PBS.
+- [SchedMD: sbatch](https://slurm.schedmd.com/sbatch.html), Slurm's script directives, allocation and behavior.
+- [OpenPBS: qsub manual](https://github.com/openpbs/openpbs/blob/master/doc/man1/qsub.1B), scripts and PBS shipping options.
