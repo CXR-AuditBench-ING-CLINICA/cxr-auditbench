@@ -1,0 +1,6 @@
+{
+  "replicates": 2000,
+  "seed": 8179,
+  "minimum_patient_support": 8,
+  "metric": "Patient-clustered exploratory interval for average same-image absolute gradient ROI mass difference after classifier reset and relative to uniform spatial expectation"
+}

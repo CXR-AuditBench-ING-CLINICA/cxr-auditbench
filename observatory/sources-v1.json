@@ -158,5 +158,60 @@
     "sha256": "b16c5d3dec9e2dabf2ace54e7fe1be8939f81b86215e3e8f7cd43fdfbfc403b2",
     "id": "common",
     "name": "followup/COMMON_COHORT_BENCHMARK_RESULTS.json"
+  },
+  {
+    "id": "archive002_cohorts",
+    "name": "mvp/validation/archive002-cohort-evidence.json",
+    "sha256": "3d006925867584f8714723c5aec8026e11346c424c791a67b29d44a28e8892c1"
+  },
+  {
+    "name": "mvp/validation/calibration-secondary.json",
+    "sha256": "47904080d415743fe4dd588f4e000acfde6d96be8d66ff7ff8ee3fd480957a73",
+    "id": "calibration_secondary"
+  },
+  {
+    "sha256": "8302c6ec43e06cb40db94ec142b7f86a4bb1103fafce506e193d36a135864e7a",
+    "name": "mvp/validation/prompt-acquisition-holdout.json",
+    "id": "prompt_holdout"
+  },
+  {
+    "sha256": "4fa06cc6d4dfe5e04dd6ae29d2b258db06bf8b6b2347c5755725fb2c6708ee17",
+    "name": "mvp/validation/prompt-holdout-cohort.json",
+    "id": "prompt_holdout_cohort"
+  },
+  {
+    "id": "attribution_controls",
+    "sha256": "1f8ccc884fd7ce76fa45c264c5bcd5faae6af238e0ce57e611699b2c7380002a",
+    "name": "mvp/validation/attribution-controls.json"
+  },
+  {
+    "name": "mvp/validation/border-control.json",
+    "sha256": "8ce881b23d48b338ea6a5f290b7558bfcd51ceb1e6ba035bc93c6280212a2f46",
+    "id": "border_control"
+  },
+  {
+    "sha256": "a818190636578a8e1f303cf461b9be357fefa131120dc883be7f4cab643994c6",
+    "id": "common_xrv_reuse",
+    "name": "mvp/validation/common-xrv-reuse.json"
+  },
+  {
+    "name": "mvp/validation/chexzero-ensemble-acquisition.json",
+    "sha256": "c4172a7fc809018c0925a08be7ed5da752da49cef16e4b33f1e5121ec4882717",
+    "id": "chexzero_holdout"
+  },
+  {
+    "sha256": "c2b5fd3efacd4a2f0f5b442d26be583bb0acca9376bdac6bcd7cdbd10d09fdc9",
+    "id": "reproduce_guide",
+    "name": "mvp/REPRODUCE_MVP.md"
+  },
+  {
+    "name": "mvp/COMMON_COHORT_BENCHMARK_RESULTS.json",
+    "sha256": "4bc353b40e413a40ced30b7006569a12496b6e1a154028b1db2c307eeaf1f3e5",
+    "id": "common_full"
+  },
+  {
+    "name": "mvp/validation/full-run-telemetry.json",
+    "sha256": "eacd9aff6a1fb3d4b7cb7ea1d170e62167e91a7e51f6aa93382b3dcd608cf980",
+    "id": "full_telemetry"
   }
 ]

@@ -1,0 +1,31 @@
+{
+  "schema": "nih-prompt-acquisition-holdout-1",
+  "source_cohort_sha256": "35157ed38ac7f77d9a720773337515a1557c30d71bd2864448e003c0be5056b8",
+  "partition": "archive003 excluding all patient groups seen in archive001 and archive002",
+  "hash_namespace": "nih-prompt-acquisition-holdout-1:",
+  "sample_limit": 256,
+  "medclip_official_prompts_sha256": "6ade3c881df48447cffa9d19bcca8b5334f736aa456656c5880c8c460d1d1400",
+  "analysis": "Descriptive paired fixed score shifts and AUROC contrasts, patient-clustered 99% intervals within five-label families",
+  "conditions": {
+    "medclip": [
+      "positive singleton raw logit",
+      "publisher Cartesian ensemble mean raw logit",
+      "publisher five-class softmax of ensemble",
+      "frozen positive minus no-finding logit",
+      "PNG versus Q95 JPEG within positive singleton"
+    ],
+    "chexzero": [
+      "official label/no-label cosine softmax",
+      "fixed radiographic sentence binary contrast"
+    ],
+    "cxr_clip": [
+      "frozen label/no-label cosine softmax",
+      "fixed radiographic sentence binary contrast",
+      "PNG versus Q95 JPEG within frozen label/no-label condition"
+    ]
+  },
+  "replicates": 2000,
+  "seed": 104729,
+  "minimum_positive_patients": 15,
+  "minimum_negative_patients": 15
+}

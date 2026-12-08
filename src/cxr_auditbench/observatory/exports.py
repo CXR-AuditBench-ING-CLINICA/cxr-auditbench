@@ -15,7 +15,7 @@ def save_json(path,value):
 def write_tables(directory, register):
     directory.mkdir()
     columns=("evidence_id","cohort","model","label","dimension","metric","point_estimate",
-             "interval_95","support","bootstrap","estimand","reference","protocol_sha256",
+             "interval","confidence_level","support","bootstrap","estimand","reference","protocol_sha256",
              "measurement_availability","statistical_sufficiency","decision_status","sources")
     with (directory/"evidence.csv").open("w",encoding="utf-8",newline="") as stream:
         writer=csv.writer(stream)
@@ -26,15 +26,26 @@ def write_tables(directory, register):
     def tex(value):
         mapping = {"\\":r"\textbackslash{}", "&":r"\&","%":r"\%","_":r"\_","#":r"\#","{":r"\{","}":r"\}","$":r"\$"}
         return "".join(mapping.get(char,char) for char in str(value))
+
     with (directory/"paired_label_intervals.tex").open("w",encoding="utf-8") as stream:
-        stream.write("\\begin{tabular}{llrrr}\n\\hline\nFinding & Estimand & Difference & Lower & Upper \\\\\n")
+        eol=" "+chr(92)*2+"\n"
+        stream.write(r"\begin{tabular}{lllrrrr}"+"\n"+r"\hline"+"\n")
+        stream.write("Cohort & Finding & Contrast/estimand & Level & Difference & Lower & Upper"+eol)
         for row in register["records"]:
-            if (row["cohort"]=="expanded" and row["metric"]=="paired AUROC difference"
-                    and row["experimental_condition"]=="All eligible images"):
-                values=[tex(row["label"]),tex(row["estimand"]),f"{row['point_estimate']:.5f}"]
-                values += [f"{n:.5f}" for n in row["interval_95"]] if row["interval_95"] else ["--","--"]
-                stream.write(" & ".join(values) + " \\\\\n")
-        stream.write("\\hline\n\\end{tabular}\n")
+            if row["metric"]!="paired AUROC difference" or row["point_estimate"] is None:
+                continue
+            frame=row["cohort"]
+            if frame not in ("archive002","archive002_chex_shard") and not (
+                    frame=="expanded" and row["experimental_condition"] in
+                    ("All eligible images","Frozen official-test Q95 JPEG derivative")):
+                continue
+            detail=(f"{row['model']} vs {row['comparator']}" if row["experimental_condition"]=="Frozen official-test Q95 JPEG derivative"
+                    else row["estimand"])
+            level=f"{row['confidence_level']:.1%}" if row["confidence_level"] is not None else "--"
+            values=[tex(frame),tex(row["label"]),tex(detail),tex(level),f"{row['point_estimate']:.5f}"]
+            values += [f"{n:.5f}" for n in row["interval"]] if row["interval"] else ["--","--"]
+            stream.write(" & ".join(values)+eol)
+        stream.write(r"\hline"+"\n"+r"\end{tabular}"+"\n")
 
 def write_cards(directory, register):
     directory.mkdir()
@@ -62,7 +73,7 @@ def write_cards(directory, register):
             for r in dim["evidence"]:
                 estimate=r["point_estimate"]
                 value=f"{estimate:.9g}" if estimate is not None else "aggregate series" if "series" in r else "unavailable"
-                interval=" · IC 95% "+" to ".join(f"{x:.9g}" for x in r["interval_95"]) if r["interval_95"] else ""
+                interval=f" · {r['confidence_level']:.0%} interval "+" to ".join(f"{x:.9g}" for x in r["interval"]) if r["interval"] else ""
                 detail=(f'{r["label"]} · {r["metric"]} · {r["cohort"]} · {r["experimental_condition"]} · '
                         f'{value}{interval} · {r["statistical_sufficiency"]} · {r["decision_status"]}')
                 ref=r["sources"][0]
@@ -106,17 +117,31 @@ def write_figures(directory, register, sources, private):
         ax.legend(ncol=2,fontsize=8)
         save(f"{cohort}-discrimination",title+" · per-label discrimination",fig,chosen,
              "Image-equal ranking under NIH weak labels. Configurations have different score and acquisition contracts.")
+    for cohort,title in (("archive002","Archive002 full partition"),("archive002_chex_shard","Archive002 CheXzero shard")):
+        selected=select(cohort=cohort,dimension="uncertainty",metric="paired AUROC difference")
+        fig,ax=plt.subplots(figsize=(8.4,4.6))
+        for i,row in enumerate(selected):
+            if row["point_estimate"] is not None:
+                ax.scatter(row["point_estimate"],i,color="#187d74",marker="o" if row["interval"] else "x")
+            if row["interval"]:
+                ax.plot(row["interval"],[i,i],lw=2,color="#187d74")
+        ax.axvline(0,color="#879ca8",ls="--")
+        ax.set(yticks=range(len(selected)),yticklabels=[r["label"] for r in selected],xlabel="Paired AUROC difference")
+        level=next(r["confidence_level"] for r in selected if r["confidence_level"])
+        support_text=register["cohorts"][cohort]
+        save(cohort+"-paired",title+" · paired estimates",fig,selected,
+             f"{support_text['images']} images, {support_text['patients']} patients. {level:.0%} adjusted intervals when supported. × marks point only.")
     fig,ax=plt.subplots(figsize=(8,4.7))
     pairs=select(cohort="expanded",metric="paired AUROC difference",experimental_condition="All eligible images")
     for i,r in enumerate(pairs):
-        lo,hi=r["interval_95"]
+        lo,hi=r["interval"]
         value=r["point_estimate"]
         ax.plot([lo,hi],[i,i],lw=2,color="#0d7b75" if r["estimand"]=="Image-equal" else "#ba714b")
         ax.scatter([value],[i],color="#183e52",s=18)
     ax.axvline(0,ls="--",color="#78939b")
     ax.set(yticks=range(len(pairs)),yticklabels=[r["label"]+" · "+r["estimand"] for r in pairs],xlabel="Δ AUROC, mimic_ch − mimic_nb")
     save("paired-forest","NIH official test · estimand sensitivity",fig,pairs,
-         "Nominal 95% patient-clustered intervals. The two estimands weight patients differently.")
+         f"Nominal {pairs[0]['confidence_level']:.0%} patient-clustered intervals. The two estimands weight patients differently.")
     for metric,slug,xlab,ylab in (
         ("ROC curve","nihtest-roc","False positive rate","True positive rate"),
         ("Precision–recall curve","nihtest-pr","Recall","Precision"),
@@ -150,8 +175,8 @@ def write_figures(directory, register, sources, private):
             for i,r in enumerate(selected):
                 if r["point_estimate"] is not None:
                     ax.scatter(r["point_estimate"],i,color="#137a74" if r["reference"]=="expert" else "#ad6744")
-                if r["interval_95"]:
-                    ax.plot(r["interval_95"],[i,i],color="#6d8693")
+                if r["interval"]:
+                    ax.plot(r["interval"],[i,i],color="#6d8693")
             ax.set(yticks=range(len(selected)),yticklabels=[r["label"]+" · "+r["reference"] for r in selected])
         elif slug=="support-heatmap":
             values=[[r["support"][key+"_patients"] for r in selected] for key in ("positive","negative")]
@@ -175,8 +200,8 @@ def write_figures(directory, register, sources, private):
                 color=("#137a74","#ad6744")[i]
                 ax.scatter(positions,[r["point_estimate"] for r in points],color=color,label=MODELS[model])
                 for x,row in zip(positions,points):
-                    if row["interval_95"]:
-                        ax.plot([x,x],row["interval_95"],color=color,lw=1.4)
+                    if row["interval"]:
+                        ax.plot([x,x],row["interval"],color=color,lw=1.4)
             ax.set(xticks=range(len(categories)),xticklabels=categories)
             ax.legend(fontsize=8,loc="best")
         ax.set(xlabel=xlab,ylabel=ylab)

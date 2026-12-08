@@ -43,7 +43,7 @@ class ObservatoryTests(unittest.TestCase):
         self.assertEqual(record["measurement_availability"],"AVAILABLE")
         self.assertEqual(record["statistical_sufficiency"],"INSUFFICIENT_SUPPORT")
         self.assertEqual(record["scientific_decision_eligibility"],"INELIGIBLE")
-        self.assertIsNone(record["interval_95"])
+        self.assertIsNone(record["interval"])
         self.assertNotEqual(key,self.r.add("m","expanded",*args[2:]))
         with self.assertRaisesRegex(ValueError,"collision"):
             self.r.add(*args)
@@ -62,3 +62,31 @@ class ObservatoryTests(unittest.TestCase):
             key=self.r.add("m","pilot","discrimination","Edema","AUROC",value,"data","/v",rule=rule,
                            counts=support(images=125),interval={"interval":[value-.01,value+.01]},condition=decision)
             self.assertEqual(self.r.records[key]["decision_status"],decision)
+
+    def test_release_requires_independently_trusted_manifest(self):
+        from cxr_auditbench.observatory.verify_release import verify, MANIFEST
+        with TemporaryDirectory() as directory:
+            root=Path(directory)
+            first=root/"index.html"
+            first.write_bytes(b"approved")
+            manifest=root/MANIFEST
+            data=dict(schema="cxr-observatory-manifest-1",release="v0.1.0-rc.1",
+                      files={first.name:hash_bytes(first.read_bytes())})
+            manifest.write_text(json.dumps(data),encoding="utf-8")
+            anchor=hash_bytes(manifest.read_bytes())
+            self.assertEqual(verify(root,anchor),1)
+            first.write_bytes(b"modified")
+            with self.assertRaisesRegex(ValueError,"File digest differs"):
+                verify(root,anchor)
+            data["files"][first.name]=hash_bytes(first.read_bytes())
+            manifest.write_text(json.dumps(data),encoding="utf-8")
+            with self.assertRaisesRegex(ValueError,"independently trusted"):
+                verify(root,anchor)
+
+    def test_explicit_adjusted_interval_is_not_nominal_95(self):
+        key=self.r.add("m","pilot","discrimination","Edema","AUROC",.45,"data","/v",
+                       confidence_level=.99,interval={"interval":[.25,.67]})
+        item=self.r.records[key]
+        self.assertEqual(item["confidence_level"],.99)
+        self.assertEqual(item["limitation_category"],"NEUTRAL_MEASUREMENT")
+        self.assertEqual(item["limitation_validation"],"NOT_CLAIMED")
