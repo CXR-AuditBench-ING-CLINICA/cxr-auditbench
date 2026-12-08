@@ -1,29 +1,100 @@
 \section{Reading the supplementary evidence}
-Primary NIH comparisons remain anchored to the historical common cohort and reference. New descriptive intervals use the shared configuration analysis, not an updated confirmatory family. Positive and negative patient counts can overlap and cannot be summed across findings. The complete historical 43-table source and archived evidence remain available with their original release. Selected detailed panels are reproduced here for methodological context; the paper discusses interpretations in its own results sections.
+Primary NIH comparisons remain anchored to the historical common cohort and reference. New descriptive intervals use the shared configuration analysis, not an updated confirmatory family. Positive and negative patient counts can overlap and cannot be summed across findings. The complete historical 43-table source and archived evidence remain available with their original release. Selected detailed panels are reproduced here for methodological context; the paper discusses interpretations in its own results sections. The companion methodology crosswalk identifies the revised full-article figure numbers for cohort selection (M3), paired resampling (M4--M5), calibration (M8), spatial controls (M9) and runtime replay (M10).
 
 \section{Additional experimental results and support}
 The secondary tables index image-equal and patient-equal estimates for the six systems, with 97.5\% marginal intervals. For Brier skill, the new intervals condition on the fitting model and fitting prevalence. The original refitting study accounts for both stages. All patient pairing, support and interval details are preserved in the aggregate files, alongside ROC and precision--recall vertices and reliability-bin counts. The age/sex, expert-reference, perturbation, prompt, omission and strict replay results use distinct historical scopes. Unavailable values remain null.
 
+\subsection{Discrimination under two weighting targets}
+The following two panels cover three configurations each. They report image- and patient-equal estimates on common NIH observations, with 97.5\% marginal intervals. Here P denotes patients with positive images.
+
 \input{tables/reconstruction_secondary}
+
+The intervals describe separate weighted estimands. For example, AUROC can rise when patients receive equal weight while AP falls. Comparing weighted columns within a row is informative about the target change and does not provide a paired hypothesis test.
+
+\subsection{Experiment and configuration coverage}
+The coverage table classifies evidence by whether the experiment applies to the configured output and whether measurement has sufficient support.
+
 \input{tables/reconstruction_coverage}
-\input{tables/model_inventory}
-\begin{figure*}[!t]
-\centering\includegraphics[width=.93\textwidth]{figures/R20_model_coverage.pdf}
+
+Prompt sensitivity applies to language-based scores, while spatial fidelity requires a compatible attribution control and an anatomical reference. The table distinguishes missing evaluation from an inapplicable outcome. The following matrix displays where those gaps cluster across the prioritized experiments.
+
+\end{multicols}
+\begin{narrativefigure}
+\includegraphics[width=.93\textwidth]{figures/R20_model_coverage.pdf}
 \caption{Status for every prioritized configuration--experiment pairing. M=measured, P=partial, I=insufficient, U=unexecuted, N=incompatible.}
-\end{figure*}
-\begin{figure*}[!t]
-\centering\includegraphics[width=.87\textwidth]{figures/R_bootstrap.pdf}
+\end{narrativefigure}
+\begin{multicols}{2}
+
+Common-cohort and fixed-fit analyses span all six configurations. The missing entries predominate in fresh interventions and external validation. Coverage records availability, while the next table identifies the exact artifacts that produced available measurements.
+
+\subsection{Identity of the evaluated configurations}
+The inventory ties each configuration to its checkpoint or ensemble manifest. Interpret the ensemble entry as a manifest identity with separately pinned members.
+
+\input{tables/model_inventory}
+
+This distinction makes a configuration-level record reproducible without interpreting the registered family name as evidence about every checkpoint. Numerical replay of an estimate is a separate question.
+
+\subsection{Numerical stability of a historical interval}
+A fixed-data bootstrap repeated at independent seeds measures endpoint noise. The pooled stream also provides a more stable approximation to the endpoint.
+
+\end{multicols}
+\begin{narrativefigure}
+\includegraphics[width=.87\textwidth]{figures/R_bootstrap.pdf}
 \caption{Independent-stream numerical uncertainty for the selected historical interval endpoint.}
-\end{figure*}
-\FloatBarrier
-\begin{figure*}[!t]\centering\includegraphics[width=.94\textwidth]{figures/R07_recorded_subgroups.pdf}\caption{Recorded age and sex strata; nominal 95 percent intervals, with study-level metadata.}\end{figure*}
-\begin{figure*}[!t]\centering\includegraphics[width=.94\textwidth]{figures/R11_acquisition_interventions.pdf}\caption{Archived intensity attenuation and matched border response, which differ in comparison and metric.}\end{figure*}
-\begin{figure*}[!t]\centering\includegraphics[width=.94\textwidth]{figures/R13_prompt_sensitivity.pdf}\caption{Archived MedCLIP prompt sensitivity for cardiomegaly on the holdout.}\end{figure*}
-\begin{figure*}[!t]\centering\includegraphics[width=.94\textwidth]{figures/R14_ensemble_sensitivity.pdf}\caption{Prespecified ensemble-construction contrasts and descriptive full-cohort member omissions.}\end{figure*}
-\FloatBarrier
+\end{narrativefigure}
+\begin{multicols}{2}
+
+The edema ensemble-minus-single lower endpoint remains above zero under the independent streams. Endpoint stability does not establish that an interval is likely to be estimable in a new cohort.
+
+\subsection{Recorded demographic strata}
+The subgroup figure describes edema and effusion where study-level age and sex metadata are available. Read the intervals together with the support for each stratum.
+
+\end{multicols}
+\begin{narrativefigure}
+\includegraphics[width=.94\textwidth]{figures/R07_recorded_subgroups.pdf}
+\caption{Recorded age and sex strata; nominal 95 percent intervals, with study-level metadata.}
+\end{narrativefigure}
+\begin{multicols}{2}
+
+Patients can enter more than one age stratum across visits. Consequently, these are within-cohort comparisons under the recorded reference rather than independent population estimates or a fairness assessment.
+
+\subsection{Controlled acquisition inputs}
+The attenuation and matched-corner panels hold different comparison factors fixed. They address score or performance response to specified changes in the input.
+
+\end{multicols}
+\begin{narrativefigure}
+\includegraphics[width=.94\textwidth]{figures/R11_acquisition_interventions.pdf}
+\caption{Archived intensity attenuation and matched border response, which differ in comparison and metric.}
+\end{narrativefigure}
+\begin{multicols}{2}
+
+The CXR-CLIP corner response is measurable for the tested intervention. The paired corner design isolates location of the inserted marker within that protocol. It has a different interpretation from the response to intensity attenuation.
+
+\subsection{Prompt and aggregation sensitivity}
+The prompt panel changes the language input for a fixed model on its holdout.
+
+\end{multicols}
+\begin{narrativefigure}
+\includegraphics[width=.94\textwidth]{figures/R13_prompt_sensitivity.pdf}
+\caption{Archived MedCLIP prompt sensitivity for cardiomegaly on the holdout.}
+\end{narrativefigure}
+\begin{multicols}{2}
+
+The positive cardiomegaly contrast depends on the tested prompt constructions, reference and endpoint. The ensemble analysis instead holds the member outputs fixed and changes the rule that combines them, or descriptively omits one member.
+
+\end{multicols}
+\begin{narrativefigure}
+\includegraphics[width=.94\textwidth]{figures/R14_ensemble_sensitivity.pdf}
+\caption{Prespecified ensemble-construction contrasts and descriptive full-cohort member omissions.}
+\end{narrativefigure}
+\begin{multicols}{2}
+
+Many adjusted aggregation contrasts span zero, and member omissions can move estimates in either direction. The historical panels below preserve the actual contrast identities and intervals for readers who need row-level comparisons.
+
 \section{Additional historical panels}
-The following panels record secondary and historical data independently of the new common scores. Confidence levels retain the original inferential family or descriptive convention.
+The following series retain their original endpoints and confidence levels. Within each series, successive tables continue the same experiment. Patient support and confidence levels remain local to their recorded rows.
+
 \input{tables/supplementary}
-\FloatBarrier
+
 \section{Provenance and references}
 The official template, relative source paths, source hashes, author disclosure, and the bibliography remain associated with the corresponding archive. Patient-image and checkpoint assets are outside the aggregate companion. The independent scikit-learn metric check provides an arithmetic comparator on already-admitted scores \cite{sklearn}. The associated study used frozen configuration and cohort protocols.

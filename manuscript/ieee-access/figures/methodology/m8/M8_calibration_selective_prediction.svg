@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="7.16in" height="4.2960in" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc"><title id="title">Patient-disjoint calibration and selective prediction</title><desc id="desc">Three stages: fitting on 1117 patients, evaluation on 1675 different patients, and accept or defer analysis with fixed equal-confidence ties. Same split across six systems; refit is separate.</desc>
+<rect x="0" y="0" width="1200" height="720" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
+<rect x="24" y="20" width="1152" height="76" rx="12" fill="#F5F8FA" stroke="#CED9E0" stroke-width="1.5"/>
+<circle cx="52" cy="58" r="5" fill="#18324D" stroke="none" stroke-width="1.5"/>
+<path d="M57 58 H70 M70 58 V42 H85 M70 58 V74 H85" stroke="#18324D" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="87" cy="42" r="4" fill="#247D80" stroke="none" stroke-width="1.5"/>
+<circle cx="87" cy="74" r="4" fill="#18324D" stroke="none" stroke-width="1.5"/>
+<text x="105" y="51" font-family="Lato, sans-serif" font-size="27" font-weight="800" fill="#18324D" text-anchor="start">Patient-disjoint calibration split</text>
+<text x="105" y="78" font-family="Lato, sans-serif" font-size="20" font-weight="400" fill="#46586A" text-anchor="start">Fitting and evaluation cohorts share no patients</text>
+<path d="M835 35 V81" stroke="#CED9E0" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1004" y="51" font-family="Lato, sans-serif" font-size="22" font-weight="700" fill="#18324D" text-anchor="middle">Same split</text>
+<text x="1004" y="77" font-family="Lato, sans-serif" font-size="20" font-weight="400" fill="#46586A" text-anchor="middle">across all six systems</text>
+<rect x="24" y="115" width="360" height="510" rx="15" fill="#FFFFFF" stroke="#CED9E0" stroke-width="1.5"/>
+<rect x="25" y="116" width="358" height="70" rx="14" fill="#247D80" stroke="none" stroke-width="1.5"/>
+<rect x="25" y="153" width="358" height="33" rx="0" fill="#247D80" stroke="none" stroke-width="1.5"/>
+<circle cx="54" cy="143" r="15" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
+<text x="54" y="150" font-family="Lato, sans-serif" font-size="19" font-weight="800" fill="#247D80" text-anchor="middle">1</text>
+<text x="78" y="150" font-family="Lato, sans-serif" font-size="25" font-weight="700" fill="#FFFFFF" text-anchor="start">Fit</text>
+<text x="78" y="173" font-family="Lato, sans-serif" font-size="17" font-weight="400" fill="#FFFFFF" text-anchor="start">Calibration fitting</text>
+<rect x="420" y="115" width="360" height="510" rx="15" fill="#FFFFFF" stroke="#CED9E0" stroke-width="1.5"/>
+<rect x="421" y="116" width="358" height="70" rx="14" fill="#18324D" stroke="none" stroke-width="1.5"/>
+<rect x="421" y="153" width="358" height="33" rx="0" fill="#18324D" stroke="none" stroke-width="1.5"/>
+<circle cx="450" cy="143" r="15" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
+<text x="450" y="150" font-family="Lato, sans-serif" font-size="19" font-weight="800" fill="#18324D" text-anchor="middle">2</text>
+<text x="474" y="150" font-family="Lato, sans-serif" font-size="25" font-weight="700" fill="#FFFFFF" text-anchor="start">Evaluate</text>
+<text x="474" y="173" font-family="Lato, sans-serif" font-size="17" font-weight="400" fill="#FFFFFF" text-anchor="start">Held-out calibration</text>
+<rect x="816" y="115" width="360" height="510" rx="15" fill="#FFFFFF" stroke="#CED9E0" stroke-width="1.5"/>
+<rect x="817" y="116" width="358" height="70" rx="14" fill="#66558E" stroke="none" stroke-width="1.5"/>
+<rect x="817" y="153" width="358" height="33" rx="0" fill="#66558E" stroke="none" stroke-width="1.5"/>
+<circle cx="846" cy="143" r="15" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
+<text x="846" y="150" font-family="Lato, sans-serif" font-size="19" font-weight="800" fill="#66558E" text-anchor="middle">3</text>
+<text x="870" y="150" font-family="Lato, sans-serif" font-size="25" font-weight="700" fill="#FFFFFF" text-anchor="start">Accept / defer</text>
+<text x="870" y="173" font-family="Lato, sans-serif" font-size="17" font-weight="400" fill="#FFFFFF" text-anchor="start">Selective prediction</text>
+<path d="M389 150 L415 150" stroke="#46586A" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M408 145 L415 150 L408 155" stroke="#46586A" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M785 150 L811 150" stroke="#46586A" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M804 145 L811 150 L804 155" stroke="#46586A" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="42" y="203" width="324" height="91" rx="9" fill="#EAF5F3" stroke="none" stroke-width="1.5"/>
+<circle cx="64" cy="237" r="8" fill="#247D80" stroke="none" stroke-width="1.5"/>
+<path d="M52 266 V258 Q52 249 64 249 Q76 249 76 258 V266 Z" stroke="#247D80" stroke-width="1.2" fill="#247D80" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="104" cy="237" r="8" fill="#247D80" stroke="none" stroke-width="1.5"/>
+<path d="M92 266 V258 Q92 249 104 249 Q116 249 116 258 V266 Z" stroke="#247D80" stroke-width="1.2" fill="#247D80" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="84" cy="230" r="8" fill="#247D80" stroke="none" stroke-width="1.5"/>
+<path d="M72 259 V251 Q72 242 84 242 Q96 242 96 251 V259 Z" stroke="#247D80" stroke-width="1.2" fill="#247D80" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="132" y="240" font-family="Lato, sans-serif" font-size="33" font-weight="800" fill="#247D80" text-anchor="start">1,117</text>
+<text x="132" y="266" font-family="Lato, sans-serif" font-size="20" font-weight="700" fill="#18324D" text-anchor="start">Fitting patients</text>
+<rect x="438" y="203" width="324" height="91" rx="9" fill="#EAF0F6" stroke="none" stroke-width="1.5"/>
+<circle cx="460" cy="237" r="8" fill="#18324D" stroke="none" stroke-width="1.5"/>
+<path d="M448 266 V258 Q448 249 460 249 Q472 249 472 258 V266 Z" stroke="#18324D" stroke-width="1.2" fill="#18324D" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="500" cy="237" r="8" fill="#18324D" stroke="none" stroke-width="1.5"/>
+<path d="M488 266 V258 Q488 249 500 249 Q512 249 512 258 V266 Z" stroke="#18324D" stroke-width="1.2" fill="#18324D" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="480" cy="230" r="8" fill="#18324D" stroke="none" stroke-width="1.5"/>
+<path d="M468 259 V251 Q468 242 480 242 Q492 242 492 251 V259 Z" stroke="#18324D" stroke-width="1.2" fill="#18324D" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="528" y="240" font-family="Lato, sans-serif" font-size="33" font-weight="800" fill="#18324D" text-anchor="start">1,675</text>
+<text x="528" y="266" font-family="Lato, sans-serif" font-size="20" font-weight="700" fill="#18324D" text-anchor="start">Different patients</text>
+<path d="M204 300 L204 316" stroke="#247D80" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M199 309 L204 316 L209 309" stroke="#247D80" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="42" y="322" width="324" height="65" rx="9" fill="#F5F8FA" stroke="#CED9E0" stroke-width="1.5"/>
+<path d="M55 338 H92" stroke="#247D80" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="65" cy="338" r="4" fill="#FFFFFF" stroke="#247D80" stroke-width="1.7"/>
+<path d="M55 351 H92" stroke="#247D80" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="79" cy="351" r="4" fill="#FFFFFF" stroke="#247D80" stroke-width="1.7"/>
+<path d="M55 364 H92" stroke="#247D80" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="60" cy="364" r="4" fill="#FFFFFF" stroke="#247D80" stroke-width="1.7"/>
+<text x="108" y="347" font-family="Lato, sans-serif" font-size="22" font-weight="700" fill="#18324D" text-anchor="start">Scale scores</text>
+<text x="108" y="371" font-family="Lato, sans-serif" font-size="19" font-weight="400" fill="#46586A" text-anchor="start">on fitting set</text>
+<path d="M204 388 V402 H120 V413 M204 402 H288 V413" stroke="#247D80" stroke-width="2.2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M115 407 L120 414 L125 407" stroke="#247D80" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M283 407 L288 414 L293 407" stroke="#247D80" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="42" y="419" width="156" height="108" rx="9" fill="#EAF5F3" stroke="none" stroke-width="1.5"/>
+<rect x="210" y="419" width="156" height="108" rx="9" fill="#EAF5F3" stroke="none" stroke-width="1.5"/>
+<path d="M94 477 V437 M94 477 H146" stroke="#247D80" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M99 473 L141 441" stroke="#247D80" stroke-width="1.4" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 4"/>
+<path d="M99 474 C114 474 123 439 141 439" stroke="#247D80" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="120" y="509" font-family="Lato, sans-serif" font-size="21" font-weight="700" fill="#18324D" text-anchor="middle">Fit logistic</text>
+<circle cx="269" cy="449" r="8" fill="#247D80" stroke="none" stroke-width="1.5"/>
+<path d="M257 478 V470 Q257 461 269 461 Q281 461 281 470 V478 Z" stroke="#247D80" stroke-width="1.2" fill="#247D80" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="301" y="470" font-family="Lato, sans-serif" font-size="26" font-weight="700" fill="#247D80" text-anchor="middle">p</text>
+<text x="288" y="509" font-family="Lato, sans-serif" font-size="19" font-weight="700" fill="#18324D" text-anchor="middle">Fit prevalence</text>
+<path d="M120 529 V543 H204 M288 529 V543 H204" stroke="#247D80" stroke-width="2.1" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M204 543 L204 553" stroke="#247D80" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M199 546 L204 553 L209 546" stroke="#247D80" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="42" y="559" width="324" height="48" rx="8" fill="#EAF5F3" stroke="none" stroke-width="1.5"/>
+<rect x="59" y="580" width="19" height="15" rx="3" fill="none" stroke="#247D80" stroke-width="2"/>
+<path d="M63 580 V574 Q68.5 564 74 574 V580" stroke="#247D80" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="91" y="589" font-family="Lato, sans-serif" font-size="20" font-weight="700" fill="#247D80" text-anchor="start">Fitting parameters fixed</text>
+<path d="M600 300 L600 316" stroke="#18324D" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M595 309 L600 316 L605 309" stroke="#18324D" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="438" y="322" width="324" height="65" rx="9" fill="#F5F8FA" stroke="#CED9E0" stroke-width="1.5"/>
+<rect x="457" y="345" width="20" height="18" rx="3" fill="none" stroke="#18324D" stroke-width="2"/>
+<path d="M461 345 V338 Q467 328 473 338 V345" stroke="#18324D" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M484 354 L497 354" stroke="#18324D" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M490 349 L497 354 L490 359" stroke="#18324D" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="511" y="347" font-family="Lato, sans-serif" font-size="20" font-weight="700" fill="#18324D" text-anchor="start">Apply fitted parameters</text>
+<text x="511" y="371" font-family="Lato, sans-serif" font-size="19" font-weight="400" fill="#46586A" text-anchor="start">to evaluation scores</text>
+<path d="M600 391 L600 407" stroke="#18324D" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M595 400 L600 407 L605 400" stroke="#18324D" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="438" y="413" width="324" height="137" rx="9" fill="#EAF0F6" stroke="none" stroke-width="1.5"/>
+<text x="454" y="438" font-family="Lato, sans-serif" font-size="20" font-weight="800" fill="#18324D" text-anchor="start">Calibration assessment</text>
+<path d="M454 449 H746" stroke="#CED9E0" stroke-width="1.2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="456" y="460" width="31" height="39" rx="3" fill="none" stroke="#18324D" stroke-width="2"/>
+<path d="M463 472 l3 3 6 -7 M463 485 l3 3 6 -7 M475 473 h6 M475 486 h6" stroke="#18324D" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="503" y="476" font-family="Lato, sans-serif" font-size="21" font-weight="700" fill="#18324D" text-anchor="start">Brier / Brier skill</text>
+<path d="M456 538 V498 M456 538 H508" stroke="#18324D" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M458 525 H506" stroke="#18324D" stroke-width="0.9" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 4"/>
+<path d="M458 512 H506" stroke="#18324D" stroke-width="0.9" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 4"/>
+<path d="M469 536 V499" stroke="#18324D" stroke-width="0.9" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 4"/>
+<path d="M482 536 V499" stroke="#18324D" stroke-width="0.9" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 4"/>
+<path d="M495 536 V499" stroke="#18324D" stroke-width="0.9" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 4"/>
+<path d="M459 535 L504 500" stroke="#18324D" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4"/>
+<text x="519" y="531" font-family="Lato, sans-serif" font-size="20" font-weight="700" fill="#18324D" text-anchor="start">Reliability bin counts</text>
+<rect x="438" y="559" width="324" height="48" rx="8" fill="#F5F8FA" stroke="none" stroke-width="1.5"/>
+<text x="600" y="589" font-family="Lato, sans-serif" font-size="20" font-weight="700" fill="#46586A" text-anchor="middle">Calibration ≠ discrimination</text>
+<rect x="834" y="203" width="324" height="91" rx="9" fill="#F0EDF7" stroke="none" stroke-width="1.5"/>
+<circle cx="854" cy="238" r="6" fill="#66558E" stroke="none" stroke-width="1.5"/>
+<circle cx="877" cy="238" r="6" fill="#66558E" stroke="none" stroke-width="1.5"/>
+<circle cx="900" cy="238" r="6" fill="#66558E" stroke="none" stroke-width="1.5"/>
+<path d="M849 252 V258 H905 V252" stroke="#66558E" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="923" y="239" font-family="Lato, sans-serif" font-size="24" font-weight="800" fill="#66558E" text-anchor="start">Confidence</text>
+<text x="923" y="266" font-family="Lato, sans-serif" font-size="19" font-weight="700" fill="#18324D" text-anchor="start">on evaluation set</text>
+<path d="M996 300 L996 316" stroke="#66558E" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M991 309 L996 316 L1001 309" stroke="#66558E" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="834" y="322" width="324" height="65" rx="9" fill="#F5F8FA" stroke="#CED9E0" stroke-width="1.5"/>
+<path d="M853 337 H896 M853 352 H896 M853 367 H896" stroke="#66558E" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M875 331 V373" stroke="#66558E" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 3"/>
+<text x="910" y="347" font-family="Lato, sans-serif" font-size="19" font-weight="700" fill="#18324D" text-anchor="start">Retain equal-confidence</text>
+<text x="910" y="371" font-family="Lato, sans-serif" font-size="19" font-weight="400" fill="#46586A" text-anchor="start">ties at selection</text>
+<path d="M996 388 V401 H912 V413 M996 401 H1080 V413" stroke="#66558E" stroke-width="2.2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M907 407 L912 414 L917 407" stroke="#66558E" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1075 407 L1080 414 L1085 407" stroke="#66558E" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="834" y="419" width="156" height="78" rx="9" fill="#EAF5F3" stroke="none" stroke-width="1.5"/>
+<rect x="1002" y="419" width="156" height="78" rx="9" fill="#F0EDF7" stroke="none" stroke-width="1.5"/>
+<circle cx="912" cy="442" r="11" fill="#247D80" stroke="none" stroke-width="1.5"/>
+<path d="M906 442 l4 4 8 -9" stroke="#FFFFFF" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="912" y="479" font-family="Lato, sans-serif" font-size="22" font-weight="800" fill="#247D80" text-anchor="middle">Accept</text>
+<circle cx="1080" cy="442" r="11" fill="#66558E" stroke="none" stroke-width="1.5"/>
+<path d="M1077 437 V447 M1083 437 V447" stroke="#FFFFFF" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1080" y="479" font-family="Lato, sans-serif" font-size="22" font-weight="800" fill="#66558E" text-anchor="middle">Defer</text>
+<path d="M912 499 V512 H996 M1080 499 V512 H996" stroke="#66558E" stroke-width="2.1" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M996 512 L996 523" stroke="#66558E" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M991 516 L996 523 L1001 516" stroke="#66558E" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="834" y="529" width="324" height="78" rx="9" fill="#F0EDF7" stroke="none" stroke-width="1.5"/>
+<path d="M851 553 H875 M851 553 V542 M863 553 V537 M875 553 V532" stroke="#66558E" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="889" y="554" font-family="Lato, sans-serif" font-size="19" font-weight="700" fill="#18324D" text-anchor="start">Measure achieved coverage</text>
+<path d="M851 576 H875 M851 584 H869 M851 592 H872" stroke="#66558E" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="889" y="588" font-family="Lato, sans-serif" font-size="19" font-weight="700" fill="#18324D" text-anchor="start">Record class-conditional loss</text>
+<rect x="24" y="643" width="1152" height="57" rx="11" fill="#F5F8FA" stroke="#CED9E0" stroke-width="1.5"/>
+<rect x="43" y="667" width="19" height="14" rx="3" fill="none" stroke="#46586A" stroke-width="2"/>
+<path d="M47 667 V661 Q52.5 651 58 661 V667" stroke="#46586A" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="77" y="678" font-family="Lato, sans-serif" font-size="21" font-weight="800" fill="#18324D" text-anchor="start">Fixed ties</text>
+<text x="177" y="678" font-family="Lato, sans-serif" font-size="20" font-weight="400" fill="#46586A" text-anchor="start">Equal-confidence groups remain intact.</text>
+<path d="M654 655 V688" stroke="#CED9E0" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="675" y="678" font-family="Lato, sans-serif" font-size="21" font-weight="800" fill="#18324D" text-anchor="start">Refit is separate</text>
+<text x="840" y="678" font-family="Lato, sans-serif" font-size="19" font-weight="400" fill="#46586A" text-anchor="start">Icons are schematic.</text>
+</svg>

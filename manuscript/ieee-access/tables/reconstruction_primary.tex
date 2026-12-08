@@ -1,4 +1,5 @@
-\begin{table*}[!t]
+\end{multicols}
+\begin{narrativetable}
 \centering
 \caption{Official NIH test. AUROC / AP. P and N are patients with a positive or negative image; they can overlap.}
 \label{tab:primary}
@@ -15,24 +16,5 @@ Pleural Effusion & 772/2774 & 18.20 & 0.6967 / 0.3228 & 0.6934 / 0.3023 & 0.7887
 Macro mean & -- & -- & 0.6405 / 0.1421 & 0.6484 / 0.1371 & 0.7606 / 0.2343 & 0.7707 / 0.2445 & 0.3896 / 0.0676 & 0.7614 / 0.2349\\
 \bottomrule
 \end{tabular}
-\end{table*}
-
-\begin{table*}[!t]
-\centering
-\caption{Closest related-work capabilities and limits of the comparison.}
-\label{tab:comparison}
-\footnotesize
-\begin{tabular}{lp{.31\textwidth}p{.32\textwidth}}
-\toprule
-Framework & Verified overlap & Scope of this comparison\\
-\midrule
-TorchXRayVision & Cohort/model interfaces and domain shift & Reference and configuration identity\\
-CheXbench & Shared chest-radiograph evaluation tasks & Different task estimands\\
-MedPerf & Container and site benchmark provenance & Different execution model\\
-MEDFAIR & Subgroup tests on standard tasks & Different scientific endpoints\\
-SUDO & Evaluation under incomplete target labels & Different proxy estimand\\
-CheXlocalize & Expert spatial references & Localization versus prediction fidelity\\
-scikit-learn & AUROC and AP & Same-input numerical agreement\\
-\bottomrule
-\end{tabular}
-\end{table*}
+\end{narrativetable}
+\begin{multicols}{2}

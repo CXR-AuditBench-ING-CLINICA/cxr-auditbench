@@ -1,22 +1,55 @@
 \section{Question and related work}
 We ask whether an auditable multidimensional evaluation detects limitations of pretrained chest radiograph systems beyond a conventional discrimination comparison. Research on weak references, cross-site transport, contrastive systems, multiaxis benchmarks and saliency controls already motivates this question \cite{nih,zech,cohen,xrv,chexzero,medclip,cxrclip,chexbench,medperf,medfair,adebayo,saporta}. Our study tests the integration of configuration identity, cohort- and patient-key alignment, controlled experiments, uncertainty estimates and portable claim evidence. A comparative feature assessment addresses overlap with previous systems without asserting priority.
 
+Table~\ref{tab:comparison} locates the related work by the question each system can address.
+
+\input{tables/reconstruction_related}
+
+That comparison motivates separate controls for identity, scientific support and correct arithmetic. For example, agreement with a metric implementation establishes arithmetic on common inputs, while provenance controls establish whether the inputs belong to the intended model and cohort.
+
 \section{Methods}
+Figure~\ref{fig:brief-framework} shows the eligibility, measurement and release stages used to make the comparison auditable.
+
+\end{multicols}
+\begin{narrativefigure}
+\includegraphics[width=.91\textwidth]{figures/methodology/m1/M1_CXR_AuditBench.pdf}
+\caption{Audit architecture from admission through comparative estimation to independently verifiable aggregate evidence.}
+\label{fig:brief-framework}
+\end{narrativefigure}
+\begin{multicols}{2}
+
+The registry and admission record identify inputs before execution. Pinned adapters preserve identities for paired estimation. The verifier and Model Audit Cards expose digest-bound aggregate evidence, while raw observations and weights remain in private custody. Figure~\ref{fig:brief-routes} shows where the native model routes converge.
+
+\end{multicols}
+\begin{narrativefigure}
+\includegraphics[width=.93\textwidth]{figures/methodology/m2/M2_route_specific_architectures.pdf}
+\caption{Model-specific preprocessing and score construction before shared observation and reference alignment.}
+\label{fig:brief-routes}
+\end{narrativefigure}
+\begin{multicols}{2}
+
+Native scoring precedes the keyed join. Common evaluation uses the same observation identities, compatible targets and patient clusters. Differences across complete configurations therefore include acquisition and score semantics.
 The registry verifies cohort scope, model artifact, output mapping and scientific admission. Two XRV DenseNet121 variants take PNG8 input; CheXzero single and ten-member ensemble, MedCLIP and CXR-CLIP use deterministic Q95 JPEG derivatives and pinned score semantics. From 25,596 official NIH list entries, 25,530 eligible images in 2,792 patient groups were admitted after excluding 56 incompatible inputs and ten duplicates. The five common weak-label findings are atelectasis, cardiomegaly, consolidation, edema and pleural effusion. Hash joins verify sources and reference, and independently named patient partitions must be equivalent.
 
 The prespecified benchmark evaluates AUROC and average precision with image-equal weights. Secondary analyses use patient-equal weights and 1,500 patient-cluster draws; marginal intervals describe estimates and the historical 99.5\% paired families remain unchanged. The new fixed-fit probability analysis used 1,117 and 1,675 disjoint fitting and evaluation patients. Brier skill compares with fitting prevalence; selective balanced error was reported at achieved coverage. Matched AP/PA comparisons, a corner-marker intervention, calibrated fitting, archive-specific prompt contrasts and box translation/reset experiments preserve independent scientific scopes. Statistical simulations separate interval yield, conditional coverage and unconditional success. Fault and clean-control outcomes are archived separately. Fresh image-to-score replay preserves the exact tolerance and operational conditions.
 
 \section{Results}
-Table~\ref{tab:primary} presents all six configurations rather than a pooled ranking. CheXzero ensemble attained macro AUROC/AP of 0.771/0.245 and its single checkpoint 0.761/0.234. At the other end of this particular comparison, MedCLIP attained 0.390/0.068. A MedCLIP prompt change increased cardiomegaly AUROC by 0.072 on archive003 (99\% interval 0.029 to 0.130), without establishing a general repair. Figure~\ref{fig:brief-weights} shows the all-six weighting sensitivity. The XRV paired macro AUROC difference changed from \(-0.0079\) to \(-0.0254\) under patient weighting, with direction reversal for consolidation. Expert-reference panels were selected from NIH, and reference changes alter measured support. Independent software replicated the 40 frozen label-level discrimination metrics to maximum absolute difference \(1.11\times10^{-16}\) \cite{sklearn}.
+Table~\ref{tab:primary} presents weak-reference AUROC and AP by finding on the common 25,530-image frame. Read AP in light of the displayed prevalence, and compare scores only within the declared endpoints.
+
+\input{tables/reconstruction_primary}
+
+CheXzero ensemble attained macro AUROC/AP of 0.771/0.245 and its single checkpoint 0.761/0.234. At the other end of this particular comparison, MedCLIP attained 0.390/0.068. A MedCLIP prompt change increased cardiomegaly AUROC by 0.072 on archive003 (99\% interval 0.029 to 0.130), without establishing a general repair. The primary table gives each image the same weight. Figure~\ref{fig:brief-weights} asks how those estimates move when patients with multiple eligible images no longer receive greater total weight.
+
+\end{multicols}
+\begin{narrativefigure}
+\centering\includegraphics[width=.92\textwidth]{figures/R05_estimands.pdf}
+\caption{Weighting sensitivity of macro AUROC and AP across six configurations.}
+\label{fig:brief-weights}
+\end{narrativefigure}
+\begin{multicols}{2}
+
+The slopes differ across models and metrics. These are descriptive changes of estimand, distinct from the prespecified paired contrasts. The XRV paired macro AUROC difference changed from \(-0.0079\) to \(-0.0254\) under patient weighting, with direction reversal for consolidation. Expert-reference panels were selected from NIH, and reference changes alter measured support. Independent software replicated the 40 frozen label-level discrimination metrics to maximum absolute difference \(1.11\times10^{-16}\) \cite{sklearn}.
 
 The matched projection experiment produced 4,223 AP/PA pairs in 959 patients. Observed average edema scores in one XRV variant differed by \(+0.251\) (99.5\% interval 0.234 to 0.269). The comparison is observational within NIH. Among 49 unique patients in the expanded box study, mass enrichment relative to translated boxes did not imply classifier-specific enrichment for pleural effusion, whose reset contrasts spanned zero. Weak-reference edema Brier skill was \(0.0610\) (95\% interval 0.0473 to 0.0731) for the CheXzero ensemble and \(0.000626\) (\(-0.000541\) to \(0.001831\)) for MedCLIP under the fixed-fit design. The earlier XRV refit study widened selected Brier skill intervals, addressing a distinct uncertainty component.
 
 All 20 historical paired interval interpretations stayed stable against two independent 20,000-draw streams. Under the simulated 0.5 percent prevalence scenario, 61 of 1,000 cohorts returned an interval and 50 covered the target. The revised integrity harness detected 12 of 12 injected faults and accepted two clean controls. A separate synthetic calculation showed \(+0.25\) spurious positional contrast and zero after a keyed join. The runtime-specific replay first exceeded \(10^{-5}\), then reproduced all ten members in 128 images under the historical numerical configuration. Three matched nine/ten profile repetitions do not establish a stable latency advantage. The supplement provides expanded figures, design-specific supports and the provenance inventory.
-
-\input{tables/reconstruction_primary}
-\begin{figure*}[!t]
-\centering\includegraphics[width=.92\textwidth]{figures/R05_estimands.pdf}
-\caption{Weighting sensitivity of macro AUROC and AP across six configurations.}
-\label{fig:brief-weights}
-\end{figure*}
-\FloatBarrier

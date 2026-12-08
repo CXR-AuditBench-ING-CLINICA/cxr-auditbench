@@ -1,0 +1,351 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="7.16in" height="4.09711in" viewBox="0 0 1800 1030" font-family="DejaVu Sans, Arial, sans-serif">
+<title>Route-specific architectures and common evaluation</title><desc>Two acquisition formats feed supervised and vision-language systems, followed by route-specific scoring and shared keyed evaluation.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#516371"/></marker></defs>
+<rect x="0" y="0" width="1800" height="1030" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.6"/>
+<circle cx="45" cy="37" r="15" fill="#17354B" stroke="none" stroke-width="1"/>
+<text x="45" y="45" font-size="22" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+<text x="70" y="46" font-size="23" font-weight="700" fill="#17354B" text-anchor="start">Acquisition route</text>
+<circle cx="350" cy="37" r="15" fill="#17354B" stroke="none" stroke-width="1"/>
+<text x="350" y="45" font-size="22" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+<text x="375" y="46" font-size="23" font-weight="700" fill="#17354B" text-anchor="start">Model configurations</text>
+<circle cx="955" cy="37" r="15" fill="#17354B" stroke="none" stroke-width="1"/>
+<text x="955" y="45" font-size="22" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+<text x="980" y="46" font-size="23" font-weight="700" fill="#17354B" text-anchor="start">Input-to-score pathway</text>
+<circle cx="1465" cy="37" r="15" fill="#17354B" stroke="none" stroke-width="1"/>
+<text x="1465" y="45" font-size="22" font-weight="700" fill="#FFFFFF" text-anchor="middle">4</text>
+<text x="1490" y="46" font-size="23" font-weight="700" fill="#17354B" text-anchor="start">Common evaluation</text>
+<path d="M 30 65 H 1770" fill="none" stroke="#A9B9C3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="316" y="85" width="1084" height="257" rx="16" fill="#EAF4F3" stroke="none" stroke-width="1.6"/>
+<rect x="316" y="360" width="1084" height="532" rx="16" fill="#F1EFF6" stroke="none" stroke-width="1.6"/>
+<text x="337" y="119" font-size="25" font-weight="700" fill="#286E73" text-anchor="start">SUPERVISED IMAGE CLASSIFIERS</text>
+<text x="337" y="394" font-size="25" font-weight="700" fill="#675B8B" text-anchor="start">VISION–LANGUAGE MODELS</text>
+<rect x="30" y="136" width="244" height="180" rx="13" fill="#F4F7F8" stroke="#A9B9C3" stroke-width="1.6"/>
+<text x="48" y="171" font-size="32" font-weight="700" fill="#17354B" text-anchor="start">PNG8</text>
+<g transform="translate(48 185) scale(0.72 0.7166666666666667)">
+<rect x="0" y="0" width="100" height="120" rx="7" fill="#263B49" stroke="none" stroke-width="1.6"/>
+<path d="M 50 10 L 50 104" fill="none" stroke="#C4D0D5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 47 20 C 24 12 10 32 12 68 C 12 85 21 102 43 105 Z" fill="#536B79" stroke="#AABAC2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 53 20 C 76 12 90 32 88 68 C 88 85 79 102 57 105 Z" fill="#536B79" stroke="#AABAC2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 48 24 Q 23 13 13 34" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 52 24 Q 77 13 87 34" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 48 37 Q 23 26 13 47" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 52 37 Q 77 26 87 47" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 48 50 Q 23 39 13 60" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 52 50 Q 77 39 87 60" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 48 63 Q 23 52 13 73" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 52 63 Q 77 52 87 73" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 48 76 Q 23 65 13 86" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 52 76 Q 77 65 87 86" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 48 89 Q 23 78 13 99" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 52 89 Q 77 78 87 99" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 15 22 Q 29 9 47 20 M 85 22 Q 71 9 53 20" fill="none" stroke="#D1DBDE" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 49 61 C 36 73 39 89 52 101 C 70 98 75 79 66 69 Z" fill="#A1B1B9" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 13 101 Q 29 91 45 105 M 55 105 Q 74 91 87 101" fill="none" stroke="#D1DBDE" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="132" y="210" font-size="24" font-weight="550" fill="#172E3F" text-anchor="start">Native</text>
+<text x="132" y="239" font-size="24" font-weight="550" fill="#172E3F" text-anchor="start">grayscale</text>
+<text x="48" y="297" font-size="24" font-weight="500" fill="#516371" text-anchor="start">Crop / resize</text>
+<rect x="30" y="520" width="244" height="207" rx="13" fill="#F4F7F8" stroke="#A9B9C3" stroke-width="1.6"/>
+<text x="48" y="556" font-size="30" font-weight="700" fill="#17354B" text-anchor="start">Q95 JPEG</text>
+<g transform="translate(48 570) scale(0.72 0.7166666666666667)">
+<rect x="0" y="0" width="100" height="120" rx="7" fill="#263B49" stroke="none" stroke-width="1.6"/>
+<path d="M 50 10 L 50 104" fill="none" stroke="#C4D0D5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 47 20 C 24 12 10 32 12 68 C 12 85 21 102 43 105 Z" fill="#536B79" stroke="#AABAC2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 53 20 C 76 12 90 32 88 68 C 88 85 79 102 57 105 Z" fill="#536B79" stroke="#AABAC2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 48 24 Q 23 13 13 34" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 52 24 Q 77 13 87 34" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 48 37 Q 23 26 13 47" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 52 37 Q 77 26 87 47" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 48 50 Q 23 39 13 60" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 52 50 Q 77 39 87 60" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 48 63 Q 23 52 13 73" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 52 63 Q 77 52 87 73" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 48 76 Q 23 65 13 86" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 52 76 Q 77 65 87 86" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 48 89 Q 23 78 13 99" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 52 89 Q 77 78 87 99" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 15 22 Q 29 9 47 20 M 85 22 Q 71 9 53 20" fill="none" stroke="#D1DBDE" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 49 61 C 36 73 39 89 52 101 C 70 98 75 79 66 69 Z" fill="#A1B1B9" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 13 101 Q 29 91 45 105 M 55 105 Q 74 91 87 101" fill="none" stroke="#D1DBDE" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="132" y="592" font-size="24" font-weight="550" fill="#172E3F" text-anchor="start">Pinned</text>
+<text x="132" y="622" font-size="24" font-weight="550" fill="#172E3F" text-anchor="start">derivative</text>
+<text x="48" y="692" font-size="23" font-weight="500" fill="#516371" text-anchor="start">Model transforms</text>
+<path d="M 152 316 V 375" fill="none" stroke="#516371" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6"/>
+<text x="152" y="409" font-size="23" font-weight="500" fill="#516371" text-anchor="middle">Encoded</text>
+<text x="152" y="438" font-size="23" font-weight="500" fill="#516371" text-anchor="middle">derivative</text>
+<path d="M 152 455 V 516" fill="none" stroke="#516371" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)" stroke-dasharray="6 6"/>
+<path d="M 274 226 H 334" fill="none" stroke="#516371" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 274 623 H 296 V 493 H 334" fill="none" stroke="#516371" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 296 623 V 657 H 334" fill="none" stroke="#516371" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 296 657 V 810 H 334" fill="none" stroke="#516371" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<circle cx="296" cy="623" r="4.5" fill="#516371" stroke="none" stroke-width="1"/>
+<circle cx="296" cy="657" r="4.5" fill="#516371" stroke="none" stroke-width="1"/>
+<rect x="337" y="136" width="542" height="184" rx="12" fill="#FFFFFF" stroke="#B8D2D1" stroke-width="1.6"/>
+<rect x="365" y="184.0" width="24" height="68" rx="3" fill="#D7E9E8" stroke="#286E73" stroke-width="1.6"/>
+<rect x="362" y="187.0" width="24" height="68" rx="3" fill="#D7E9E8" stroke="#286E73" stroke-width="1.6"/>
+<rect x="359" y="190.0" width="24" height="68" rx="3" fill="#D7E9E8" stroke="#286E73" stroke-width="1.6"/>
+<path d="M 389 224 h 5" fill="none" stroke="#286E73" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="393" y="192.0" width="23" height="52" rx="3" fill="#D7E9E8" stroke="#286E73" stroke-width="1.6"/>
+<rect x="390" y="195.0" width="23" height="52" rx="3" fill="#D7E9E8" stroke="#286E73" stroke-width="1.6"/>
+<rect x="387" y="198.0" width="23" height="52" rx="3" fill="#D7E9E8" stroke="#286E73" stroke-width="1.6"/>
+<path d="M 416 224 h 5" fill="none" stroke="#286E73" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="421" y="199.0" width="22" height="38" rx="3" fill="#D7E9E8" stroke="#286E73" stroke-width="1.6"/>
+<rect x="418" y="202.0" width="22" height="38" rx="3" fill="#D7E9E8" stroke="#286E73" stroke-width="1.6"/>
+<rect x="415" y="205.0" width="22" height="38" rx="3" fill="#D7E9E8" stroke="#286E73" stroke-width="1.6"/>
+<text x="467" y="179" font-size="32" font-weight="700" fill="#17354B" text-anchor="start">DenseNet121</text>
+<text x="467" y="222" font-size="27" font-weight="550" fill="#172E3F" text-anchor="start">XRV MIMIC CheXpert</text>
+<text x="467" y="259" font-size="27" font-weight="550" fill="#172E3F" text-anchor="start">XRV MIMIC NegBio</text>
+<text x="467" y="295" font-size="23" font-weight="400" fill="#516371" text-anchor="start">Image-only classification</text>
+<rect x="935" y="136" width="446" height="184" rx="12" fill="#FFFFFF" stroke="#B8D2D1" stroke-width="1.6"/>
+<rect x="956" y="164" width="7" height="32" rx="2" fill="none" stroke="#286E73" stroke-width="1.8"/>
+<rect x="968" y="164" width="7" height="32" rx="2" fill="none" stroke="#286E73" stroke-width="1.8"/>
+<rect x="980" y="164" width="7" height="32" rx="2" fill="none" stroke="#286E73" stroke-width="1.8"/>
+<text x="1007" y="189" font-size="30" font-weight="700" fill="#286E73" text-anchor="start">Native output</text>
+<path d="M 970 211 V 231" fill="none" stroke="#516371" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="955" y="259" font-size="26" font-weight="500" fill="#172E3F" text-anchor="start">Finding score mapped to</text>
+<text x="955" y="291" font-size="26" font-weight="500" fill="#172E3F" text-anchor="start">compatible NIH label</text>
+<path d="M 879 226 H 932" fill="none" stroke="#516371" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="337" y="412" width="542" height="164" rx="12" fill="#FFFFFF" stroke="#CBC5DB" stroke-width="1.6"/>
+<g transform="translate(355 451.0) scale(0.34 0.3416666666666667)">
+<rect x="0" y="0" width="100" height="120" rx="7" fill="#263B49" stroke="none" stroke-width="1.6"/>
+<path d="M 50 10 L 50 104" fill="none" stroke="#C4D0D5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 47 20 C 24 12 10 32 12 68 C 12 85 21 102 43 105 Z" fill="#536B79" stroke="#AABAC2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 53 20 C 76 12 90 32 88 68 C 88 85 79 102 57 105 Z" fill="#536B79" stroke="#AABAC2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 48 24 Q 23 13 13 34" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 52 24 Q 77 13 87 34" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 48 37 Q 23 26 13 47" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 52 37 Q 77 26 87 47" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 48 50 Q 23 39 13 60" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 52 50 Q 77 39 87 60" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 48 63 Q 23 52 13 73" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 52 63 Q 77 52 87 73" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 48 76 Q 23 65 13 86" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 52 76 Q 77 65 87 86" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 48 89 Q 23 78 13 99" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 52 89 Q 77 78 87 99" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 15 22 Q 29 9 47 20 M 85 22 Q 71 9 53 20" fill="none" stroke="#D1DBDE" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 49 61 C 36 73 39 89 52 101 C 70 98 75 79 66 69 Z" fill="#A1B1B9" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 13 101 Q 29 91 45 105 M 55 105 Q 74 91 87 101" fill="none" stroke="#D1DBDE" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="355" y="506.0" width="34" height="33" rx="4" fill="#FFFFFF" stroke="#675B8B" stroke-width="1.8"/>
+<path d="M 362 515.0 h 20" fill="none" stroke="#675B8B" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 362 522.0 h 16" fill="none" stroke="#675B8B" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 362 529.0 h 12" fill="none" stroke="#675B8B" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 393 470.0 h 12" fill="none" stroke="#286E73" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="406" y="453.0" width="60" height="35" rx="5" fill="#EAF4F3" stroke="#286E73" stroke-width="1.7"/>
+<rect x="414" y="461.0" width="9" height="19" rx="2" fill="#286E73" stroke="none" stroke-width="1.6"/>
+<rect x="429" y="461.0" width="9" height="19" rx="2" fill="#286E73" stroke="none" stroke-width="1.6"/>
+<rect x="444" y="461.0" width="9" height="19" rx="2" fill="#286E73" stroke="none" stroke-width="1.6"/>
+<path d="M 468 470.0 h 13" fill="none" stroke="#286E73" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="484" y="462.0" width="5" height="17" rx="1" fill="#286E73" stroke="none" stroke-width="1.6"/>
+<rect x="491" y="462.0" width="5" height="17" rx="1" fill="#286E73" stroke="none" stroke-width="1.6"/>
+<rect x="498" y="462.0" width="5" height="17" rx="1" fill="#286E73" stroke="none" stroke-width="1.6"/>
+<path d="M 393 523.0 h 12" fill="none" stroke="#675B8B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="406" y="506.0" width="60" height="35" rx="5" fill="#F1EFF6" stroke="#675B8B" stroke-width="1.7"/>
+<rect x="414" y="514.0" width="9" height="19" rx="2" fill="#675B8B" stroke="none" stroke-width="1.6"/>
+<rect x="429" y="514.0" width="9" height="19" rx="2" fill="#675B8B" stroke="none" stroke-width="1.6"/>
+<rect x="444" y="514.0" width="9" height="19" rx="2" fill="#675B8B" stroke="none" stroke-width="1.6"/>
+<path d="M 468 523.0 h 13" fill="none" stroke="#675B8B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="484" y="515.0" width="5" height="17" rx="1" fill="#675B8B" stroke="none" stroke-width="1.6"/>
+<rect x="491" y="515.0" width="5" height="17" rx="1" fill="#675B8B" stroke="none" stroke-width="1.6"/>
+<rect x="498" y="515.0" width="5" height="17" rx="1" fill="#675B8B" stroke="none" stroke-width="1.6"/>
+<path d="M 507 470.0 h 6 v 53 h -6" fill="none" stroke="#516371" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="535" y="451" font-size="30" font-weight="700" fill="#17354B" text-anchor="start">CheXzero 1 / 10</text>
+<text x="535" y="487" font-size="23" font-weight="500" fill="#172E3F" text-anchor="start">Pinned CLIP image encoder</text>
+<text x="535" y="516" font-size="23" font-weight="500" fill="#172E3F" text-anchor="start">+ text transformer</text>
+<text x="535" y="547" font-size="23" font-weight="400" fill="#516371" text-anchor="start">BPE tokenization</text>
+<rect x="935" y="412" width="446" height="164" rx="12" fill="#FFFFFF" stroke="#CBC5DB" stroke-width="1.6"/>
+<rect x="956" y="428" width="7" height="32" rx="2" fill="none" stroke="#675B8B" stroke-width="1.8"/>
+<rect x="968" y="428" width="7" height="32" rx="2" fill="none" stroke="#675B8B" stroke-width="1.8"/>
+<rect x="980" y="428" width="7" height="32" rx="2" fill="none" stroke="#675B8B" stroke-width="1.8"/>
+<text x="1007" y="452" font-size="28" font-weight="700" fill="#675B8B" text-anchor="start">Prompt contrast</text>
+<text x="955" y="489" font-size="25" font-weight="500" fill="#172E3F" text-anchor="start">Positive vs. negative text</text>
+<text x="955" y="522" font-size="25" font-weight="500" fill="#172E3F" text-anchor="start">Per-member cosine softmax</text>
+<text x="955" y="554" font-size="25" font-weight="500" fill="#172E3F" text-anchor="start">Arithmetic mean after scoring</text>
+<path d="M 879 494.0 H 932" fill="none" stroke="#516371" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="337" y="592" width="542" height="137" rx="12" fill="#FFFFFF" stroke="#CBC5DB" stroke-width="1.6"/>
+<g transform="translate(355 617.5) scale(0.34 0.3416666666666667)">
+<rect x="0" y="0" width="100" height="120" rx="7" fill="#263B49" stroke="none" stroke-width="1.6"/>
+<path d="M 50 10 L 50 104" fill="none" stroke="#C4D0D5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 47 20 C 24 12 10 32 12 68 C 12 85 21 102 43 105 Z" fill="#536B79" stroke="#AABAC2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 53 20 C 76 12 90 32 88 68 C 88 85 79 102 57 105 Z" fill="#536B79" stroke="#AABAC2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 48 24 Q 23 13 13 34" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 52 24 Q 77 13 87 34" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 48 37 Q 23 26 13 47" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 52 37 Q 77 26 87 47" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 48 50 Q 23 39 13 60" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 52 50 Q 77 39 87 60" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 48 63 Q 23 52 13 73" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 52 63 Q 77 52 87 73" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 48 76 Q 23 65 13 86" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 52 76 Q 77 65 87 86" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 48 89 Q 23 78 13 99" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 52 89 Q 77 78 87 99" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 15 22 Q 29 9 47 20 M 85 22 Q 71 9 53 20" fill="none" stroke="#D1DBDE" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 49 61 C 36 73 39 89 52 101 C 70 98 75 79 66 69 Z" fill="#A1B1B9" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 13 101 Q 29 91 45 105 M 55 105 Q 74 91 87 101" fill="none" stroke="#D1DBDE" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="355" y="672.5" width="34" height="33" rx="4" fill="#FFFFFF" stroke="#675B8B" stroke-width="1.8"/>
+<path d="M 362 681.5 h 20" fill="none" stroke="#675B8B" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 362 688.5 h 16" fill="none" stroke="#675B8B" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 362 695.5 h 12" fill="none" stroke="#675B8B" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 393 636.5 h 12" fill="none" stroke="#286E73" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="406" y="619.5" width="60" height="35" rx="5" fill="#EAF4F3" stroke="#286E73" stroke-width="1.7"/>
+<rect x="414" y="627.5" width="9" height="19" rx="2" fill="#286E73" stroke="none" stroke-width="1.6"/>
+<rect x="429" y="627.5" width="9" height="19" rx="2" fill="#286E73" stroke="none" stroke-width="1.6"/>
+<rect x="444" y="627.5" width="9" height="19" rx="2" fill="#286E73" stroke="none" stroke-width="1.6"/>
+<path d="M 468 636.5 h 13" fill="none" stroke="#286E73" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="484" y="628.5" width="5" height="17" rx="1" fill="#286E73" stroke="none" stroke-width="1.6"/>
+<rect x="491" y="628.5" width="5" height="17" rx="1" fill="#286E73" stroke="none" stroke-width="1.6"/>
+<rect x="498" y="628.5" width="5" height="17" rx="1" fill="#286E73" stroke="none" stroke-width="1.6"/>
+<path d="M 393 689.5 h 12" fill="none" stroke="#675B8B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="406" y="672.5" width="60" height="35" rx="5" fill="#F1EFF6" stroke="#675B8B" stroke-width="1.7"/>
+<rect x="414" y="680.5" width="9" height="19" rx="2" fill="#675B8B" stroke="none" stroke-width="1.6"/>
+<rect x="429" y="680.5" width="9" height="19" rx="2" fill="#675B8B" stroke="none" stroke-width="1.6"/>
+<rect x="444" y="680.5" width="9" height="19" rx="2" fill="#675B8B" stroke="none" stroke-width="1.6"/>
+<path d="M 468 689.5 h 13" fill="none" stroke="#675B8B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="484" y="681.5" width="5" height="17" rx="1" fill="#675B8B" stroke="none" stroke-width="1.6"/>
+<rect x="491" y="681.5" width="5" height="17" rx="1" fill="#675B8B" stroke="none" stroke-width="1.6"/>
+<rect x="498" y="681.5" width="5" height="17" rx="1" fill="#675B8B" stroke="none" stroke-width="1.6"/>
+<path d="M 507 636.5 h 6 v 53 h -6" fill="none" stroke="#516371" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="535" y="631" font-size="30" font-weight="700" fill="#17354B" text-anchor="start">MedCLIP</text>
+<text x="535" y="669" font-size="25" font-weight="500" fill="#172E3F" text-anchor="start">ResNet50 + BERT</text>
+<text x="535" y="703" font-size="23" font-weight="400" fill="#516371" text-anchor="start">Image + text encoders</text>
+<rect x="935" y="592" width="446" height="137" rx="12" fill="#FFFFFF" stroke="#CBC5DB" stroke-width="1.6"/>
+<rect x="956" y="608" width="7" height="32" rx="2" fill="none" stroke="#675B8B" stroke-width="1.8"/>
+<rect x="968" y="608" width="7" height="32" rx="2" fill="none" stroke="#675B8B" stroke-width="1.8"/>
+<rect x="980" y="608" width="7" height="32" rx="2" fill="none" stroke="#675B8B" stroke-width="1.8"/>
+<text x="1007" y="632" font-size="28" font-weight="700" fill="#675B8B" text-anchor="start">Configured score</text>
+<text x="955" y="669" font-size="25" font-weight="500" fill="#172E3F" text-anchor="start">Raw similarity profile</text>
+<text x="955" y="703" font-size="23" font-weight="400" fill="#516371" text-anchor="start">Route-specific finding score</text>
+<path d="M 879 660.5 H 932" fill="none" stroke="#516371" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="337" y="745" width="542" height="137" rx="12" fill="#FFFFFF" stroke="#CBC5DB" stroke-width="1.6"/>
+<g transform="translate(355 770.5) scale(0.34 0.3416666666666667)">
+<rect x="0" y="0" width="100" height="120" rx="7" fill="#263B49" stroke="none" stroke-width="1.6"/>
+<path d="M 50 10 L 50 104" fill="none" stroke="#C4D0D5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 47 20 C 24 12 10 32 12 68 C 12 85 21 102 43 105 Z" fill="#536B79" stroke="#AABAC2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 53 20 C 76 12 90 32 88 68 C 88 85 79 102 57 105 Z" fill="#536B79" stroke="#AABAC2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 48 24 Q 23 13 13 34" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 52 24 Q 77 13 87 34" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 48 37 Q 23 26 13 47" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 52 37 Q 77 26 87 47" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 48 50 Q 23 39 13 60" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 52 50 Q 77 39 87 60" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 48 63 Q 23 52 13 73" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 52 63 Q 77 52 87 73" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 48 76 Q 23 65 13 86" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 52 76 Q 77 65 87 86" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 48 89 Q 23 78 13 99" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 52 89 Q 77 78 87 99" fill="none" stroke="#B4C2C9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 15 22 Q 29 9 47 20 M 85 22 Q 71 9 53 20" fill="none" stroke="#D1DBDE" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 49 61 C 36 73 39 89 52 101 C 70 98 75 79 66 69 Z" fill="#A1B1B9" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 13 101 Q 29 91 45 105 M 55 105 Q 74 91 87 101" fill="none" stroke="#D1DBDE" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="355" y="825.5" width="34" height="33" rx="4" fill="#FFFFFF" stroke="#675B8B" stroke-width="1.8"/>
+<path d="M 362 834.5 h 20" fill="none" stroke="#675B8B" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 362 841.5 h 16" fill="none" stroke="#675B8B" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 362 848.5 h 12" fill="none" stroke="#675B8B" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 393 789.5 h 12" fill="none" stroke="#286E73" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="406" y="772.5" width="60" height="35" rx="5" fill="#EAF4F3" stroke="#286E73" stroke-width="1.7"/>
+<rect x="414" y="780.5" width="9" height="19" rx="2" fill="#286E73" stroke="none" stroke-width="1.6"/>
+<rect x="429" y="780.5" width="9" height="19" rx="2" fill="#286E73" stroke="none" stroke-width="1.6"/>
+<rect x="444" y="780.5" width="9" height="19" rx="2" fill="#286E73" stroke="none" stroke-width="1.6"/>
+<path d="M 468 789.5 h 13" fill="none" stroke="#286E73" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="484" y="781.5" width="5" height="17" rx="1" fill="#286E73" stroke="none" stroke-width="1.6"/>
+<rect x="491" y="781.5" width="5" height="17" rx="1" fill="#286E73" stroke="none" stroke-width="1.6"/>
+<rect x="498" y="781.5" width="5" height="17" rx="1" fill="#286E73" stroke="none" stroke-width="1.6"/>
+<path d="M 393 842.5 h 12" fill="none" stroke="#675B8B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="406" y="825.5" width="60" height="35" rx="5" fill="#F1EFF6" stroke="#675B8B" stroke-width="1.7"/>
+<rect x="414" y="833.5" width="9" height="19" rx="2" fill="#675B8B" stroke="none" stroke-width="1.6"/>
+<rect x="429" y="833.5" width="9" height="19" rx="2" fill="#675B8B" stroke="none" stroke-width="1.6"/>
+<rect x="444" y="833.5" width="9" height="19" rx="2" fill="#675B8B" stroke="none" stroke-width="1.6"/>
+<path d="M 468 842.5 h 13" fill="none" stroke="#675B8B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="484" y="834.5" width="5" height="17" rx="1" fill="#675B8B" stroke="none" stroke-width="1.6"/>
+<rect x="491" y="834.5" width="5" height="17" rx="1" fill="#675B8B" stroke="none" stroke-width="1.6"/>
+<rect x="498" y="834.5" width="5" height="17" rx="1" fill="#675B8B" stroke="none" stroke-width="1.6"/>
+<path d="M 507 789.5 h 6 v 53 h -6" fill="none" stroke="#516371" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="535" y="784" font-size="30" font-weight="700" fill="#17354B" text-anchor="start">CXR-CLIP</text>
+<text x="535" y="822" font-size="25" font-weight="500" fill="#172E3F" text-anchor="start">ResNet50 + clinical-BERT</text>
+<text x="535" y="856" font-size="23" font-weight="400" fill="#516371" text-anchor="start">Image + text encoders</text>
+<rect x="935" y="745" width="446" height="137" rx="12" fill="#FFFFFF" stroke="#CBC5DB" stroke-width="1.6"/>
+<rect x="956" y="761" width="7" height="32" rx="2" fill="none" stroke="#675B8B" stroke-width="1.8"/>
+<rect x="968" y="761" width="7" height="32" rx="2" fill="none" stroke="#675B8B" stroke-width="1.8"/>
+<rect x="980" y="761" width="7" height="32" rx="2" fill="none" stroke="#675B8B" stroke-width="1.8"/>
+<text x="1007" y="785" font-size="28" font-weight="700" fill="#675B8B" text-anchor="start">Configured score</text>
+<text x="955" y="822" font-size="25" font-weight="500" fill="#172E3F" text-anchor="start">Binary contrast</text>
+<text x="955" y="856" font-size="23" font-weight="400" fill="#516371" text-anchor="start">Route-specific finding score</text>
+<path d="M 879 813.5 H 932" fill="none" stroke="#516371" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 1381 228 H 1417" fill="none" stroke="#516371" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1381 494 H 1417" fill="none" stroke="#516371" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1381 660.5 H 1417" fill="none" stroke="#516371" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1381 813.5 H 1417" fill="none" stroke="#516371" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1417 228 V 813.5" fill="none" stroke="#516371" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1417" cy="228" r="4.6" fill="#516371" stroke="none" stroke-width="1"/>
+<circle cx="1417" cy="494" r="4.6" fill="#516371" stroke="none" stroke-width="1"/>
+<circle cx="1417" cy="660.5" r="4.6" fill="#516371" stroke="none" stroke-width="1"/>
+<circle cx="1417" cy="813.5" r="4.6" fill="#516371" stroke="none" stroke-width="1"/>
+<path d="M 1417 291 H 1447" fill="none" stroke="#516371" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="1450" y="85" width="320" height="807" rx="15" fill="#F4F7F8" stroke="#B6C4CC" stroke-width="1.6"/>
+<rect x="1467" y="103" width="286" height="110" rx="10" fill="#17354B" stroke="none" stroke-width="1.6"/>
+<text x="1485" y="137" font-size="23" font-weight="700" fill="#FFFFFF" text-anchor="start">Shared benchmark</text>
+<text x="1485" y="171" font-size="24" font-weight="500" fill="#FFFFFF" text-anchor="start">Same source frame</text>
+<text x="1485" y="199" font-size="22" font-weight="400" fill="#D5E3EA" text-anchor="start">Across all routes</text>
+<text x="1476" y="254" font-size="26" font-weight="700" fill="#17354B" text-anchor="start">Score alignment</text>
+<rect x="1478" y="269" width="16" height="11" rx="2" fill="#FFFFFF" stroke="#286E73" stroke-width="1.5"/>
+<rect x="1500" y="269" width="16" height="11" rx="2" fill="#FFFFFF" stroke="#675B8B" stroke-width="1.5"/>
+<path d="M 1522 275 h 17" fill="none" stroke="#516371" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1544" y="269" width="16" height="11" rx="2" fill="#FFFFFF" stroke="#17354B" stroke-width="1.5"/>
+<rect x="1478" y="284" width="16" height="11" rx="2" fill="#FFFFFF" stroke="#286E73" stroke-width="1.5"/>
+<rect x="1500" y="284" width="16" height="11" rx="2" fill="#FFFFFF" stroke="#675B8B" stroke-width="1.5"/>
+<path d="M 1522 290 h 17" fill="none" stroke="#516371" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1544" y="284" width="16" height="11" rx="2" fill="#FFFFFF" stroke="#17354B" stroke-width="1.5"/>
+<rect x="1478" y="299" width="16" height="11" rx="2" fill="#FFFFFF" stroke="#286E73" stroke-width="1.5"/>
+<rect x="1500" y="299" width="16" height="11" rx="2" fill="#FFFFFF" stroke="#675B8B" stroke-width="1.5"/>
+<path d="M 1522 305 h 17" fill="none" stroke="#516371" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1544" y="299" width="16" height="11" rx="2" fill="#FFFFFF" stroke="#17354B" stroke-width="1.5"/>
+<text x="1572" y="287" font-size="22" font-weight="500" fill="#172E3F" text-anchor="start">Finding-level</text>
+<text x="1572" y="311" font-size="22" font-weight="500" fill="#172E3F" text-anchor="start">scores</text>
+<path d="M 1476 333 H 1744" fill="none" stroke="#A9B9C3" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1476" y="370" font-size="28" font-weight="700" fill="#17354B" text-anchor="start">Five findings</text>
+<text x="1476" y="401" font-size="23" font-weight="400" fill="#516371" text-anchor="start">Shared references</text>
+<rect x="1476" y="417" width="268" height="34" rx="5" fill="#FFFFFF" stroke="#D5DFE3" stroke-width="1"/>
+<circle cx="1492" cy="434" r="4.5" fill="#286E73" stroke="none" stroke-width="1"/>
+<text x="1507" y="442" font-size="24" font-weight="500" fill="#172E3F" text-anchor="start">Atelectasis</text>
+<rect x="1476" y="459" width="268" height="34" rx="5" fill="#FFFFFF" stroke="#D5DFE3" stroke-width="1"/>
+<circle cx="1492" cy="476" r="4.5" fill="#286E73" stroke="none" stroke-width="1"/>
+<text x="1507" y="484" font-size="24" font-weight="500" fill="#172E3F" text-anchor="start">Cardiomegaly</text>
+<rect x="1476" y="501" width="268" height="34" rx="5" fill="#FFFFFF" stroke="#D5DFE3" stroke-width="1"/>
+<circle cx="1492" cy="518" r="4.5" fill="#286E73" stroke="none" stroke-width="1"/>
+<text x="1507" y="526" font-size="24" font-weight="500" fill="#172E3F" text-anchor="start">Consolidation</text>
+<rect x="1476" y="543" width="268" height="34" rx="5" fill="#FFFFFF" stroke="#D5DFE3" stroke-width="1"/>
+<circle cx="1492" cy="560" r="4.5" fill="#286E73" stroke="none" stroke-width="1"/>
+<text x="1507" y="568" font-size="24" font-weight="500" fill="#172E3F" text-anchor="start">Edema</text>
+<rect x="1476" y="585" width="268" height="34" rx="5" fill="#FFFFFF" stroke="#D5DFE3" stroke-width="1"/>
+<circle cx="1492" cy="602" r="4.5" fill="#286E73" stroke="none" stroke-width="1"/>
+<text x="1507" y="610" font-size="24" font-weight="500" fill="#172E3F" text-anchor="start">Pleural Effusion</text>
+<path d="M 1476 632 H 1744" fill="none" stroke="#A9B9C3" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1476" y="671" font-size="26" font-weight="700" fill="#17354B" text-anchor="start">Identity preserved</text>
+<rect x="1477" y="690" width="43" height="10" rx="2" fill="#D7E5E8" stroke="none" stroke-width="1.6"/>
+<rect x="1481" y="692" width="8" height="6" rx="1" fill="#286E73" stroke="none" stroke-width="1.6"/>
+<rect x="1477" y="703" width="43" height="10" rx="2" fill="#D7E5E8" stroke="none" stroke-width="1.6"/>
+<rect x="1481" y="705" width="8" height="6" rx="1" fill="#286E73" stroke="none" stroke-width="1.6"/>
+<rect x="1477" y="716" width="43" height="10" rx="2" fill="#D7E5E8" stroke="none" stroke-width="1.6"/>
+<rect x="1481" y="718" width="8" height="6" rx="1" fill="#286E73" stroke="none" stroke-width="1.6"/>
+<text x="1531" y="706" font-size="23" font-weight="500" fill="#172E3F" text-anchor="start">Identical keyed</text>
+<text x="1531" y="733" font-size="23" font-weight="500" fill="#172E3F" text-anchor="start">observations</text>
+<circle cx="1486" cy="777" r="7" fill="#B6CFD1" stroke="#286E73" stroke-width="1.5"/>
+<circle cx="1508" cy="777" r="7" fill="#B6CFD1" stroke="#286E73" stroke-width="1.5"/>
+<circle cx="1497" cy="793" r="7" fill="#B6CFD1" stroke="#286E73" stroke-width="1.5"/>
+<path d="M 1486 777 L 1497 793 L 1508 777" fill="none" stroke="#286E73" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1531" y="783" font-size="23" font-weight="500" fill="#172E3F" text-anchor="start">Shared patient</text>
+<text x="1531" y="810" font-size="23" font-weight="500" fill="#172E3F" text-anchor="start">clusters</text>
+<rect x="30" y="910" width="1740" height="49" rx="8" fill="#E9EFF2" stroke="none" stroke-width="1.6"/>
+<text x="50" y="942" font-size="25" font-weight="700" fill="#17354B" text-anchor="start">Evaluation invariant</text>
+<path d="M 338 935 H 367" fill="none" stroke="#516371" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="385" y="942" font-size="25" font-weight="500" fill="#17354B" text-anchor="start">Same source frame  ·  Identical keyed observations  ·  Shared patient clusters</text>
+<circle cx="44" cy="993" r="11" fill="#FFFFFF" stroke="#516371" stroke-width="1.7"/>
+<text x="44" y="1000" font-size="18" font-weight="700" fill="#516371" text-anchor="middle">i</text>
+<text x="64" y="1001" font-size="23" font-weight="500" fill="#516371" text-anchor="start">Code availability does not imply checkpoint redistribution rights.</text>
+<text x="1770" y="1001" font-size="21" font-weight="400" fill="#516371" text-anchor="end">Radiographs and encoder glyphs are schematic.</text>
+</svg>

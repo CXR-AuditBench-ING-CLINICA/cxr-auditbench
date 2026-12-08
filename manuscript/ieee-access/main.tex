@@ -1,18 +1,38 @@
-\documentclass{ieeeaccess}
+\documentclass[onecolumn]{ieeeaccess}
 \usepackage{cite}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
-\usepackage{placeins}
+\usepackage{multicol}
+\usepackage{longtable}
+% Keep IEEE's page geometry, title, fonts and captions. The prose flows in
+% two columns between full-width, unbreakable exhibits in the same page stream.
+\setlength{\multicolsep}{6pt plus 2pt minus 2pt}
+\setlength{\premulticols}{0pt}
+\setlength{\postmulticols}{0pt}
+\makeatletter
+\newcommand{\narrativetitlebody}[1][]{#1}
+\newenvironment{narrativewide}[1]{%
+  \par\addvspace{4pt}\noindent\begin{minipage}{\textwidth}%
+  \centering\def\@captype{#1}%
+}{\end{minipage}\par\addvspace{4pt}}
+\makeatother
+\newenvironment{narrativefigure}{\begin{narrativewide}{figure}}{\end{narrativewide}}
+\newenvironment{narrativetable}{\begin{narrativewide}{table}}{\end{narrativewide}}
 \usepackage{url}
 \usepackage{textcomp}
 \newif\ifbrief
 \ifdefined\SubmissionCandidate\brieftrue\fi
 \newif\ifsupplement
-\ifdefined\SupplementaryMaterial\supplementtrue\fi
+\ifdefined\SupplementaryMaterial\supplementtrue
+  \setlength{\multicolsep}{5pt plus 2pt minus 2pt}
+  \raggedcolumns
+\fi
 \renewcommand{\thevol}{--}
 \renewcommand{\theyear}{DRAFT}
 \begin{document}
+\onecolumn
+\raggedbottom
 \history{Private research draft, December 2026.}
 \doi{}
 \ifsupplement
@@ -29,19 +49,25 @@ Discrimination alone cannot characterize the reproducibility, calibration, refer
 \begin{keywords}
 Chest radiography, medical artificial intelligence, benchmarking, provenance, uncertainty, calibration.
 \end{keywords}
+\begingroup
+\let\twocolumn\narrativetitlebody
 \maketitle
+\endgroup
+\begin{multicols}{2}
 \ifsupplement
 \input{sections/reconstruction-supplement}
 \else
 \ifbrief
 \input{sections/reconstruction-brief}
+\input{sections/reconstruction-brief-discussion}
 \else
 \input{sections/reconstruction-methods}
 \input{sections/reconstruction-results}
-\fi
 \input{sections/reconstruction-discussion}
+\fi
 \fi
 \bibliographystyle{IEEEtran}
 \bibliography{references}
 \EOD
+\end{multicols}
 \end{document}

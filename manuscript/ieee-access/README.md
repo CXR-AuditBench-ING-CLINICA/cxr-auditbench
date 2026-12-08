@@ -9,3 +9,12 @@ python build_manuscript.py path/to/IEEE_ACCESS_OFFICIAL_TEMPLATE.zip path/to/new
 ```
 
 The builder requires pdfLaTeX, BibTeX, and the packages declared in the class and main document. Install missing distribution packages through the distribution's package manager. It keeps intermediate logs under the build directory. To regenerate numerical tables and publication figures, run `python generate_tables.py <final-observatory> <previous-aggregate-companion> <this-directory>`. The data, code and article have distinct provenance. All external and clinical claims are limited to the admitted evidence.
+
+## Editorial reading order
+
+The three manuscript entry points use the official IEEE Access class and caption
+numbering. Prose is composed in two columns with multicol. Wide figures and
+tables stay in the page stream between their introduction and interpretation.
+Historical supplemental table series use longtable to continue across pages
+without manual breaks. The verified template archive and build command above
+apply to all three editions.
