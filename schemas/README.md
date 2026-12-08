@@ -1,3 +1,3 @@
 # Contratos de intercambio
 
-Los esquemas JSON de esta carpeta son borradores iniciales. Antes de usarlos en ejecuciones principales se deben revisar junto con los contratos de adaptadores, el protocolo de etiquetas y las políticas de privacidad. Al cambiar un esquema incompatible, incrementar su versión y conservar la anterior para interpretar resultados ya producidos.
+The JSON schemes in this folder are initial drafts. Before using them in main executions, they should be reviewed along with the adapters' contracts, the label protocol and privacy policies. By changing an incompatible scheme, increasing its version and keeping the previous one to interpret results already produced.

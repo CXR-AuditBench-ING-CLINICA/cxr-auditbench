@@ -1,22 +1,22 @@
-# Flujo para completar los registros
+# Flow to complete records
 
-## Modelos
+## Models
 
-Para cada checkpoint, completar **registry/models.yaml** a partir de publicación primaria, repositorio oficial, documentación de pesos y licencia. Guardar la versión exacta, SHA-256, commit de código, preprocesamiento y semántica de las salidas. Reconstruir las fuentes de entrenamiento, preentrenamiento, validación, selección y pruebas.
+For each checkpoint, complete ** registry/models.yaml** from primary publication, official repository, weight documentation and license. Save the exact version, SHA-256, code commit, preprocessing and semantics of the outputs. Rebuild the training, pretraining, validation, selection and testing sources.
 
-Un DOI de publicación no basta para identificar un checkpoint ni para resolver su linaje. Para modelos con varias configuraciones, crear un model_id por checkpoint.
+A publication DOI is not enough to identify a checkpoint or to solve its lineage. For models with various configurations, create a model_id per checkpoint.
 
 ## Datasets
 
-Para cada dataset y versión, documentar DOI, procedencia, periodo, vistas, particiones por paciente, acceso, ontología, construcción de la referencia y limitaciones. Las variables demográficas o de adquisición se incluyen solo si están disponibles y son adecuadas para el análisis prespecificado.
+For each dataset and version, document DOI, provenance, period, views, partitions per patient, access, ontology, construction of reference and limitations. Demographic or acquisition variables are included only if they are available and are suitable for prespecified analysis.
 
-## Mapa de etiquetas
+## Map of labels
 
-Para cada etiqueta candidata, registrar etiqueta nativa, etiqueta canónica, regla de correspondencia y fuente. Clasificarla como coincidencia semántica exacta, mapeo clínicamente aceptable, ambigua/no equivalente o excluida. Si no existe justificación, dejarla sin mapear.
+For each candidate label, register native label, canon label, correspondence rule and source. Classify it as an exact semantic coincidence, clinically acceptable mapping, ambigua/no equivalent or excluded. If there is no justification, leave it unmapped.
 
 ## Linaje
 
-Usar exactamente uno de estos estados por relación modelo-checkpoint-dataset:
+Use exactly one of these states by model-checkpoint@-@ dataset relationship:
 
 - TRAIN
 - PRETRAIN_DEVELOPMENT
@@ -24,8 +24,8 @@ Usar exactamente uno de estos estados por relación modelo-checkpoint-dataset:
 - EXTERNAL_ELIGIBLE
 - UNKNOWN
 
-Registrar la fuente y la nota de evidencia junto con el estado. EXTERNAL_ELIGIBLE requiere evidencia positiva de independencia para la pregunta y versión concretas; no es el estado por defecto de una fuente que simplemente no aparece en un artículo.
+Record the source and evidence note together with the state. EXTERNAL_ELIGIBLE requires positive evidence of independence for the specific question and version; it is not the default state of a source that simply does not appear in an article.
 
-## Bloqueo de ejecución
+## Execution block
 
-No iniciar una comparación confirmatoria si faltan versión, acceso, licencia, contrato de etiquetas o revisión de linaje. Los estudios exploratorios pueden planificarse aparte, pero deben etiquetarse como tales y conservar la incertidumbre.
+Do not start a confirmatory comparison if version, access, license, label contract or lineage review is missing. Exploratory studies may be planned separately, but should be labelled as such and remain uncertain.

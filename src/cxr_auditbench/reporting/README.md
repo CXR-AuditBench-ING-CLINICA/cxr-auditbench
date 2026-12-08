@@ -1,3 +1,3 @@
 # Reportes
 
-El generador de tarjetas consumirá únicamente objetos de evidencia validados. Cada dimensión conservará su estado, estimación, incertidumbre, soporte, regla y referencias de auditoría. No calculará una puntuación compuesta de seguridad.
+The card generator will only consume validated evidence objects. Each dimension will maintain its status, estimate, uncertainty, support, rule and audit references. It will not calculate a composite security score.

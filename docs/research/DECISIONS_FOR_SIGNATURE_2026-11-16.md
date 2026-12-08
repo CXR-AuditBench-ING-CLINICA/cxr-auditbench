@@ -1,35 +1,35 @@
-# Decisiones propuestas para firma del protocolo
+# Proposed decisions for signature of the protocol
 
-_Preparado a partir de la revisión del usuario — 16 de noviembre de 2026. Ninguna opción de esta tabla se considera firmada por aparecer aquí._
+_ Prepared from the user review - 16 November 2026. No option in this table is considered signed by appearing here. _
 
 ---
 
-## 🖊️ Decisiones que requieren tu firma
+## - Decisions that require your signature
 
-La revisión autoriza continuar las fases de preparación 1–4. La fase de ejecución necesita una aprobación posterior del protocolo congelado, identificada por commit o SHA-256. Las opciones siguientes son las recomendaciones que deben quedar firmadas antes de fijar el protocolo.
+The review allows to continue the 1 - 4 preparation phases. The implementation phase requires further approval of the frozen protocol, identified by either commit or SHA-256. The following options are the recommendations to be signed before the protocol is set.
 
-| Decisión | Propuesta para firma | Estado |
+| Decision | Proposal for signature | State |
 |---|---|---|
-| CheXzero primario | Usar el ensemble publicado de diez checkpoints. Mantener el checkpoint individual ya ejecutado solo como evidencia de ingeniería. Registrar los diez archivos y sus hashes antes de correr. | Pendiente de firma y de identificar los diez archivos exactos. |
-| XRV | `mimic_ch` como modelo primario; `mimic_nb` como sensibilidad. | Pendiente de firma. |
-| Resultado primario | Δ = macro-AUROC del ensemble CheXzero menos macro-AUROC de `mimic_ch`, en los mismos estudios. Reportar estimación e IC pareado por bootstrap de pacientes al 95%. | Propuesto; pendiente de firma. |
-| Equivalencia | Si se pretende usar “comparable”, fijar un margen δ con justificación científica/externa antes de ver predicciones. Sin margen defendible, informar Δ e IC y no declarar equivalencia. | δ pendiente de firma. |
-| Etiquetas | Cuatro primarias candidatas: atelectasia, cardiomegalia, consolidación y derrame pleural; edema como sensibilidad. Aprobación del vínculo `Effusion`–derrame pleural y de términos PadChest pendiente. | Pendiente de firma y revisión de ontología. |
-| Jerarquía | Un estudio será positivo si el término aparece directamente o por cualquiera de sus descendientes; reportar conteos/prevalencia con y sin descendientes. | Pendiente de firma clínica. |
-| Vistas | Incluir PA, AP erecta y AP en decúbito; excluir pediátricas, laterales y costales; una imagen por estudio por regla determinista. PA sola queda como sensibilidad. | Pendiente de firma; la regla de desempate también debe fijarse. |
-| Cohorte de replicación | Replicar cifras publicadas de CheXzero en el test oficial de CheXpert usando su ensemble y etiquetas; requiere obtener/verificar las imágenes del test. | Pendiente de acceso y firma del protocolo. |
-| Puertas de replicación | Nivel 1 obligatorio para ambos: paridad del adaptador contra código oficial sobre los mismos tensores y checkpoint, con tolerancia numérica fijada. Nivel 2: replicar cifra publicada solo cuando corresponda al artefacto exacto; actualmente aplica a CheXzero/CheXpert test, no hay cifra alineada para el checkpoint XRV propuesto. | Incorporar al protocolo; tolerancia y artefactos pendientes. |
-| Alcance del MVP | Pausar MedCLIP, CXR-CLIP, PBS y dimensiones que no se estimen con la cohorte/protocolo primarios. Encabezar el informe con Δ e IC; dejar tarjetas PASS/WARN/FAIL como material secundario y conservar `INSUFFICIENT_EVIDENCE` cuando falten umbrales. | Propuesto para el alcance activo. |
-| Cómputo | Tratar HPC como opcional. Procesar en una GPU local solo si el acceso está autorizado por los términos y la política institucional; recurrir al clúster si almacenamiento, acceso o rendimiento lo requieren. | Propuesto; máquina autorizada y rendimiento pendientes. |
+| CheXzero primario | Use the published ensemble of ten checkpoints. Keep the individual checkpoint already executed only as engineering evidence. Record the ten files and their hashes before running. | Pending signature and identification of the exact ten files. |
+| XRV | `mimic_ch` as primary model; `mimic_nb` as sensitivity. | Pending signature. |
+| Resultado primario | In the case of a small-scale, the following is added: `mimic_ch`in the same studies. Report estimate and HF tested by 95% of patients' bootstrap. | Proposed; to be signed. |
+| Equivalencia | If it is intended to use "comparable," set a margin, with scientific justification fica/externa, before seeing predictions. Without a reasonable margin, report, and IC and do not declare equivalence. | In the absence of a signature. |
+| Tags | Four primary candidates: atelectasia, cardiomegaly, consolidation and pleural effusion; oedema as sensitivity. Approval of the `Effusion`-pleural effusion link and PadChest terms pending. | Pending signature and review of ontology. |
+| Hierarchy | A study will be positive if the term appears directly or by any of its descendants; report counts and prevalence with and without descendants. | Pending clinical signature. |
+| Vistas | Include PA, upright AP and recumbent AP; exclude pediatric, lateral and costal; one image per study per deterministic rule. PA only remains as sensitivity. | Pending signature; the debugging rule must also be fixed. |
+| Replication cohort | Replicate published CheXzero figures in the official CheXpert test using its ensemble and labels; it requires obtener/verificar test images. | Pending access and signature of the protocol. |
+| Replication gates | Required 1 level for both: Adapter parity against official code over the same tensors and checkpoint, with fixed numerical tolerance. 2 level: replicate published figure only when applicable to the exact artifact; currently apply to CheXzero/CheXpert test, there is no aligned figure for the proposed XRV checkpoint. | Incorporation of the protocol; tolerance and outstanding artifacts. |
+| Scope of MVP | Pausar MedCLIP, CXR-CLIP, PBS and dimensions that are not estimated with primary cohorte/protocolo. Head the report with ∞ and IC; leave PASS/WARN/FAIL cards as secondary material and store `INSUFFICIENT_EVIDENCE` when thresholds are missing. | Proposed for active scope. |
+| Compual | Treat HPC as optional. Process in a local GPU only if access is authorized by terms and institutional policy; use the cluster if storage, access or performance require it. | Proposed; authorized machine and performance pending. |
 
-## 📊 Metadata y precisión
+## - Metadata and precision
 
-Después de recibir acceso a la metadata de PadChest y antes de abrir imágenes, se calcularán conteos por la selección manual propuesta, las cuatro etiquetas, la regla de vista, los estudios y los clústeres de paciente. Esto permite planificar el ancho esperado del IC bajo escenarios de prevalencia y tamaño de clúster explícitos.
+After receiving access to PadChest metadata and before opening images, counts will be calculated for the proposed manual selection, the four labels, the standard of view, the studies and the patient clusters. This allows to plan the expected width of the IC under explicit cluster-size and prevalence scenarios.
 
-Los conteos **no determinan por sí solos δ**. δ es un margen de equivalencia que necesita una justificación científica o decisión del equipo y firma previa. La prevalencia y los tamaños de clúster sirven para evaluar precisión y viabilidad; una vez disponibles, la planificación añadirá escenarios de score/correlación plausibles sin mirar predicciones del conjunto de evaluación.
+The **counts do not alone determine the**. ∞ is a margin of equivalence that requires a scientific justification or team decision and prior signature. The prevalence and cluster sizes serve to assess accuracy and feasibility; once available, the planning will add plausible score/correlaci on scenarios without looking at predictions of the evaluation set.
 
-## 🔐 Aprobación por fases
+## - Phase approval
 
-- **Autorizado ahora:** preparación de protocolo, revisión de fuentes/términos, preparación de solicitud de acceso, implementación y validación de software, perfil de cómputo opcional y commits coherentes.
-- **No autorizado todavía:** inferencia del benchmark, replicación sobre imágenes de evaluación, ejecución del bootstrap sobre scores reales o lanzamiento de trabajos del scheduler.
-- **Gate de ejecución:** una vez terminada la preparación, se congelará el protocolo en un commit/hash y se presentará para una segunda aprobación explícita. La aprobación de esa fase no reemplaza el acceso autorizado a PadChest, CheXpert test, checkpoints y cómputo.
+- **Authorized now:** protocol preparation, revision of fuentes/t erminos, application preparation for access, implementation and validation of software, optional computation profile and coherent commitments.
+- **Not yet authorized:** Benchmark inference, replication on evaluation images, performance of the bootstrap on real scores or launch of the scheduler's work.
+- **Implementation gate:** after the preparation is completed, the protocol will be frozen in an commit/hash and presented for second explicit approval. The approval of this phase does not replace the authorized access to PadChest, CheXpert test, checkpoints and computation.

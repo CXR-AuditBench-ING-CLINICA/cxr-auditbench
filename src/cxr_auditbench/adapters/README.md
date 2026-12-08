@@ -1,11 +1,11 @@
 # Adaptadores
 
-Esta capa normaliza interfaces de inferencia y lectura de cohortes. Cada adaptador declara versiones, entradas esperadas, salidas y dependencias. No resuelve linaje ni elegibilidad: esas decisiones provienen de los registros y de la configuración validada.
+This layer normalizes inference interfaces and cohort reading. Each adapter declares versions, expected inputs, outputs and dependencies. It does not solve lineage or eligibility: these decisions come from the records and the validated configuration.
 
-chexpert.py implementa la inspección de CSV de CheXpert original y la vinculación de archivos por claves explícitas. Su contrato y uso están en docs/CHEXPERT_ADAPTER.md. Conserva la referencia por estudio, estados inciertos/no mencionados y resúmenes sin rutas ni identificadores.
+chexpert.py implements the original CheXpert CSV inspection and the link of files by explicit keys. Your contract and use are in docs/CHEXPERT_ADAPTER.md. Keep reference by study, states inciertos/no and summaries without routes or identifiers.
 
-`image_audit.py` y `cohort_manifest.py` conservan el contrato JPEG existente y también admiten PNG gris de 16 bits mediante declaración explícita. Las pruebas usan imágenes sintéticas. Este soporte de formato no crea una cohorte PadChest ni autoriza procesar sus datos.
+`image_audit.py` and `cohort_manifest.py` retain the existing JPEG contract and also support PNG grey 16 bits by explicit declaration. The tests use synthetic images. This format support does not create a PadChest cohort or authorize processing of your data.
 
-`torchxrayvision.py` construye los modelos `mimic_ch`/`mimic_nb` desde la fuente fijada, exige el mapa nativo-canonical revisado y carga un checkpoint local `safetensors` con `strict=True`. Produce `sigmoid(logit)` sin normalización por umbral operativo. El loader de pesos oficiales y la conversión a safetensors no están implementados; se deben resolver en un entorno aislado y solo tras revisión de origen/licencia.
+`torchxrayvision.py` builds the models `mimic_ch`/`mimic_nb` from the fixed source, requires the revised nativo-canonical map and loads a local checkpoint `safetensors` with `strict=True`. Produces `sigmoid(logit)` The loader of official weights and the conversion to safetensors are not implemented; they must be resolved in an isolated environment and only after a review of the origen/licencia.
 
-El runner dispone de rutas locales para XRV y el ensemble CheXzero de diez miembros, además del checkpoint individual histórico de CheXzero. Estas rutas y transformaciones aún no están validadas con pesos oficiales ni paridad numérica. El lector PadChest y el contrato aprobado para convertir su fuente PNG16 a JPEG para CheXzero siguen pendientes.
+The runner has local routes for XRV and the ten-member CheXzero ensemble, in addition to CheXzero's historical individual checkpoint. These routes and transformations are not yet validated with official weights or numerical parity. PadChest reader and the approved contract to convert his PNG16 source to JPEG for CheXzero are still pending.

@@ -1,20 +1,20 @@
-# Suites de evaluación
+# Evaluation Suites
 
-Aquí vivirán las evaluaciones científicas del benchmark. Cada suite debe documentar:
+Here you will experience the scientific assessments of the Benchmark. Each suite must document:
 
 - cohorte y reglas de elegibilidad;
-- transformación o comparación, con chequeo de validez;
-- métrica primaria y denominador;
-- método de incertidumbre y soporte mínimo;
-- interpretación, regla preespecificada y límites;
-- versión del módulo y artefactos generados.
+- processing or comparison, with validity check;
+- primary metric and denominator;
+- the method of uncertainty and minimum support;
+- interpretation, prespecified rule and limits;
+- version of the module and devices generated.
 
-## Comparación pareada de dos modelos
+## Combined comparison of two models
 
-`bootstrap_paired_macro_auroc` estima la diferencia `modelo_a − modelo_b` sobre el mismo conjunto de estudios. Recibe IDs únicos de estudio en un orden común, un vector binario y dos vectores de puntuaciones por etiqueta, además de un identificador de paciente por fila. El llamador debe alinear ambas matrices de puntuaciones con ese orden. Remuestrea pacientes con reemplazo; cada réplica se aplica a ambos modelos y calcula de nuevo la macro-AUROC. Las etiquetas tienen el mismo peso en la macro-media y las filas de estudio conservan peso igual dentro de cada etiqueta.
+`bootstrap_paired_macro_auroc` estimates the `modelo_a − modelo_b` difference on the same set of studies. It receives unique study IDs in a common order, a binary vector and two label score vectors, in addition to one patient identifier per row. The caller must align both score matrices with that order. It reverses patients with replacement; each replica applies to both models and again calculates the macro-AUROC. Labels have the same weight in the macro mean and the study rows retain equal weight within each label.
 
-El cálculo exige al menos 2.000 réplicas. Quien lo invoque debe pasar explícitamente el soporte mínimo de pacientes y de grupos por clase y la fracción mínima de réplicas utilizables. No devuelve IDs de paciente. Si falta una clase, el soporte no alcanza el mínimo o hay demasiadas réplicas de una sola clase, la salida señala `insufficient_evidence`.
+The calculation requires at least 2,000 replicates. Whoever invokes it must explicitly pass the minimum patient and group support per class and the minimum fraction of usable replicas. No return of patient IDs. If a class is missing, the support does not reach the minimum or there are too many replicas of a single class, the output points out `insufficient_evidence`.
 
-La función estima incertidumbre condicional a la cohorte, etiquetas y agrupación entregadas. No establece comparabilidad de las etiquetas, externalidad, significancia clínica ni equivalencia. No se han corrido modelos ni datos clínicos con esta implementación; los umbrales del protocolo siguen pendientes.
+The function estimates conditional uncertainty to the cohort, labels and group delivered. It does not establish comparability of the labels, externality, clinical significance or equivalence. No models or clinical data have been run with this implementation; the thresholds of the protocol remain pending.
 
-La evaluación externa, OOD, robustez de adquisición, ataques adversariales y contrafactuales son preguntas distintas y no deben reportarse como una sola categoría de robustez.
+External evaluation, OOD, acquisition robustness, adversarial and counter-current attacks are different questions and should not be reported as a single category of robustness.

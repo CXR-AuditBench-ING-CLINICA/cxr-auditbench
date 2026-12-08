@@ -1,28 +1,28 @@
-# Bibliotecas de evaluación en memoria
+# In-memory evaluation libraries
 
-_MVP de software preparado para protocolos congelados; las comprobaciones de esta entrega usan únicamente entradas sintéticas._
+_ MVP software prepared for frozen protocols; the checks of this delivery use only synthetic inputs. _
 
 ---
 
-## 🧩 Contratos y alcance
+## - Contracts and scope
 
-Estos módulos reciben observaciones o resúmenes ya preparados en memoria. No abren imágenes, datasets, modelos ni tablas de predicciones. La unidad de observación, la correspondencia de etiquetas, el emparejamiento, las categorías públicas y la validez de las intervenciones deben establecerse antes de llamarlos. Ninguna función asigna estados clínicos PASS/FAIL ni un puntaje compuesto de seguridad.
+These modules receive observations or summaries already prepared in memory. They do not open images, datasets, models or predictive tables. The observation unit, label correspondence, matching, public categories and the validity of the interventions should be established before calling them. No function assigns PASS/FAIL clinical statements or a composite safety score.
 
-| Biblioteca | Función pública | Resultado principal |
+| Biblioteca | Staff case | Resultado principal |
 | --- | --- | --- |
-| `uncertainty.py` | `bootstrap_binary` | Intervalos por etiqueta mediante remuestreo de grupos completos |
-| `selective_prediction.py` | `summarize_selective_binary` | Riesgo-cobertura y AURC con regla de decisión explícita |
-| `comparisons.py` | `summarize_external_gap` | EGG por sitio, WSP y PRR opcional |
-| `comparisons.py` | `summarize_subgroups` | Soporte y SPR de grupos declarados |
-| `comparisons.py` | `summarize_paired_shift` | SRI, CCR y cambios descriptivos emparejados |
+| `uncertainty.py` | `bootstrap_binary` | Intervales by label by resampling of complete groups |
+| `selective_prediction.py` | `summarize_selective_binary` | Risks -coverage and AURC with explicit decision rule |
+| `comparisons.py` | `summarize_external_gap` | EGG per site, WSP and PRR optional |
+| `comparisons.py` | `summarize_subgroups` | Support and SPR of declared groups |
+| `comparisons.py` | `summarize_paired_shift` | SRI, CCR and related descriptive changes |
 
-Las etiquetas deben ser enteros 0/1. Se rechazan tamaños incompatibles, valores ausentes o no finitos, booleanos usados como números y contenedores sin orden. Las puntuaciones de ranking pueden estar fuera de [0,1]. Brier/ECE requieren `probabilities=True` y puntuaciones en [0,1]; esa declaración no demuestra calibración. Los errores no incluyen los valores suministrados ni identificadores de paciente. Los nombres de sitios, grupos y transformaciones devueltos deben ser etiquetas públicas de configuración.
+Labels should be whole 0/1.. Incompatible sizes, absent or non-finite values, boolean used as numbers and unordered containers are rejected. Ranking scores may be out of [0,1]. Brier/ECE require `probabilities=True` and [0,1] scores; that statement does not show calibration. Errors do not include the values provided or patient identifiers. The names of sites, groups and transformations returned must be public configuration labels.
 
-Las entradas vacías, de una sola clase o sin el soporte declarado producen `insufficient_evidence` para el análisis afectado. Una entrada mal formada produce `ValueError`. `descriptive` y `estimated` describen el cálculo realizado; no equivalen a una decisión clínica. Los mínimos son reglas operativas de ingeniería que deben prespecificarse y justificarse para el estudio, y no garantizan precisión estadística.
+Empty inputs, of a single class or without the declared support produce `insufficient_evidence` for the affected analysis. A poorly formed input produces `ValueError`. `descriptive` and `estimated` describe the calculation made; they do not amount to a clinical decision. The minima are operational engineering rules that must be presspecified and justified for the study, and do not guarantee statistical accuracy.
 
 ## 🎲 Incertidumbre agrupada
 
-El bootstrap de grupos atiende la dependencia dentro de cada grupo, pero su adecuación depende del diseño y del modelo de muestreo.[^1] Esta implementación presupone grupos intercambiables entre sí y conserva todas las filas de cada grupo seleccionado. No mezcla filas de un paciente de forma independiente ni modela agrupaciones adicionales, muestreo complejo o cambios entre sitios.
+The group bootstrap serves the dependence within each group, but its adequacy depends on the design and sample model. [^1] This implementation presupposes interchangeable groups and preserves all rows of each selected group. It does not mix a patient's rows independently or model additional groupings, complex sampling or changes between sites.
 
 ```python
 bootstrap_binary(
@@ -32,17 +32,17 @@ bootstrap_binary(
 )
 ```
 
-En cada réplica se extraen con reemplazo tantos grupos como grupos originales, con igual probabilidad por grupo. Una selección repetida añade nuevamente todas sus observaciones. Las métricas resultantes ponderan observaciones, no asignan el mismo peso a cada paciente; con tamaños de grupo distintos, el número de filas por réplica puede variar. `group_ids` admite cadenas no vacías o enteros y nunca se devuelve. Su orden canónico es por tipo y valor; el RNG local es `random.Random(seed).randrange`, sin modificar el generador global. La versión de Python debe conservarse en el manifiesto para reproducir el entorno.
+In each replica, as many groups as original groups are removed with replacement, with equal probability per group. A repeated selection adds again all their observations. The resulting metrics weigh observations, do not assign the same weight to each patient; with different group sizes, the number of rows per replica may vary. `group_ids` supports not empty or whole chains and is never returned. Its canonical order is by type and value; the local RNG is `random.Random(seed).randrange`without changing the global generator. Python's version should be kept in the manifesto to reproduce the environment.
 
-Se calcula un intervalo bilateral percentil, al 95% por defecto, con los cuantiles `(1-level)/2` y `1-(1-level)/2` de las réplicas utilizables.[^2] El cuantil usa interpolación lineal: para `m` valores ordenados, `h=(m-1)*p`; se interpola entre los índices adyacentes a `h`, según la convención documentada también como `linear`.[^3] El módulo usa únicamente la biblioteca estándar, sin depender de SciPy o NumPy. No implementa BCa, estratificación ni correcciones de sesgo.
+A bilateral percentile interval is calculated, at 95% by default, with the `(1-level)/2` and `1-(1-level)/2` of the usable replicas.[^2] The quantil uses linear interpolation: for `m` values sorted, `h=(m-1)*p`; interpolates between the indexes adjacent to the `h`, according to the convention also documented as `linear`.[^3] The module uses only the standard library, without relying on SciPy or NumPy. It does not implement BCa, stratification or bias corrections.
 
-El resultado declara método, semilla, nivel, iteraciones solicitadas e intentadas, grupos con cada clase, réplicas de una sola clase y réplicas utilizables/no utilizables por métrica. AUROC no existe si una réplica carece de una clase; AP no existe si carece de positivos. Brier/ECE siguen siendo calculables para esas réplicas si se declararon probabilidades. El intervalo se retiene solo con al menos `max(2,ceil(iterations*min_usable_fraction))` réplicas utilizables; el cálculo queda condicionado al subconjunto utilizable cuando se descartan réplicas. La proporción descartada debe revisarse y no establece por sí sola cobertura nominal correcta.
+The result declares method, seed, level, iterations requested and tried, groups with each class, replicas of a single class and replicas utilizables/no usable by metric. AUROC does not exist if a replica lacks a class; AP does not exist if it lacks positive. Brier/ECE remains calculable for those replicas if they were declared to be probable. The interval is retained only with at least `max(2,ceil(iterations*min_usable_fraction))` usable replicas; the calculation is conditioned to the usable subset when they are downloaded. The correct ratio must be reviewed and not set out on its own.
 
-Los grupos insuficientes o sin al menos `min_class_groups` grupos que contengan cada clase impiden el remuestreo y devuelven límites `None`. Los grupos mixtos cuentan para ambas clases. Se admiten entre 2 y 100000 iteraciones como límites de software: el extremo inferior permite pruebas sintéticas, y no es una recomendación científica. `min_groups=5` tampoco representa una garantía de suficiencia. Un intervalo degenerado puede resultar de las entradas, como un AUROC perfecto en todas las réplicas; no prueba ausencia de incertidumbre fuera de esa cohorte.
+Insufficient or at least `min_class_groups` groups containing each class prevent resampling and return `None` limits. Mixed groups count for both classes. They are allowed between 2 and 100000 iterations as software limits: the lower end allows synthetic testing, and it is not a scientific recommendation. `min_groups=5` also represents a guarantee of sufficiency. A degenerated interval can result from the inputs, such as a perfect AUROC in all replicas; no lack of uncertainty outside of that cohort.
 
-## 📉 Predicción selectiva
+## ▪ Selective prediction
 
-El riesgo selectivo es la pérdida media en las observaciones aceptadas y la cobertura es su fracción sobre el total.[^4] La función exige un umbral de decisión y confianza proporcionada por el llamador:
+The selective risk is the average loss in the accepted observations and the coverage is its fraction over the total. [^4] The function requires a decision-making and confidence threshold provided by the caller:
 
 ```python
 summarize_selective_binary(
@@ -51,26 +51,26 @@ summarize_selective_binary(
 )
 ```
 
-La decisión binaria es `score >= decision_threshold` y la pérdida es el error 0/1 frente a la referencia. Se aceptan primero las observaciones de mayor confianza, siempre incorporando todos los empates de confianza juntos. La función no transforma puntuaciones en confianza, no selecciona umbrales y no supone que la confianza sea una probabilidad. Riesgo-cobertura es una métrica establecida; el resultado etiqueta explícitamente la convención numérica usada.
+The binary decision is `score >= decision_threshold` and the loss is the 0/1 error against the reference. The most reliable observations are accepted first, always incorporating all the confidence points together. The function does not transform scores into confidence, does not select thresholds and does not mean that confidence is a probability. Risks-coverage is an established metric; the result explicitly labels the used numerical convention.
 
-La curva contiene solo coberturas alcanzables. AURC se calcula como `sum((coverage_k-coverage_previous)*risk_k)`, con rectángulos de extremo derecho. No usa trapecios ni resuelve empates según el orden de las filas. El riesgo a cobertura cero permanece `None`; no se inventa un punto de riesgo cero. Con soporte global insuficiente, AURC es `None` y la curva conservada es únicamente descriptiva. No se ajusta un modelo de abstención ni se demuestra un nivel de error garantizado.
+The curve contains only achievable coverage. AURC is calculated as `sum((coverage_k-coverage_previous)*risk_k)`, with extreme right rectangles. It does not use trapecia or solve emates according to the order of the rows. The risk to zero coverage remains `None`; no zero risk point is invented. With insufficient global support, AURC is `None` and the preserved curve is only descriptive. No abstention model is adjusted or a guaranteed error level is demonstrated.
 
 ## 📏 Comparaciones propuestas
 
-Las siguientes abreviaturas se conservan como **PROJECT_PROPOSED**, con fórmulas operativas del proyecto. No se presentan como índices clínicamente validados. Las métricas base AUROC/AP/Brier/ECE y el bootstrap o riesgo-cobertura conservan sus definiciones propias. AUROC/AP de una cohorte aislada se guardan como desempeño descriptivo en `metrics.json`; no se colocan en la dimensión de generalización externa ni pueden aprobar una regla externa.
+The following abbreviations are retained as **PROJECT_PROPOSED**, with project operational formulas. They are not presented as clinically validated indexes. AUROC/AP/Brier/ECE base metrics and the bootstrap or risk-coverage retain their own definitions. AUROC/AP of an isolated cohort are kept as descriptive performance in `metrics.json`; they are not placed in the external generalization dimension and cannot approve an external rule.
 
-Se declara `metric` y `higher_is_better`. La calidad `q` es el valor de la métrica cuando mayor es mejor, y su negativo cuando menor es mejor. Para AUROC/AP se exige orientación positiva; Brier/ECE requieren orientación negativa. WSP con una pérdida se expresa, por tanto, en la escala negativa de esa pérdida y se conserva también el valor base original.
+`metric` and `higher_is_better` are declared. `q` quality is the value of the metric when it is better, and its negative when it is better. AUROC/AP requires positive orientation; Brier/ECE requires negative orientation. WSP with a loss is therefore expressed on the negative scale of that loss and the original base value is also preserved.
 
-| Métrica propuesta | Fórmula | Condición |
+| Proposed chemical | Formula | Status |
 | --- | --- | --- |
-| EGG | `q_reference - q_external` | Misma etiqueta, tarea y escala; una mejora externa produce brecha negativa |
-| WSP | `min(q_site)` | Todos los sitios declarados tienen soporte; no se sustituye un sitio insuficiente |
-| PRR | `q_external / q_reference` | Solo escala de razón no negativa, justificación explícita y referencia positiva |
-| SPR | `max(q_group) - min(q_group)` | Al menos dos grupos declarados y todos con soporte |
-| SRI | `abs(q_clean-q_transformed)/max(abs(q_clean),epsilon)` | `epsilon` positivo explícito; intervención validada y preservación del objetivo |
-| CCR | `N(decision_clean == decision_transformed)/N_pairs` | Misma regla de decisión, pares alineados e intervención que preserve el objetivo |
+| EGG | `q_reference - q_external` | Same label, task and scale; an external improvement produces negative gap |
+| WSP | `min(q_site)` | All declared sites have support; not an insufficient site is replaced |
+| PRR | `q_external / q_reference` | Only non-negative rate, explicit justification and positive reference |
+| SPR | `max(q_group) - min(q_group)` | At least two groups declared and all with support |
+| SRI | `abs(q_clean-q_transformed)/max(abs(q_clean),epsilon)` | explicit positive `epsilon`; validated intervention and objective preservation |
+| CCR | `N(decision_clean == decision_transformed)/N_pairs` | Same rule of decision, aligned pairs and intervention that preserves the objective |
 
-SRI no es una diferencia en puntos porcentuales y puede superar 1, especialmente cerca de calidad cero. CCR alto puede incluir decisiones equivocadas pero consistentes. El cambio de tasa de error y el desplazamiento absoluto de puntuaciones se informan aparte como descriptivos; no reemplazan estas fórmulas ni prueban dependencia causal de un atajo.
+SRI is not a difference in percentage points and can exceed 1, especially close to zero quality. CCR high may include wrong but consistent decisions. The error rate change and absolute shift of scores are reported separately as descriptive; they do not replace these formulas or prove causal dependence on a shortcut.
 
 ```python
 summarize_external_gap(
@@ -92,27 +92,27 @@ summarize_paired_shift(
 )
 ```
 
-`reference` y los valores de `external_sites` son resúmenes por etiqueta con `n`, `positives`, `negatives` y el campo de la métrica, compatibles con `summarize_binary`. Los sitios usan un mapa de etiquetas públicas a resúmenes. La función no certifica que un sitio sea externo ni detecta contaminación. PRR está deshabilitado por defecto y se rechaza para AUROC/AP; una razón entre AUROC no se interpreta como retención estándar de rendimiento.
+`reference` and the values of `external_sites` are summaries by label with `n`, `positives`, `negatives` and the field of the metric, compatible with `summarize_binary`. Sites use a map of public labels to summaries. The function does not certify that a site is external or detects contamination. PRR is disabled by default and is rejected for AUROC/AP; a reason between AUROC is not interpreted as standard performance retention.
 
-`subgroups` es un mapa de categorías públicas a máscaras booleanas con una entrada por observación. Puede contener grupos superpuestos o dejar observaciones sin asignar; ambos recuentos se reportan. SPR completo permanece `None` si falta soporte en cualquier grupo; `spr_among_eligible_groups` es un descriptivo parcial etiquetado por separado. WSP sigue la misma regla para sitios y distingue `wsp_among_eligible_sites`. Estas selecciones no deben usarse para ocultar grupos o sitios desfavorables.
+`subgroups` is a map of public categories to boolean masks with one entry per observation. It can contain overlapping groups or leave unassigned observations; both counts are reported. SPR is complete if `None` is missing support in any group; `spr_among_eligible_groups` is a partial description labeled separately. WSP follows the same rule for sites and distinguishes `wsp_among_eligible_sites`. These selections should not be used to hide groups or unfavorable sites.
 
-Los pares limpios/transformados se alinean por posición y el llamador debe verificar su identidad previamente. Solo se acepta la misma referencia en ambos lados. La biblioteca no inspecciona imágenes ni valida intervenciones: exige declaraciones booleanas explícitas `transformation_validated` y `preserves_target`. Si cualquiera falta o es falsa, SRI/CCR quedan `None` con evidencia insuficiente, aunque se conserven cambios descriptivos de puntuaciones. Las comparaciones no calculan intervalos; `uncertainty.status` es `not_estimated`. El bootstrap de una cohorte no sustituye un intervalo específico para su diferencia emparejada o entre sitios.
+The pairs limpios/transformados they are aligned by position and the caller must verify their identity in advance. Only the same reference is accepted on both sides. The library does not inspect images or validate interventions: it requires explicit Boolean statements `transformation_validated` and `preserves_target`. If any is missing or is false, SRI/CCR They're left `None` with insufficient evidence, although descriptive changes of scores are maintained. Comparations do not calculate intervals; `uncertainty.status` is `not_estimated`. The bootstrap of a cohort does not replace a specific interval for its matched difference or between sites.
 
-## 🧪 Flujo y verificación
+## ▪ Flow and verification
 
 ```mermaid
 flowchart LR
-    accTitle: Evaluación en memoria sin experimentos
-    accDescr: Un protocolo previamente declarado define las entradas y reglas. Las bibliotecas validan soporte y producen métricas descriptivas o evidencia insuficiente, sin ejecutar modelos ni leer datasets.
-    protocol["Protocolo y reglas explícitas"] --> inputs["Entradas en memoria"]
-    inputs --> checks["Tipos, emparejamiento y soporte"]
-    checks --> established["Métricas base e incertidumbre"]
-    checks --> proposed["Comparaciones propuestas"]
-    established --> evidence["Descriptivos y limitaciones"]
+    accTitle: Memory evaluation without experiments
+    accDescr: A previously declared protocol defines the entries and rules. Libraries validate support and produce descriptive metrics or insufficient evidence, without running models or reading datasets.
+    protocol["Protocol and explicit rules"] --> inputs["In memory"]
+    inputs --> checks["Types, pairing and support"]
+    checks --> established["Base and uncertainty"]
+    checks --> proposed["Proposed comparisons"]
+    established --> evidence["Description and limitations"]
     proposed --> evidence
 ```
 
-La entrega incluye únicamente pruebas sintéticas; no autoriza inferencia ni evaluación de datos reales. Para verificarlas:
+The delivery includes only synthetic evidence; it does not allow inference or assessment of actual data.
 
 ```bash
 .venv/bin/python -m unittest \
@@ -121,51 +121,51 @@ La entrega incluye únicamente pruebas sintéticas; no autoriza inferencia ni ev
   tests.test_evaluation_comparisons -v
 ```
 
-## 🗂️ Orquestación y preparación sin ejecución
+## ▪ Orquestation and preparation without execution
 
-`evaluation.pipeline` conecta las seis suites, la repetibilidad transversal y la tarjeta de auditoría. Expone dos operaciones distintas:
+`evaluation.pipeline` connects the six suites, the cross-sectional repeatability and the audit card. It exposes two different operations:
 
 ```python
 prepare_analysis(protocol_path: Path, destination: Path) -> dict
 analyze_run(run_dir: Path, protocol_path: Path, output_dir: Path) -> dict
 ```
 
-`prepare_analysis` solo lee y valida el YAML del protocolo y escribe una carpeta nueva con `protocol.yaml` y `analysis-plan.json`. Devuelve `status: prepared_not_executed`. No inspecciona rutas de runs, metadatos de subgrupos, predicciones, imágenes ni modelos, aunque esas rutas figuren en el protocolo. La preparación no invoca después el análisis de forma automática.
+`prepare_analysis` only reads and validates the YAML of the protocol and writes a new folder with `protocol.yaml` and `analysis-plan.json`. It returns `status: prepared_not_executed`. It does not inspect run routes, subgroup metadata, predictions, images or models, even if those routes appear in the protocol. The preparation does not then automatically invoke the analysis.
 
-`analyze_run` es una operación manual separada para el entorno autorizado de análisis. Lee únicamente manifiestos completos y artefactos de predicciones ya existentes; verifica tamaños y SHA-256 de los JSONL de imágenes y estudios antes de interpretar registros. Nunca ejecuta inferencia, carga checkpoints ni abre imágenes. Las pruebas de esta entrega invocan esta función exclusivamente sobre archivos sintéticos temporales.
+`analyze_run` is a separate manual operation for the authorized analysis environment. Read only complete manifests and existing prediction artifacts; check sizes and SHA-256 of JSONL images and studies before interpreting records. Never run inference, checkpoints load or open images. The tests of this delivery invoke this function exclusively on temporary synthetic files.
 
-El protocolo debe usar `schema_version: analysis-protocol-0.1.0`, `status: frozen`, `purpose: development_engineering` e `independent_external_claim: false`. Sus etiquetas deben coincidir exactamente y en orden con el manifiesto. `probabilities` debe coincidir con `manifest.model.probabilities`; para manifiestos antiguos de CheXzero que carecen del campo se conserva su contrato histórico `true`. Otros modelos deben declararlo explícitamente.
+The protocol should use `schema_version: analysis-protocol-0.1.0`, `status: frozen`, `purpose: development_engineering` and `independent_external_claim: false`. Your labels must match exactly and in order with the manifesto. `probabilities` must match `manifest.model.probabilities`; for old CheXzero manifests that lack the field your `true` historical contract is preserved. Other models must declare it explicitly.
 
-La plantilla [analysis.example.yaml](../configs/analysis.example.yaml) contiene todos los ajustes obligatorios. Sus números son ejemplos de ingeniería, incluidas las decisiones a 0.5: deben revisarse y prespecificarse para cada protocolo. La plantilla congelada ilustra el formato y no autoriza experimentos. Se utiliza el lector YAML seguro ya incluido en el proyecto; no se añaden dependencias.
+The template [analysis. example.yaml](../configs/analysis.example.yaml) contains all mandatory settings. Its numbers are engineering examples, including decisions to 0.5: they must be reviewed and prespected for each protocol. The frozen template illustrates the format and does not authorize experiments. The secure YAML reader is used already included in the project; no dependencies are added.
 
 | Contrato YAML | Contenido |
 | --- | --- |
-| `labels`, `probabilities` | Etiquetas nativas y semántica de las puntuaciones |
-| `calibration.bins` | Número explícito de intervalos ECE |
+| `labels`, `probabilities` | Native and semantic scores |
+| `calibration.bins` | Express number of ECE intervals |
 | `bootstrap` | `iterations`, `seed`, `confidence_level: 0.95`, `min_groups`, `min_class_groups`, `min_usable_fraction` |
-| `support` | `min_samples` y `min_class_count` para comparaciones y evidencia base |
-| `selective` | Umbral por etiqueta, mínimos y `confidence: distance_from_decision_threshold` |
-| `paired` | Métrica de calidad AUROC/AP y `epsilon` positivo |
-| `decision_rules` | Reglas por clave `dimension.metric.label`, vacío por defecto |
+| `support` | `min_samples` and `min_class_count` for comparisons and base evidence |
+| `selective` | Tab threshold, minimum and `confidence: distance_from_decision_threshold` |
+| `paired` | AUROC/AP and `epsilon`-positive quality technique |
+| `decision_rules` | Rules for `dimension.metric.label` key, default vacuum |
 
-La confianza selectiva de esta versión es exactamente `abs(score-decision_threshold)`, porque el protocolo la declara. Es una distancia en unidades de puntuación y no se interpreta como probabilidad de acierto. Los intervalos que alimentan el contrato `lower_95_ci`/`upper_95_ci` deben tener nivel 0.95; otros niveles se rechazan. La evidencia de generalización externa requiere EGG/WSP de comparaciones entre sitios declarados. AUROC/AP de la cohorte principal se conserva como línea base descriptiva en `metrics.json` y no se presenta como evidencia externa.
+The selective trust of this version is exactly `abs(score-decision_threshold)`It is a distance in units of score and is not interpreted as a probability of success. The intervals that feed the contract `lower_95_ci`/`upper_95_ci` should be 0.95; other levels are rejected. Evidence of external generalization requires EGG/WSP of comparisons between declared sites. AUROC/AP of the main cohort is preserved as a descriptive base line in `metrics.json` and does not present itself as external evidence.
 
-Los siguientes inputs son opcionales. Su omisión o la falta de revisión de mapeo se informan como evidencia insuficiente. Cuando una entrada se declara y habilita para análisis, una ruta inexistente, un manifiesto incompleto o artefactos mal formados, incoherentes o alterados se rechazan con `AnalysisError`; no se convierten silenciosamente en una suite omitida. Las rutas relativas se interpretan respecto al directorio del protocolo y solo se inspeccionan al invocar el análisis explícito. La preparación permite rutas futuras sin inspeccionarlas.
+The following inputs are optional. Their omission or lack of mapping review are reported as insufficient evidence. When an entry is declared and enabled for analysis, an non-existing route, an incomplete manifesto or poorly formed, inconsistent or altered artifacts are rejected with `AnalysisError`; they are not silently converted into an omitted suite. Relative routes are interpreted with respect to the protocol directory and are only inspected when invoking the explicit analysis. Preparation allows future routes without inspection.
 
 | Entrada opcional | Contrato |
 | --- | --- |
-| `subgroup_metadata` | `{path, allowed_values: {field: [public_value, ...]}}`; JSONL con `case_id` y `groups` por estudio |
-| `reference_run`, `external_runs` | Referencia y mapa público `site: run_dir`, junto con `label_maps_reviewed: true` |
-| `paired_runs` | Mapa público `transformation: {run_dir, kind, validated, preserves_target}` |
+| `subgroup_metadata` | `{path, allowed_values: {field: [public_value, ...]}}`; JSONL with `case_id` and `groups` per study |
+| `reference_run`, `external_runs` | Public reference and map `site: run_dir`, along with `label_maps_reviewed: true` |
+| `paired_runs` | Public map `transformation: {run_dir, kind, validated, preserves_target}` |
 | `repeat_runs` | Lista ordenada opcional de al menos dos directorios de repeticiones controladas |
 
-Los metadatos deben cubrir exactamente el conjunto de estudios, sin duplicados. Solo se reportan campos y categorías autorizados por `allowed_values`; valores extraños o faltantes en esos campos causan un error sin imprimir su contenido. Cada combinación campo/valor autorizado genera una máscara. SPR considera el conjunto completo de máscaras declaradas, que puede ser superpuesto; no se inventan categorías para valores desconocidos. Los campos no seleccionados no se exportan.
+Metadata should cover exactly the set of studies, without duplicates. Only fields and categories authorized by `allowed_values` are reported; foreign or missing values in those fields cause an error without printing their content. Each approved campo/valor combination generates a mask. SPR considers the complete set of declared masks, which can be overstated; no categories are invented for unknown values. Unselected fields are not exported.
 
-Las comparaciones externas requieren el mismo checkpoint y código fuente del modelo, preprocesamiento y etiquetas, además de la declaración de revisión del mapa. EGG se conserva por sitio en las métricas; su entrada resumida de evidencia es la mayor brecha entre sitios declarados. WSP es la menor calidad entre sitios con cobertura completa. El software no certifica independencia externa ni ausencia de contaminación.
+External comparisons require the same checkpoint and source code of the model, preprocessing and labels, in addition to the map review statement. EGG is kept by site in the metrics; its summary input of evidence is the greatest gap between declared sites. WSP is the lowest quality between sites with full coverage. The software does not certify external independence or no contamination.
 
-Los pares requieren exactamente las mismas claves de estudio, agrupación por paciente y referencias; los identificadores de las imágenes pueden variar con la transformación. `kind` es `shortcuts` o `acquisition_robustness`. SRI/CCR solo se estiman si la intervención está validada y preserva el objetivo. Las entradas de evidencia se llaman `sri@transformation` y `ccr@transformation`, para que las reglas no se compartan implícitamente entre transformaciones diferentes.
+The pairs require exactly the same study keys, patient grouping and references; the image identifiers may vary with the transformation. `kind` is `shortcuts` or `acquisition_robustness`. SRI/CCR are only estimated if the intervention is validated and preserves the target. The evidence entries are called `sri@transformation` and `ccr@transformation`, so that the rules are not implicitly shared between different transformations.
 
-La repetibilidad usa `compare_engineering_runs` sobre `repeat_runs`, verificando además que el primer modelo coincida con el modelo del run principal. La primera ruta de esa lista es la referencia de las repeticiones; no se añade implícitamente el run principal. Se conserva el comparador completo y sus hashes de manifiesto en la procedencia. Para la tarjeta, `reproducibility.rpd_median_absolute_drift.all` es la mediana de todas las diferencias absolutas estudio-etiqueta agrupadas sobre las repeticiones, y `reproducibility.max_absolute_drift.all` es el máximo del mismo conjunto. Los resúmenes por repetición quedan en `comparisons`; el agregado global está en `aggregate`. No se inventan intervalos. OTRI sigue ausente hasta fijar y validar su estimando con pares clínicamente válidos. Una lista vacía u omitida produce evidencia insuficiente.
+The repeatability uses `compare_engineering_runs` on `repeat_runs`The first route on that list is the reference of the repetitions; the main run is not implicitly added. The complete comparator and its manifest hashes are kept at the source `reproducibility.rpd_median_absolute_drift.all` is the median of all absolute differences studied - label grouped on repetitions, and `reproducibility.max_absolute_drift.all` is the maximum of the same set `comparisons`; the global aggregate is in `aggregate`. No intervals are invented. OTHER remains absent until you set and validate your estimation with clinically valid pairs. An empty or omitted list produces insufficient evidence.
 
 ```yaml
 decision_rules:
@@ -176,19 +176,19 @@ decision_rules:
     use_confidence_bound: true
 ```
 
-Esta regla ilustra la sintaxis; sus límites no tienen validación clínica. `decision_rules` solo admite métricas y transformaciones reconocidas por el protocolo. Cada regla contiene `direction`, `pass`, `warn` y `use_confidence_bound`. Sin regla se obtiene `INSUFFICIENT_EVIDENCE`, aunque exista una estimación numérica. El soporte insuficiente suprime la estimación de auditoría incluso cuando una regla usaría únicamente el punto; los descriptivos y sus denominadores permanecen disponibles en `metrics.json`.
+This rule illustrates syntax; its limits do not have clinical validation. `decision_rules` only supports metrics and transformations recognized by the protocol. Each rule contains `direction`, `pass`, `warn` and `use_confidence_bound`. Without a rule `INSUFFICIENT_EVIDENCE` is obtained, even if there is a numerical estimate. Insufficient support suppresses the audit estimate even when a rule would use the point only; the descriptives and their denominators remain available in `metrics.json`.
 
-El análisis escribe un directorio nuevo, sin sobrescribir resultados, con `metrics.json`, `evidence.json`, `provenance.json`, `protocol.yaml` y `analysis-result.json`. La procedencia enlaza SHA-256 del protocolo y de cada manifiesto leído, más el hash de los metadatos seleccionados. No exporta claves de paciente, estudio o imagen. Los nombres de sitio/transformación y valores permitidos provienen del protocolo público, no de valores descubiertos durante el análisis.
+The analysis writes a new, unoverwritten directory with `metrics.json`, `evidence.json`, `provenance.json`, `protocol.yaml` and `analysis-result.json`. The provenance of SHA-256 from the protocol and from each read manifesto, plus the hash of the selected metadata. It does not export patient keys, study or image. The names of sitio/transformaci and permitted values come from the public protocol, not from values discovered during the analysis.
 
-La subcarpeta `card/` contiene la tarjeta JSON/Markdown/HTML, su manifiesto y copias hasheadas de `metrics.json`, `protocol.yaml` y `provenance.json`, que son las referencias de evidencia. La integración usa `build_audit_card` y `write_audit_card`; si esta implementación no está disponible, el análisis falla de forma explícita y no declara un paquete completo. No se calcula un estado global de seguridad.
+The `card/` subfolder contains the JSON/Markdown/HTML card, its manifesto and basheed copies of `metrics.json`, `protocol.yaml` and `provenance.json`, which are the evidence references. The integration uses `build_audit_card` and `write_audit_card`; if this implementation is not available, the analysis fails explicitly and does not declare a complete package. A global security state is not calculated.
 
-Las pruebas de integración siguen siendo sintéticas:
+The integration tests remain synthetic:
 
 ```bash
 .venv/bin/python -m unittest tests.test_evaluation_pipeline -v
 ```
 
 [^1]: Field CA, Welsh AH. *Bootstrapping clustered data*. JRSS B, 2007. Fuente primaria: https://rss.onlinelibrary.wiley.com/doi/abs/10.1111/j.1467-9868.2007.00593.x
-[^2]: SciPy, documentación oficial de `scipy.stats.bootstrap`, método percentil y RNG explícito: https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.bootstrap.html
-[^3]: NumPy, documentación oficial de `numpy.quantile`, convención `linear`: https://numpy.org/doc/stable/reference/generated/numpy.quantile.html
+[^2]: SciPy, official documentation of `scipy.stats.bootstrap`, percentile method and explicit RNG: https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.bootstrap.html
+[^3]: Number, official `numpy.quantile` documentation, `linear` convention: https://numpy.org/doc/stable/reference/generated/numpy.quantile.html
 [^4]: El-Yaniv R, Wiener Y. *On the Foundations of Noise-Free Selective Classification*. JMLR, 2010. Fuente primaria: https://jmlr.csail.mit.edu/papers/volume11/el-yaniv10a/el-yaniv10a.pdf

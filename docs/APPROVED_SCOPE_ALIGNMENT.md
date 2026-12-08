@@ -1,13 +1,13 @@
-# Alineación con la especificación aprobada
+# Alignment with approved specification
 
-Fuente de autoridad: *CXR AuditBench Technical Specification*, 22 páginas, aprobada por el Dr. Fernando Villalba Meneses según el mandato del proyecto. SHA256 del PDF inspeccionado: `a465026ba8fb3d2d1dc090a28f504837dbc0bf273dfb60be26701d4911303a9c`. La paginación de la matriz corresponde al PDF físico. Los estados describen evidencia de esta revisión.
+Source of authority: * CXR AuditBench Technical Specification *, 22 pages, approved by Dr. Fernando Villalba Meneses as mandated by the project. SHA256 of the PDF inspected: `a465026ba8fb3d2d1dc090a28f504837dbc0bf273dfb60be26701d4911303a9c`. Matrix pagation corresponds to the physical PDF. The states describe evidence of this review.
 
-| Fase aprobada | Entrega preservada |
+| Approved phase | Entrega preservada |
 | --- | --- |
-| I. Model Registry, Dataset Lineage and Benchmark Eligibility | Registro versionado de modelos y releases, granularidad de procedencia, elegibilidad por checkpoint, parejas y tarea, mapeo clínico y permisos. |
-| II. Multidimensional Evaluation Engine | Evaluación con métricas por familia, incertidumbre por paciente, fixtures, contratos y evidencia reproducible. La aplicabilidad depende de la tarea y los datos. |
-| III. Cross-Model Audit Benchmark and Model Audit Cards | Comparaciones válidas, informes y tarjetas por dimensión con evidencia, incertidumbre, motivos de bloqueo y límites de uso. Las tarjetas no llevan un puntaje compuesto de seguridad. |
+| I. Model Registry, Dataset Lineage and Benchmark Eligibility | Versioned record of models and releases, granularity of provenance, eligibility by checkpoint, pairs and task, clinical mapping and permissions. |
+| II. Multidimensional Evaluation Engine | Evaluation with metrics per family, uncertainty per patient, fixtures, contracts and reproducible evidence. The applicability depends on the task and the data. |
+| III. Cross-Model Audit Benchmark and Model Audit Cards | Valid comparisons, reports and cards by dimension with evidence, uncertainty, blocking reasons and limits of use. Cards do not carry a composite security score. |
 
-CheXzero, MedCLIP y CXR-CLIP permanecen como objetivos originales. TorchXRayVision se documenta como comparador adicional. MIMIC-CXR-JPG, CheXpert, PadChest y VinDr-CXR permanecen en el programa, con elegibilidad específica por checkpoint y release, derechos de uso y correspondencia de tareas. PadChest CheXzero–XRV es un hito experimental inicial condicionado. El desafío sintético complementa el programa al probar los controles de auditoría.
+CheXzero, MedCLIP and CXR-CLIP remain original targets. TorchXRayVision is documented as an additional comparator. MIMIC-CXR-JPG, CheXpert, PadChest and VinDr-CXR remain on the program, with specific eligibility for checkpoint and release, rights of use and task correspondence. PadChest CheXzero-XRV is a conditional initial experimental milestone. The synthetic challenge complements the program when testing audit controls.
 
-El [registro de desviaciones](PROTOCOL_DEVIATIONS_REGISTER.md), la [matriz de requisitos](REQUIREMENTS_TRACEABILITY_MATRIX.csv), el [estado por dimensión](SCIENTIFIC_DIMENSION_STATUS.csv) y los [gates del Apéndice C](MVP_ACCEPTANCE_CRITERIA.md) se actualizan con cada cambio versionado. Las pruebas sintéticas verifican código y contratos. La validación científica externa requiere evidencia admisible y evaluación bajo protocolo aprobado. La preparación HPC se documenta con releases, runtime y artefactos de jobs.
+The [Diversion record](PROTOCOL_DEVIATIONS_REGISTER.md), the [requirement matrix](REQUIREMENTS_TRACEABILITY_MATRIX.csv), the [state by dimension](SCIENTIFIC_DIMENSION_STATUS.csv) and the [rates of Appendix C](MVP_ACCEPTANCE_CRITERIA.md) are updated with each change. Synthetic tests verify code and contracts. External scientific validation requires admissible evidence and evaluation under approved protocol. HPC preparation is documented with releases, runtime and jobartifacts.

@@ -1,153 +1,153 @@
-# Guía de implementación por fases
+# Phase implementation guide
 
-Esta guía convierte la especificación de CXR-AuditBench en trabajo ejecutable. Cada fase produce un artefacto que debe estar listo antes de depender de él en la siguiente. La secuencia prioriza la validez científica antes de ampliar el número de modelos.
+This guide converts the specification of CXR -AuditBench into executable work. Each phase produces an artifact that must be ready before depending on it in the next. The sequence prioritizes scientific validity before expanding the number of models.
 
-## Fase 0 — Preparar el repositorio y congelar el protocolo inicial
+## Phase 0 - Prepare the repository and freeze the initial protocol
 
-### Qué hacemos
+### What do we do?
 
-- Acordamos el contrato de la tarea: clasificación multilabel de radiografías de tórax.
-- Definimos qué entradas acepta un modelo, qué significan sus salidas y qué política se usará para etiquetas inciertas.
-- Fijamos una versión inicial del protocolo, los nombres de dimensiones y el formato de los artefactos.
-- Acordamos límites para datos, credenciales y pesos: se conservan fuera de Git.
-- Registramos decisiones y cambios de protocolo en **docs/**.
+- We agreed on the task contract: multilabel classification of chest X-rays.
+- We define which entries a model accepts, what its outputs mean and what policy will be used for uncertain labels.
+- We set an initial version of the protocol, the size names and the format of the artifacts.
+- We agree limits for data, credentials and weights: they are kept outside Git.
+- We register decisions and protocol changes in ** docs/**.
 
-### Cómo lo hacemos
+### How do we do it?
 
-Se trabaja primero con documentación y configuración, sin ejecutar modelos. **configs/benchmark-mvp.yaml** es una propuesta inicial. Antes de producir resultados confirmatorios, el equipo revisa y congela su versión; todo cambio posterior al análisis crea una versión nueva.
+It is first worked with documentation and configuration, without running models. ** configs/benchmark-mvp.yaml** is an initial proposal. Before producing confirmatory results, the computer reviews and freezes its version; any change after the analysis creates a new version.
 
-### Por qué
+### Why?
 
-Si se cambian cohortes, etiquetas o umbrales después de conocer los resultados, el benchmark puede adaptarse inadvertidamente a los modelos comparados. Congelar las reglas reduce ese riesgo y permite interpretar resultados reproducibles.
+If cohorts, labels or thresholds are changed after the results are known, the benchmark can be inadvertently adapted to the compared models. Freezing the rules reduces that risk and allows you to interpret reproducible results.
 
-### Entregable y salida de fase
+### Delivery and phase output
 
-Contrato de tarea y protocolo versionado, con objetivos primarios, criterios de elegibilidad, análisis exploratorios separados y límites explícitos de las conclusiones.
+Work contract and versioned protocol, with primary objectives, eligibility criteria, separate exploratory analysis and explicit limits of conclusions.
 
-## Fase I — Registro de modelos, datasets y linaje
+## Phase I - Registration of models, datasets and lineage
 
-### Qué hacemos
+### What do we do?
 
-- Completamos **registry/models.yaml** para cada checkpoint exacto: DOI, repositorio, versión, hash, código, licencia, preprocesamiento y fuentes de entrenamiento/desarrollo.
-- Completamos **registry/datasets.yaml**: versión, acceso, institución y periodo cuando existan, particiones por paciente, etiquetas, referencia y limitaciones conocidas.
-- Revisamos la ontología nativa de cada dataset y completamos **registry/labels.yaml** solo con equivalencias justificadas.
-- Sustituimos UNKNOWN en **registry/lineage.csv** únicamente cuando exista evidencia documental suficiente.
-- Marcamos cada par modelo-dataset como elegible o no elegible para la pregunta concreta.
+- We complete ** registry/models.yaml** for each exact checkpoint: DOI, repository, version, hash, code, license, preprocessing and entrenamiento/desarrollo. sources
+- We complete ** registry/datasets.yaml**: version, access, institution and period when there are, partitions per patient, labels, reference and known limitations.
+- We review the native ontology of each dataset and complete ** registry/labels.yaml** with only justified equivalencies.
+- We replace UNKNOWN in ** registry/lineage.csv** only when there is sufficient documentary evidence.
+- We mark each model pair -dataset as eligible or not eligible for the specific question.
 
-### Cómo lo hacemos
+### How do we do it?
 
-La unidad de linaje es el checkpoint, no solo el nombre del modelo. **registry/lineage.csv** separa el estado de linaje del alcance de la evidencia: `checkpoint_specific` solo se usa cuando la evidencia identifica ese checkpoint; `publication_family` identifica evidencia que habla del modelo o publicación sin probar el binario exacto; `unknown` mantiene explícita la falta de evidencia. La elegibilidad externa exige `checkpoint_specific`. Se comparan las fuentes de entrenamiento, preentrenamiento, validación, selección y pruebas reportadas con la versión exacta del dataset candidato. Se conserva la fuente de cada dato y se registra cualquier incertidumbre.
+The lineage unit is the checkpoint, not just the name of the model. **registry/lineage.csv** separates the state of lineage from the scope of the evidence: `checkpoint_specific` only used when evidence identifies that checkpoint; `publication_family` identifies evidence that speaks of the model or publication without testing the exact binary; `unknown` keeps the lack of evidence explicit `checkpoint_specific`. The sources of training, pre-training, validation, selection and evidence reported are compared with the exact version of the candidate dataset. The source of each data is kept and any uncertainty is recorded.
 
-### Por qué
+### Why?
 
-Un conjunto usado para entrenar, ajustar o seleccionar un checkpoint no puede presentarse como validación externa independiente de ese checkpoint. La semejanza de los nombres de etiquetas tampoco garantiza que midan el mismo concepto clínico.
+A set used to train, adjust or select a checkpoint cannot be presented as independent external validation of that checkpoint. The similarity of the label names also does not guarantee that they measure the same clinical concept.
 
-### Entregable y salida de fase
+### Delivery and phase output
 
-Registros con fuentes verificables, un mapa canónico revisado y una matriz que permite explicar por qué cada comparación entra o queda excluida. Ningún par UNKNOWN respalda una afirmación de validación externa.
+Records with verifiable sources, a revised canon map and a matrix that allows to explain why each comparison enters or is excluded. No UNKNOWN pair supports an external validation statement.
 
-## Fase II — Adaptadores y motor de evaluación
+## Phase II - Adapters and evaluation engine
 
-### Qué hacemos
+### What do we do?
 
-1. Implementamos el adaptador de dataset para obtener cohortes elegibles y metadatos permitidos.
-2. Implementamos el adaptador de modelo para convertir entradas compatibles en salidas normalizadas.
-3. Guardamos una tabla de predicciones reutilizable, separada del cálculo de métricas.
-4. Registramos manifiestos con versiones, hashes, configuración, semillas, entorno y artefactos.
-5. Añadimos cada suite de evaluación como un módulo versionado, empezando por:
-   - generalización entre dominios elegibles;
-   - calibración;
-   - abstención y curvas riesgo-cobertura;
+1. We implement the dataset adapter to obtain eligible cohorts and permitted metadata.
+2. We implement the model adapter to convert compatible inputs into standard outputs.
+3. We keep a table of reusable predictions, separate from the metric calculation.
+4. We record manifests with versions, hashes, configuration, seeds, environment and artifacts.
+5. We add each evaluation suite as a versioned module, starting with:
+   - generalization between eligible domains;
+   - calibration;
+   - abstention and risk curves - coverage;
    - subgrupos prespecificados;
-   - robustez a cambios de adquisición;
+   - robustness to acquisition changes;
    - atajos y contrafactuales validados.
-6. Calculamos incertidumbre y soporte muestral cuando correspondan; los criterios de interpretación se fijan antes de la ejecución.
+6. We calculate uncertainty and sample support where appropriate; the interpretation criteria are set before execution.
 
-### Cómo lo hacemos
+### How do we do it?
 
-Cada adaptador implementa un contrato común. La inferencia produce predicciones una vez; las métricas y los análisis por subgrupo se recalculan desde ese resultado cacheado. Cada suite declara cohorte elegible, comparación o transformación, métrica, incertidumbre, validación de la intervención y límites de interpretación.
+Each adapter implements a common contract. Inference produces predictions once; the metrics and the analysis per subgroup are recalculated from that cached result. Each suite declares eligible cohort, comparison or transformation, metric, uncertainty, validation of the intervention and limits of interpretation.
 
-El runner de inferencia solo admite hosts Linux. Crea un manifiesto `running` antes de producir predicciones y publica el manifiesto `complete` al final; un directorio interrumpido no se reanuda y no es válido para el analizador, que exige una ejecución completa. La recuperación actual consiste en conservar el directorio para auditoría y lanzar una nueva ejecución en un destino nuevo; la recuperación automática sigue pendiente.
+The inference runner only supports Linux hosts. It creates a `running` manifesto before producing predictions and publishes the `complete` manifesto at the end; a interrupted directory is not resumed and is not valid for the analyzer, which requires a complete execution. The current recovery is to keep the directory for audit and launch a new execution at a new destination; the automatic recovery is still pending.
 
-Primero se completa un recorrido vertical pequeño: un checkpoint, un dataset elegible y una suite. Después se amplían modelos, datasets y suites de forma incremental. No se asume que todas las combinaciones sean ejecutables ni válidas.
+A small vertical path is first completed: a checkpoint, an eligible dataset and a suite. Then models, datasets and suites are expanded on an incremental basis. All combinations are not assumed to be executable or valid.
 
-### Por qué
+### Why?
 
-Separar inferencia de análisis ahorra cómputo y evita que cada métrica vuelva a producir predicciones. Los contratos comunes hacen posible comparar implementaciones sin ocultar diferencias de preprocesamiento o semántica.
+Separate analysis inference saves compute and prevents each metric from producing predictions again. Common contracts make it possible to compare implementations without concealing differences in preprocessing or semantics.
 
-### Entregable y salida de fase
+### Delivery and phase output
 
-Un flujo reproducible que parte de una configuración y produce predicciones, métricas, intervalos de incertidumbre, registros de ejecución y artefactos enlazados.
+A reproducible flow that is part of a configuration and produces predictions, metrics, uncertainty intervals, execution records and linked artifacts.
 
-## Fase III — Benchmark congelado y tarjetas de auditoría
+## III phase - frozen Benchmark and audit cards
 
-### Qué hacemos
+### What do we do?
 
-- Congelamos el conjunto de modelos, cohortes, mapa de etiquetas, suites, implementaciones, parámetros y reglas de interpretación para la versión principal.
-- Ejecutamos solo comparaciones elegibles y compatibles con la tarea.
-- Generamos una tarjeta por modelo con evidencia por dimensión.
-- Exportamos los mismos resultados en formatos legibles por máquinas, junto con los artefactos de soporte.
-- Revisamos una muestra de ejecuciones para confirmar que el manifiesto permite reconstruirlas.
+- We freeze the set of models, cohorts, tags map, suites, implementations, parameters and rules of interpretation for the main version.
+- We run only eligible and task-compatible comparisons.
+- We generate a card per model with evidence per dimension.
+- We export the same results in machine-readable formats, along with support devices.
+- We checked a sample of executions to confirm that the manifesto allows them to be rebuilt.
 
-### Cómo lo hacemos
+### How do we do it?
 
-El generador de informes consume objetos de evidencia validados. Cada estado —PASS, WARN, FAIL, INSUFFICIENT EVIDENCE o NOT APPLICABLE— muestra la estimación, intervalo, tamaño de muestra, criterio aplicado y enlace al artefacto correspondiente. Si un umbral no se definió antes del análisis, no se inventa después para convertir el resultado en PASS o FAIL.
+The report generator consumes validated evidence objects. Each state - PASS, WARN, FAIL, EVIDENCE INSUFFICIENT or NOT APPLICABLE - shows the estimate, interval, sample size, criterion applied and link to the corresponding artifact. If a threshold was not defined before the analysis, it is not later invented to convert the result to PASS or FAIL.
 
-### Por qué
+### Why?
 
-Una media única puede ocultar una falla grave en un hospital, una población o una condición de adquisición. La tarjeta conserva el perfil de fallas y distingue el comportamiento observado de la calidad de la evidencia disponible.
+A single average can hide a serious failure in a hospital, a population or an acquisition condition. The card retains the fault profile and distinguishes the observed behavior from the quality of the evidence available.
 
-### Entregable y salida de fase
+### Delivery and phase output
 
-Un benchmark versionado, tarjetas de auditoría comparables y paquetes de evidencia que permitan revisar cada conclusión. No se produce una puntuación agregada de seguridad.
+A versioned benchmark, comparable audit cards and evidence packages that allow to review each conclusion. No added security score is produced.
 
-## Fase IV — Ampliación y liberación
+## Phase IV - Extension and release
 
-### Qué hacemos
+### What do we do?
 
-- Añadimos otros checkpoints solo tras completar su registro y linaje.
-- Añadimos OOD, localización, segmentación, explicabilidad y seguridad cuando haya cohortes, salidas y referencias adecuadas.
-- Publicamos documentación, código y ejemplos sintéticos compatibles con las licencias aplicables.
-- Versionamos protocolo, esquemas y resultados para distinguir cambios metodológicos.
+- We add other checkpoints only after completing your registration and lineage.
+- We add OOD, location, segmentation, explanation and safety when there are cohorts, outputs and appropriate references.
+- We publish documentation, code and synthetic examples compatible with the applicable licences.
+- We print protocol, schemas and results to distinguish methodological changes.
 
-### Cómo lo hacemos
+### How do we do it?
 
-Las extensiones implementan las mismas interfaces de configuración, evidencia y reporte. Se documentan las dependencias de acceso y el alcance de cada resultado. Antes de hacer público cualquier artefacto se verifica que no contenga imágenes, identificadores, credenciales ni materiales restringidos.
+The extensions implement the same configuration, evidence and reporting interfaces. The access units and the scope of each result are documented. Before making any device public it is verified that it does not contain restricted images, identifiers, credentials or materials.
 
-### Por qué
+### Why?
 
-La arquitectura debe permitir crecer sin convertir el primer MVP en una colección inmanejable de experimentos. Las extensiones solo tienen valor cuando la pregunta, los datos y las salidas son compatibles.
+The architecture should allow to grow without turning the first MVP into an unmanageable collection of experiments. Extensions are only valuable when the question, data and outputs are compatible.
 
-### Entregable y salida de fase
+### Delivery and phase output
 
-Una versión pública reproducible del código y de los resultados que puedan compartirse, con sus limitaciones y procedencia documentadas.
+A reproducible public version of the code and of the results that can be shared, with its documented limitations and provenance.
 
-## Orden sugerido de ejecución
+## Suggested order of execution
 
-1. Revisar y aprobar el protocolo inicial.
-2. Verificar DOI, acceso, licencia, versión y linaje del primer checkpoint y primer dataset.
-3. Completar un recorrido vertical pequeño y reproducible.
-4. Validar el contrato de predicciones y evidencia.
-5. Implementar las suites del MVP una por una.
-6. Ampliar a los candidatos restantes y congelar el benchmark principal.
-7. Generar tarjetas y preparar una liberación revisada.
+1. Review and approve the initial protocol.
+2. Check DOI, access, license, version and lineage of the first checkpoint and first dataset.
+3. Complete a small and reproducible vertical path.
+4. Validate the predictive and evidence contract.
+5. Implement the MVP suites one by one.
+6. Extend to the remaining candidates and freeze the main benchmark.
+7. Generate cards and prepare a revised release.
 
-Las semanas de calendario dependen de los permisos de acceso a datos, disponibilidad de checkpoints y capacidad de cómputo; por eso el plan usa hitos verificables y no fechas asumidas.
+The calendar weeks depend on data access permits, availability of checkpoints and computation capacity; therefore the plan uses verifiable milestones and not assumed dates.
 
-## Estado de implementación al 10 de noviembre de 2026
+## Implementation status to 10 November 2026
 
-El repositorio ya contiene registros de candidatos, contratos para CheXzero, MedCLIP ResNet50 y CXR-CLIP ResNet50, salida de predicciones trazable, seis dimensiones analíticas, preparación de intervenciones emparejadas, tarjetas de evidencia y perfiles de HPC. La infraestructura se ha ejercitado con pruebas sintéticas y stubs. No se ha demostrado todavía que los checkpoints oficiales de MedCLIP/CXR-CLIP carguen en el servidor ni que las GPU produzcan paridad numérica; esos ensayos pertenecen a la ejecución futura del usuario.
+The repository already contains records of candidates, contracts for CheXzero, MedCLIP ResNet50 and CXR-CLIP ResNet50, output of traceable predictions, six analytical dimensions, preparation of matched interventions, evidence cards and HPC profiles. The infrastructure has been operated with synthetic tests and stubs. It has not yet been shown that official checkpoints of the MedCLIP/CXR-CLIP load on the server or that the UPGs produce numerical parity; these tests belong to the future execution of the user.
 
-La entrada CheXpert nativa conserva sus estados de etiqueta. También existe un contrato de cohortes preparadas en JSONL con referencias binarias revisadas, huellas e identidades seudónimas. El contrato acepta JPEG y, si se declara explícitamente, PNG gris de 16 bits. El adaptador XRV incluye preprocesamiento sintético para ese formato, pero aún falta generar un manifiesto PadChest con metadata autorizada y conectar el adaptador al runner. La conversión, selección de píxeles y referencias deben quedar bajo protocolo aprobado.
+The native CheXpert entry retains its label states. There is also a cohort contract prepared in JSONL with revised binary references, prints and pseudonym identities. The contract accepts JPEG and, if explicitly stated, PNG grey 16 bits. The XRV adapter includes synthetic preprocessing for this format, but a PadChest manifest with authorized metadata is still to be generated and the adapter is connected to the runner. The conversion, selection of pixels and references must be left under approved protocol.
 
-Las seis dimensiones implementadas en código son generalización externa, calibración, predicción selectiva, subgrupos, atajos/contrafactuales y robustez a adquisición. Se acompañan de intervalos por bootstrap agrupado, soporte y repetibilidad. No falta agregar un séptimo indicador por el momento: hay que decidir antes qué pregunta científica debe contestar, qué entrada requiere y qué criterio de interpretación se fijará.
+The six dimensions implemented in code are external generalization, calibration, selective prediction, subgroups, atajos/contrafactuales and robustness to acquisition. They are accompanied by intervals by grouped bootstrap, support and repeatability. There is no need to add a seventh indicator at the moment: you must decide first what scientific question to answer, what entry requires and what interpretation criteria will be set.
 
-### Qué información cierra la preparación remota
+### What information closes the remote preparation
 
-- Sistema de colas disponible (o confirmación de ejecución interactiva), tipo/número de GPU y memoria, versiones de driver/CUDA/PyTorch compatibles y límites de CPU/memoria/tiempo. Estos datos completan un perfil sin adivinar recursos.
-- Rutas del repositorio, intérprete, entorno instalado, protocolo congelado, datos autorizados, checkpoint, fuentes/assets offline y directorio de salida. No incorporar credenciales al repositorio.
-- Por cada fuente de datos: variante y licencia, partición agrupada por paciente, lista de etiquetas nativas, manejo de etiquetas indeterminadas y huella del mapa hacia las cinco etiquetas del modelo. MIMIC/PadChest requieren adaptadores nativos antes de afirmar cobertura de ingesta.
-- Para el análisis confirmatorio: cohortes y linaje elegibles, análisis de subgrupos, intervenciones y pares válidos, umbrales de decisión y mínimos de soporte, todos prespecificados en una versión de protocolo.
-- Para los modelos adicionales: archivos exactos, hashes, configuración efectiva dentro del checkpoint, licencia resuelta y exportación de tensores compatible con carga restringida. Los ejemplos permanecen `draft` mientras falte cualquiera de esos elementos.
+- Available queue system (or interactive execution confirmation), tipo/n omerus GPU and memory, supported driver/CUDA/PyTorch versions and CPU/memoria/tiempo. limits These data complete a profile without guessing resources.
+- Repository routes, interpreter, installed environment, frozen protocol, authorized data, checkpoint, fuentes/assets offline and output directory. Do not incorporate credentials into the repository.
+- For each data source: variant and license, patient-grouped partition, list of native labels, management of undetermined labels and map footprint to the five labels of the model. MIMIC/PadChest require native adapters before affirming intake coverage.
+- For confirmatory analysis: eligible cohorts and lineage, subgroup analysis, valid interventions and pairs, decision thresholds and minimum support, all pre-specified in a protocol version.
+- For additional models: exact files, hashes, effective configuration within the checkpoint, solved license and export of tensors compatible with restricted load `draft` as long as any of those elements are missing.
 
-Sin esta información el software puede prepararse y sus interfaces probarse, pero no puede declarar una comparación clínica o externa como lista. Consulta [el alcance de la entrega](DELIVERY_SCOPE.md) y [la preparación de HPC](HPC.md) para separar las tareas ya comprobadas de estos bloqueos científicos y operativos.
+Without this information the software can be prepared and its interfaces tested, but it cannot declare a clinical or external comparison as a list. See [the scope of delivery](DELIVERY_SCOPE.md) and [HPC](HPC.md) to separate the tasks already tested from these scientific and operational blocks.

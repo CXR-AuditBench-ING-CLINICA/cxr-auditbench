@@ -1,61 +1,61 @@
-# Cohortes preparadas y desafíos emparejados
+# Cohorts prepared and matched challenges
 
-El software de esta fase prepara datos de entrada para una futura ejecución en el supercomputador. No se han generado desafíos sobre imágenes clínicas ni ejecutado modelos. Las pruebas usan únicamente JPEGs sintéticos temporales. El estado de la máquina, sus credenciales y sus recursos siguen pendientes de confirmación por la institución.
+The software of this phase prepares input data for a future execution on the supercomputer. No challenges have been generated on clinical images or executed models. The tests use only temporary synthetic JPEGs. The machine's status, credentials and resources remain to be confirmed by the institution.
 
 ## Contrato de cohorte preparada
 
-`load_prepared_cohort(manifest_path, image_root, *, expected_manifest_sha256, labels, expected_studies=None)` devuelve `(cases, audit)`. `cases` contiene rutas resueltas e identificadores seudónimos para uso interno del runner. `audit` contiene únicamente recuentos, huellas y resultados agregados de integridad; no contiene rutas originales ni identificadores de casos, estudios o pacientes.
+`load_prepared_cohort(manifest_path, image_root, *, expected_manifest_sha256, labels, expected_studies=None)` returns `(cases, audit)`. `cases` contains resolved routes and pseudonym identifiers for internal use of the runner. `audit` contains only counts, prints and added integrity results; it contains no original routes or case, study or patient identifiers.
 
-El manifiesto JSONL debe usar UTF-8, una fila por imagen, hasta 32 MiB y 100 000 filas. Se exige su SHA-256 antes de abrir imágenes. Cada registro admite exactamente estos campos y `boxes` opcional:
+The JSONL manifesto must use UTF - 8, one row per image, up to 32 MiB and 100 000 rows. Your SHA-256 is required before opening images. Each record supports exactly these fields and optional `boxes`:
 
 | Campo | Contrato |
 |---|---|
-| `case_id` | Identificador de imagen HMAC de 64 caracteres hexadecimales minúsculos, único. |
-| `study_id` | Identificador de estudio con el mismo formato. |
-| `patient_group_id` | Identificador de paciente con el mismo formato, estable para agrupar estudios. |
-| `relative_path` | Ruta POSIX relativa bajo `image_root`, sin componentes vacíos, `.` o `..`, rutas absolutas, controles o escapes mediante enlaces. |
-| `image_sha256` | SHA-256 de los bytes exactos del JPEG. |
+| `case_id` | HMAC image identifier from 64 tiny, unique hexadecimal characters. |
+| `study_id` | Study identifier with the same format. |
+| `patient_group_id` | Patient identifier with the same format, stable to group studies. |
+| `relative_path` | Relative POSIX path under `image_root`, without empty components, `.` or `..`, absolute routes, controls or leaks through links. |
+| `image_sha256` | SHA-256 of the exact bytes of the JPEG. |
 | `view` | `frontal` o `lateral`. |
-| `reference_labels` | Objeto con nombres nativos de etiquetas y valores enteros `0` o `1`; debe incluir todas las etiquetas solicitadas. No acepta incertidumbre, valores ausentes ni booleanos. |
-| `boxes` | Opcional: lista de rectángulos `[x0, y0, x1, y1]` de coordenadas enteras, con borde derecho/inferior exclusivo. Deben quedar dentro de la imagen y tener área positiva. |
+| `reference_labels` | Object with native label names and entire values `0` or `1`; must include all the required labels. No uncertainty, absent values or booleans are accepted. |
+| `boxes` | Optional: list of `[x0, y0, x1, y1]` rectangles of whole coordinates, with exclusive derecho/inferior edge. They must be left inside the image and have a positive area. |
 
-El formato hexadecimal no permite comprobar por sí solo que el custodio utilizó HMAC: la creación de seudónimos y la custodia de su clave permanecen bajo su responsabilidad. Este cargador no toma IDs originales y no genera seudónimos a partir de ellos.
+The hexadecimal format alone does not allow you to check that the custodian used HMAC: the creation of pseudonyms and the custody of its key remain under your responsibility. This charger does not take original IDs and does not generate pseudonyms from them.
 
-Todas las imágenes de un estudio deben compartir paciente y todas sus referencias, incluidas las etiquetas no seleccionadas. Se rechazan casos o rutas repetidas, alias de un mismo archivo, bytes duplicados y píxeles decodificados duplicados, incluso si solo cambian los metadatos JPEG. La auditoría `image_audit.inventory_sha256` se calcula como SHA-256 del JSON de `sorted([[relative_path, encoded_sha256, decoded_sha256], ...])`, con `separators=(",", ":")` y `ensure_ascii=True`, igual que el inventario del adaptador CheXpert.
+All the images of a study should share patient and all its references, including unselected labels. Repeated cases or routes, alias of the same file, duplicate bytes and double decoded pixels, are rejected even if only the JPEG metadata change `image_audit.inventory_sha256` is calculated as SHA-256 of the JSON of `sorted([[relative_path, encoded_sha256, decoded_sha256], ...])`, with `separators=(",", ":")` and `ensure_ascii=True`, like the CheXpert adapter inventory.
 
-La decodificación usa `audit_jpeg`: únicamente JPEG completamente decodificable de modo `L` o `RGB`, hasta 64 MiB codificados y 64 millones de píxeles. No orienta, recorta ni normaliza imágenes. **Este contrato requiere JPEGs previamente preparados.** No equivale a soporte nativo completo de PadChest, DICOM, PNG de 16 bits ni de otras colecciones. La conversión de esas fuentes, la conservación de rango dinámico, la selección de imágenes, la autorización y el mapeo clínico de etiquetas requieren un adaptador y una revisión independientes; esa conversión no está implementada en esta fase.
+Decoding uses `audit_jpeg`: only fully decoded JPEG `L` or `RGB`, up to 64 MiB encoded and 64 million pixels. It does not orient, cut or normalize images. **This contract requires pre-prepared JPEGs.** It does not amount to complete native support from PadChest, DICOM, 16-bit PNG or other collections. Conversion of these sources, dynamic range conservation, image selection, authorisation and clinical mapping of labels require an independent adapter and review; this conversion is not implemented at this stage.
 
-Para usar la cohorte en el runner se declara `dataset.format: prepared_manifest` y se congela su huella y el contrato de etiquetas en el protocolo de ingeniería. El archivo local de ubicación tiene `authorized_access: user-reported`, `manifest_path` e `image_root`. Las rutas reales quedan en ese archivo local; no deben publicarse junto con credenciales. Revisar [MODEL_ADAPTERS.md](MODEL_ADAPTERS.md), [HPC.md](HPC.md) y el protocolo correspondiente antes de preparar una ejecución.
+To use the cohort on the runner `dataset.format: prepared_manifest` is declared and its print and label contract is frozen in the engineering protocol. The local location file has `authorized_access: user-reported`, `manifest_path` and `image_root`. The actual routes remain in that local file; they should not be published along with credentials. Review [MODEL_ADAPTERS.md](MODEL_ADAPTERS.md), [HPC .md](HPC.md) and the corresponding protocol before preparing an execution.
 
 ## Transformaciones implementadas
 
-`generate_challenge(protocol_path, manifest_path, image_root, destination)` prepara dos cohortes, sin inferencia ni evaluación. Es procesamiento de imágenes y se reserva para la ejecución manual posterior en el equipo autorizado. Importar el módulo o preparar un bundle HPC no llama a esta función.
+`generate_challenge(protocol_path, manifest_path, image_root, destination)` prepares two cohorts, without inference or evaluation. It is image processing and is reserved for subsequent manual execution on the authorized equipment. Import the module or prepare a HPC bundle does not call this function.
 
-| `transform.kind` | Parámetro | Comportamiento |
+| `transform.kind` | Parameter | Comportamiento |
 |---|---|---|
-| `jpeg_compression` | `quality`: entero 1–94 | Codifica la variante alterada con esa calidad JPEG. |
-| `resolution` | `long_side`: entero 1–8192 | Reduce el lado mayor al valor declarado y restaura las dimensiones originales; ambas operaciones usan LANCZOS. Debe reducir cada imagen seleccionada. |
-| `contrast` | `factor`: número finito 0–4 distinto de 1 | Aplica `Pillow.ImageEnhance.Contrast` al JPEG decodificado. |
-| `mask_boxes` | `fill`: entero 0–255 | Rellena exclusivamente las cajas explícitas del manifiesto; para RGB repite el valor en sus tres canales. No infiere ni propone regiones anatómicas. |
+| `jpeg_compression` | `quality`: entero 1–94 | It encodes the altered variant with that JPEG quality. |
+| `resolution` | `long_side`: entero 1–8192 | It reduces the larger side to the declared value and restores the original dimensions; both operations use LANCZOS. It must reduce each selected image. |
+| `contrast` | `factor`: finite number 0 - 4 other than 1 | Aplica `Pillow.ImageEnhance.Contrast` al JPEG decodificado. |
+| `mask_boxes` | `fill`: entero 0–255 | It fills only the explicit boxes of the manifesto; for RGB it repeats the value in its three channels. It does not infest or propose anatomical regions. |
 
-El control también se decodifica y recodifica a JPEG de calidad 95. Las variantes alteradas usan calidad 95 salvo el desafío de compresión. Ambas pasan una vez por el mismo codificador, con submuestreo 0, sin optimización ni codificación progresiva. Se eliminan comentarios, EXIF y otros metadatos originales. Este control hace explícita la recodificación común; no demuestra por sí solo equivalencia clínica ni elimina todas las diferencias introducidas por cada transformación.
+The control is also decodified and recodified to JPEG quality 95. The altered variants use 95 quality except for the compression challenge. Both pass once by the same encoder, with 0 subsampling, without optimization or progressive encoding. Comments, EXIF and other original metadata are removed. This control makes common recoding explicit; it does not in itself demonstrate clinical equivalence and does not eliminate all the differences introduced by each transformation.
 
-Las transformaciones actuales son deterministas y no usan un generador aleatorio. `seed` es un entero reservado entre 0 y 2³²−1, registrado como metadato con `randomness_used: false`. La reproducibilidad de los bytes depende también de la versión de Pillow y de su codificador JPEG, que se registra en la salida; las comparaciones entre entornos deben revisar esas versiones.
+The current transformations are determinative and do not use a random generator. `seed` is an integer reserved between 0 and 2 ³ ² − 1, recorded as a metadata with `randomness_used: false`. The reproduction of the bytes also depends on the version of Pillow and its JPEG encoder, which is recorded at the output; the comparisons between environments must review these versions.
 
-## Protocolo y revisión
+## Protocol and revision
 
-Los cuatro ejemplos de [configs/challenges](../configs/challenges) tienen estado `template` y están bloqueados. Antes de generar imágenes, el responsable debe copiar el ejemplo, fijar `source_manifest_sha256`, revisar las etiquetas y los parámetros, documentar su justificación y cambiar el estado a `frozen`.
+The four examples of [configs/challenges](../configs/challenges) have `template` status and are blocked. Before generating images, the responsible must copy the example, set `source_manifest_sha256`, review the tags and parameters, document its justification and change the status to `frozen`.
 
-El esquema `challenge-protocol-0.1.0` exige `schema_version`, `status`, `labels`, `source_manifest_sha256`, `seed`, `transform` y `validation`; acepta además `expected_studies`. No admite campos extra. `validation` exige `reviewed: true`, `preserves_target: true` y una justificación no vacía. Es una declaración del responsable, no una validación clínica calculada por el software. Si la transformación puede borrar la patología objetivo o alterar su referencia, no se debe declarar preservación hasta revisarlo. El artefacto público registra la huella de la justificación, sin copiar su texto libre.
+The scheme `challenge-protocol-0.1.0` requires `schema_version`, `status`, `labels`, `source_manifest_sha256`, `seed`, `transform` and `validation`; also accepts `expected_studies`He doesn't admit extra fields. `validation` requires `reviewed: true`, `preserves_target: true` It is a statement of the responsible, not a clinical validation calculated by the software. If the transformation can erase the objective pathology or alter its reference, it should not be declared preservation until it is reviewed. The public artifact records the mark of the justification, without copying its free text.
 
-Las cajas se revisan por caso contra los píxeles decodificados de origen. El módulo comprueba únicamente sus dimensiones y límites. La elección de regiones y su relación con posibles atajos o contenido clínico requieren revisión externa al módulo.
+The boxes are reviewed on a case-by-case basis against the decoded pixels of origin. The module checks only their dimensions and limits. The choice of regions and their relationship to possible shortcuts or clinical content require external review of the module.
 
-## Artefactos de una generación futura
+## Artefacts of a future generation
 
-Un destino nuevo contiene `control/<case_id>.jpg`, `transformed/<case_id>.jpg`, `controls.jsonl`, `transformed.jsonl` y `run-manifest.json`. Ambos manifiestos mantienen las mismas identidades, referencias y vistas, con rutas y huellas de imagen propias. Se vuelven a cargar y auditar antes de declarar `status: complete`, para evitar cohortes generadas duplicadas o inválidas. Una transformación que deja bytes idénticos al control se rechaza.
+A new destination contains `control/<case_id>.jpg`, `transformed/<case_id>.jpg`, `controls.jsonl`, `transformed.jsonl` and `run-manifest.json`. Both manifests maintain the same identities, references and views, with their own routes and image prints. They are reloaded and audited before declaring `status: complete`, to avoid duplicated or invalid generated cohorts. A transformation that leaves bytes identical to the control is rejected.
 
-La salida pública contiene únicamente nombres HMAC, rutas relativas generadas, recuentos, huellas y parámetros. No copia rutas originales ni el protocolo con su texto libre. Conserva las referencias nativas para alimentar posteriormente ejecuciones emparejadas del runner y el analizador de resultados. Preparar estas imágenes no produce puntuaciones de modelos ni métricas de robustez; esas métricas requieren ejecuciones posteriores separadas.
+The public output contains only HMAC names, relative routes generated, counts, prints and parameters. It does not copy original routes or protocol with its free text. It preserves native references to subsequently feed related runner and results analyzer executions. Preparing these images does not produce model scores or robustness metrics; these metrics require separate subsequent executions.
 
-No se sobrescribe un destino existente. Si falla la generación después de crear el destino, `run-manifest.json` queda con `status: failed` y los recuentos de progreso. Los archivos parciales permanecen identificados como incompletos; no deben usarse como cohorte final ni reanudar su escritura dentro del mismo destino.
+An existing destination is not overwritten. If the generation fails after creating the destination, `run-manifest.json` is left with `status: failed` and progress counts. Partial files remain identified as incomplete; they should not be used as final cohort or resume their writing within the same destination.
 
-La CLI `challenge generate` requiere `--execute` explícito. Esa bandera autoriza el procesamiento de imágenes de ese comando; no se ha utilizado con datos reales durante esta preparación. Las llamadas directas a la API son responsabilidad del código que las invoque. Para verificar solo el software se usan `python -m unittest tests.test_cohort_manifest tests.test_challenges`, que crean y destruyen sus propias imágenes sintéticas.
+The CLI `challenge generate` requires explicit `--execute`. That flag authorizes the processing of images from that command; it has not been used with real data during this preparation. Direct calls to the API are the responsibility of the code that invokes them. To verify only the software are used `python -m unittest tests.test_cohort_manifest tests.test_challenges`, which create and destroy its own synthetic images.

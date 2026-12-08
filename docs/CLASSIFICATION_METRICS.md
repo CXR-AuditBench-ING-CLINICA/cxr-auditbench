@@ -1,8 +1,8 @@
-# Métricas binarias por etiqueta
+# Binary techniques by label
 
-El módulo **evaluation/classification.py** implementa medidas descriptivas para una etiqueta binaria y devuelve soporte muestral, resultados y motivos explícitos cuando una medida no está definida. En una tarea multilabel se invoca una vez por etiqueta después de fijar la unidad de análisis.
+The module ** evaluation/classification.py** implements descriptive measures for a binary label and returns sample support, results and explicit reasons when a measure is not defined. In a multilabel task it is invoked once per label after setting the analysis unit.
 
-## 🚀 Uso
+## ▪ Use
 
     from cxr_auditbench.evaluation import summarize_binary
 
@@ -13,69 +13,69 @@ El módulo **evaluation/classification.py** implementa medidas descriptivas para
         bins=10,
     )
 
-Este ejemplo es sintético. Devuelve AUROC 0.75 y average precision 5/6. El módulo requiere etiquetas enteras 0/1 y scores reales finitos en secuencias ordenadas de la misma longitud. Rechaza ausencias, etiquetas inciertas/no binarias, NaN, infinitos, valores booleanos y contenedores sin orden explícito; no elimina observaciones automáticamente.
+This example is synthetic. Returns AUROC 0.75 and average 5/6. precision The module requires entire 0/1 tags and finite real scores in ordered sequences of the same length. It rejects absences, binary inciertas/no tags, NaN, infinite, boolean values and containers without explicit order; it does not automatically remove observations.
 
-El llamador debe fijar antes la política de incertidumbre, correspondencia de etiquetas y agregación de vistas. Para un análisis por estudio, una fila debe representar un estudio; esta función no puede detectar imágenes repetidas de un mismo paciente.
+The caller must first set the policy of uncertainty, label correspondence and aggregation of views. For a study analysis, a row must represent a study; this function cannot detect repeated images of the same patient.
 
 ## 📐 Definiciones
 
-| Resultado | Definición operativa | Requisitos e interpretación |
+| Resultado | Operational definition | Requirements and interpretation |
 | --- | --- | --- |
-| n / positives / negatives | Número de observaciones y soporte de cada clase | El denominador es la secuencia suministrada |
+| n / positives / negatives | Number of observations and support of each class | El denominador es la secuencia suministrada |
 | prevalence | positives / n | Describe la cohorte evaluada |
-| auroc | Fracción de pares positivo-negativo ordenados correctamente; un empate recibe medio crédito | Requiere ambas clases; mayor es mejor para discriminación[^1] |
-| average_precision | Suma de incrementos de recall multiplicados por la precision de su umbral | Agrupa todos los empates en un único umbral; mayor es mejor[^2] |
-| brier | Media de (probabilidad positiva − referencia binaria)² | Convención binaria en [0,1]; menor es mejor[^3] |
-| ece | Suma por bins de (n_bin / n) × abs(fracción positiva − probabilidad media) | Definición por etiqueta; depende del número y soporte de bins[^4] |
+| auroc | Positive-negative torque fraction ordered correctly; a tie receives half credit | It requires both classes; greater is better for discrimination [^1] |
+| average_precision | Amount of recall increments multiplied by the accuracy of your threshold | Group all the empates on a single threshold; greater is better [^2] |
+| brier | Media de (probabilidad positiva − referencia binaria)² | Binary convention in [0,1]; minor is better [^3] |
+| ece | Sum per bins of (n_bin / n) × abs (positive fraction - mean probability) | Definition by label; depends on the number and support of bins [^4] |
 
-AUROC y average precision aceptan scores de ranking sin necesidad de probabilidades. El score mayor debe corresponder al resultado positivo.[^1][^2] Average precision usa los saltos observados de recall; se conserva su definición por umbrales, con todos los scores empatados incluidos juntos.[^2]
+AUROC and average precision accept ranking scanners without the need for probabilities. The major score must correspond to the positive result. [^1] [^2] Average precision uses the observed recall jumps; its definition is retained by thresholds, with all the tied scores included together. [^2]
 
-La versión de las métricas queda registrada como **metric_version 0.1.0**. No se eligen umbrales de decisión ni se genera un estado de seguridad clínica.
+The version of the metrics is recorded as **metric_version 0.1.0**. No decision thresholds are chosen and no clinical safety status is generated.
 
 ## 🎯 Contrato de probabilidades y bins
 
-Con probabilities=False, Brier, ECE y calibration_bins son null, aun si los scores están numéricamente entre 0 y 1. Activar probabilities=True declara que el contrato previo identifica cada score como probabilidad de la clase positiva; la función comprueba el rango [0,1]. La declaración del llamador no acredita que esas probabilidades estén calibradas.
+With probabilities = False, Brier, ECE and calibration_bins are null, even if the scors are numerically between 0 and 1. Activating probabilities = True states that the previous contract identifies each score as a positive class probability; the function checks the range [0,1]. The caller's statement does not prove that these probabilities are calibrated.
 
-ECE compara la frecuencia positiva observada y la probabilidad positiva media, los componentes de una curva de calibración binaria.[^4] Esta es una definición operativa documentada del benchmark; la página citada de scikit-learn describe curvas de calibración, no una función de ECE.
+ECE compares the observed positive frequency and the mean positive probability, the components of a binary calibration curve. [^4] This is a documented operational definition of the benchmark; the quoted page of scikit@-@ learn describes calibration curves, not a ECE function.
 
-Se usan bins de ancho uniforme: [k/B, (k+1)/B), con el último bin incluyendo 1. Una probabilidad exactamente en un borde interno pertenece al bin que comienza en ese borde. El resultado devuelve solo bins ocupados, con límites, count, fraction_positive, mean_probability y absolute_gap. El soporte de todos los bins suma n.
+Bins of uniform width are used: [k/B, (k + 1) / B), with the last bin including 1. A probability exactly on an internal edge belongs to the bin that starts at that edge. The result returns only occupied bins, with limits, count, fraction_positive, mean_probability and absolute_gap. The support of all bins sum n.
 
-Bins toma valores enteros entre 1 y 10,000; el límite superior controla memoria de software. El valor predeterminado 10 es una configuración de ingeniería, no un estándar clínico. Debe fijarse antes de inspeccionar resultados. Un ECE pequeño con pocos casos por bin puede ser inestable.
+Bins takes integer values between 1 and 10,000; the upper limit controls software memory. The default 10 is an engineering configuration, not a clinical standard. It should be set before inspecting results. A small ECE with few cases per bin can be unstable.
 
 ```mermaid
 flowchart LR
-    accTitle: Cálculo de métricas por etiqueta
-    accDescr: Las entradas binarias y finitas permiten discriminación; un contrato explícito de probabilidades habilita además Brier y calibración por bins.
-    inputs["Validar entradas y soporte"] --> ranking["AUROC y average precision"]
-    inputs --> contract{"¿Probabilidades declaradas?"}
-    contract -->|Sí| reliability["Brier, ECE y bins"]
-    contract -->|No| absent["Métricas probabilísticas null"]
+    accTitle: Calculation of metrics by label
+    accDescr: Binary and finite entries allow for discrimination; an explicit probabilities contract also enables Brier and calibration by bins.
+    inputs["Validate inputs and support"] --> ranking["AUROC and average precision"]
+    inputs --> contract{"Promised probabilities?"}
+    contract -->|Yes| reliability["Brier, ECE and bins"]
+    contract -->|No| absent["Procurabilistic techniques null"]
 ```
 
 ## 🧩 Clases ausentes e incertidumbre
 
-| Cohorte suministrada | AUROC | Average precision | Brier/ECE con probabilidades |
+| Cohorte suministrada | AUROC | Average precision | Brier/ECE with odds |
 | --- | --- | --- | --- |
-| Contiene ambas clases | Estimación | Estimación | Estimación |
-| Solo positivos | null con motivo | 1 | Estimación descriptiva |
-| Solo negativos | null con motivo | null con motivo | Estimación descriptiva |
-| Vacía o con entradas inválidas | ValueError | ValueError | ValueError |
+| Contiene ambas clases | Estimate | Estimate | Estimate |
+| Solo positivos | null with motive | 1 | Descriptive estimate |
+| Solo negativos | null with motive | null with motive | Descriptive estimate |
+| Empty or with invalid entries | ValueError | ValueError | ValueError |
 
-La decisión de devolver average precision null cuando no hay positivos evita presentar una ausencia de soporte como una estimación de rendimiento. Esa convención queda explícita en metric_notes.
+The decision to return average precision null when there are no positives avoids presenting an absence of support as a performance estimate. This convention is explicit in metric_notes.
 
-Este módulo calcula métricas descriptivas y no estima intervalos por sí solo. El orquestador posterior implementa bootstrap agrupado por paciente para las métricas binarias principales; sus supuestos y límites están en EVALUATION_SUITES.md. Las salidas conservan sus denominadores y se interpretan dentro del soporte declarado.
+This module calculates descriptive metrics and does not estimate intervals on its own. The later orchestrator implements bootstrap grouped by patient for the main binary metrics; its assumptions and limits are in EVALUATION_SUITES.md. The outputs retain their denominators and are interpreted within the declared support.
 
-## 🧪 Comprobación
+## ▪ Verification
 
     .venv/bin/python -m unittest tests.test_classification -v
 
-Las pruebas usan casos sintéticos de ranking perfecto/invertido, clases desbalanceadas, empates, clases ausentes, límites de bins y entradas inválidas. Incluyen un oráculo independiente de comparación por pares para AUROC, enumeración independiente de umbrales para average precision y ejemplos numéricos de la documentación oficial de scikit-learn. El módulo de producción usa solo la biblioteca estándar de Python.
+The tests use synthetic cases of perfecto/invertido ranking, unbalanced classes, empates, absent classes, bins limits and invalid inputs. They include an independent peer comparison oracle for AUROC, independent listing of threshold for average precision and numerical examples of official scikit-learn documentation. The production module uses only the Python standard library.
 
-## 🔗 Fuentes primarias
+## - Primary sources
 
-Consulta de documentación oficial realizada el 9 de noviembre de 2026.
+Official documentation consultation conducted on 9 November 2026.
 
-[^1]: scikit-learn. [roc_auc_score: métricas a partir de scores y probabilidades](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.roc_auc_score.html).
-[^2]: scikit-learn. [average_precision_score: suma ponderada de precision por incremento de recall](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.average_precision_score.html).
-[^3]: scikit-learn. [brier_score_loss: convención binaria y ejemplo numérico](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.brier_score_loss.html).
+[^1]: scikit-learn. [roc_auc_score: metrics from scores and probabilities](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.roc_auc_score.html).
+[^2]: scikit-learn. [average_precision_score: weighted sum of recall increase precision](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.average_precision_score.html).
+[^3]: scikit-learn. [brier_score_loss: binary convention and numerical example](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.brier_score_loss.html).
 [^4]: scikit-learn. [calibration_curve: frecuencia positiva y probabilidad media en bins uniformes](https://scikit-learn.org/stable/modules/generated/sklearn.calibration.calibration_curve.html).

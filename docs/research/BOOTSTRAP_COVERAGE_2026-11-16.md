@@ -1,35 +1,35 @@
-# Validación sintética del bootstrap pareado de macro-AUROC
+# Synthetic Validation of Macro-AUROC Paid Bootstrap
 
-_Registro de validación de software — 16 de noviembre de 2026_
+_ Software validation register - 16 November 2026 _
 
 ---
 
 ## 🧪 Resultado
 
-Se evaluó `bootstrap_paired_macro_auroc` con 1.000 cohortes sintéticas independientes. Cada cohorte tuvo 50 pacientes, dos estudios por paciente y cuatro etiquetas; para cada cohorte se solicitaron 2.000 réplicas de bootstrap por paciente y un intervalo percentil bilateral del 95%.
+`bootstrap_paired_macro_auroc` was evaluated with independent synthetic cohorts 1.000. Each cohort had 50 patients, two studies per patient and four labels; for each cohort 2,000 replicates of bootstrap per patient and a bilateral percentile interval of 95% were requested.
 
-| Comprobación | Resultado |
+| Verification | Resultado |
 |---|---:|
-| Cobertura empírica del intervalo | 94,1% (941/1.000) |
-| IC Monte Carlo de Wilson del 95% para la cobertura | 92,46%–95,40% |
+| Empirical range coverage | 94,1% (941/1.000) |
+| IC Monte Carlo de Wilson of the 95% for coverage | 92,46%–95,40% |
 | Valor verdadero de Δ macro-AUROC en el generador | 0,03815 |
-| Cohortes no estimables por soporte | 0/1.000 |
-| Réplicas bootstrap por cohorte | 2.000 |
-| Diferencia máxima frente a la referencia independiente | 1,11 × 10⁻¹⁶ |
+| Non-estimable support cohorts | 0/1.000 |
+| Bootstrap replicas by cohort | 2.000 |
+| Maximum difference against independent reference | 1,11 × 10⁻¹⁶ |
 
-La cobertura simulada es compatible con el objetivo nominal de 95% en este escenario. La referencia independiente calculó AUROC mediante la definición pareada positiva-negativa y expandió las muestras de pacientes con reemplazo; utilizó NumPy, sin reutilizar el cálculo de rangos agrupados del paquete. Scikit-learn no estaba instalado y no se añadió como dependencia.
+The simulated coverage is compatible with the nominal target of 95% in this scenario. The independent reference calculated AUROC by the positive-negative, combined definition and expanded the samples of patients with replacement; it used NumPy, without reusing the package's grouped range calculation. Scikit@-@ learn was not installed and was not added as a dependency.
 
 ## 🧬 Escenario simulado
 
-Las etiquetas por estudio se generaron con prevalencia 0,50. Cada paciente tuvo dos estudios y un efecto aleatorio compartido por etiqueta con desviación estándar 0,45; cada score añadió ruido de estudio con desviación estándar 1,0. Las señales medias para modelos A/B fueron 0,90/0,70; 0,82/0,67; 0,75/0,58; y 0,68/0,54. La diferencia poblacional conocida se obtuvo de las distribuciones normales marginales de los scores.
+The labels per study were generated with prevalence 0,50. Each patient had two studies and a random effect shared by label with standard deviation 0,45; each score added study noise with standard deviation 1,0. The mean signals for models A/B were 0,90/0,70; 0,82/0,67; 0,75/0.58; and 0,68/0.54. The known population difference was obtained from normal marginal distributions of the scores.
 
-La semilla fue `20261116`. El generador, la referencia independiente y los parámetros se conservan en [`scripts/validate_paired_bootstrap_coverage.py`](../../scripts/validate_paired_bootstrap_coverage.py).
+The seed was `20261116`. The generator, the independent reference and the parameters are preserved in [`scripts/validate_paired_bootstrap_coverage.py`](../../scripts/validate_paired_bootstrap_coverage.py).
 
-## 🔍 Comparación independiente y pruebas focalizadas
+## ▪ Independent comparison and targeted tests
 
-La referencia NumPy usó las mismas secuencias de remuestreo de pacientes, pero una implementación AUROC distinta basada en comparar cada score positivo con cada score negativo. El punto estimado, los dos límites del intervalo y el número de réplicas utilizables coincidieron; la máxima diferencia absoluta fue 1,11 × 10⁻¹⁶.
+The NumPy reference used the same patient resampling sequences, but a different AUROC implementation based on comparing each positive score to each negative score. The estimated point, the two interval limits and the number of usable replicas coincided; the maximum absolute difference was 1,11 × 10,
 
-La suite focalizada `tests.test_evaluation_uncertainty` ejecutó 13 pruebas y terminó correctamente. Incluye tres pruebas nuevas para el contraste pareado: resultado determinista y sin IDs exportados, alineación entre modelos y límites de configuración/soporte.
+The `tests.test_evaluation_uncertainty` focused suite ran 13 tests and finished correctly. It includes three new tests for the paired contrast: deterministic result and without exported IDs, alignment between models and n/soporte. configuration limits
 
 Comando reproducible:
 
@@ -42,8 +42,8 @@ PYTHONPATH=src UV_CACHE_DIR=/private/tmp/cxr-auditbench-uv-cache \
   uv run --no-sync python -m unittest tests.test_evaluation_uncertainty -q
 ```
 
-## ⚠️ Alcance de la evidencia
+## The scope of the evidence
 
-Esta prueba valida consistencia interna y cobertura bajo un solo generador balanceado y con tamaños de clúster uniformes. No demuestra cobertura para prevalencias bajas, tamaños de clúster variables, score ties, soportes escasos, otra población de estudios ni datos PadChest. No estima precisión suficiente para el estudio ni justifica un margen de equivalencia δ. Esos análisis requieren primero metadata autorizada y después supuestos explícitos de prevalencia, clústeres y correlación esperada entre modelos.
+This test validates internal consistency and coverage under a single balanced generator with uniform cluster sizes. It does not show coverage for low prevalence, variable cluster sizes, score ties, scarce supports, other study population or PadChest data. It does not estimate sufficient precision for the study or justify a margin of equivalence. These analyses require first authorized metadata and then explicit assumptions of prevalence, clusters and expected correlation between models.
 
-**Estado:** validación sintética inicial completada; conservación del método condicionada a ampliar escenarios de precisión cuando exista metadata. No se leyeron imágenes o checkpoints y no se ejecutaron experimentos de modelos.
+**Status:** initial synthetic validation completed; maintenance of the method conditioned to extend precision scenarios when methadata exists. No images or checkpoints were read and no model experiments were performed.

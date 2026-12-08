@@ -1,7 +1,7 @@
-# Evidencia
+# Evidence
 
-Esta capa implementará la validación y almacenamiento de manifiestos, predicciones normalizadas y objetos de evidencia. Los contratos iniciales están en **schemas/**.
+This layer will implement the validation and storage of manifests, standard predictions and evidence objects. The initial contracts are in ** schemas/**.
 
-Las ejecuciones nuevas usan el contrato engineering-run-0.4.0 definido por inference.py, con política de recuperación explícita, inventario de imagen original y memoria máxima de proceso/GPU cuando el runtime la informa. El analizador conserva compatibilidad con manifiestos 0.1.0–0.3.0. Sus snapshots, artefactos y hashes se describen en docs/ENGINEERING_RUN.md. Los esquemas generales de schemas/ siguen siendo borradores y no se presentan como validadores ya aplicados a ese contrato de ingeniería.
+The new executions use the company-run-0.4.0 contract defined by inference.py, with explicit recovery policy, original image inventory and maximum memory of proceso/GPU when the runtime reports it. The analyzer retains compatibility with 0.1.0 - 0.3.0 manifests. Its snapshots, artifacts and hashes are described in docs/ENGINEERING_RUN.md. The general schemas / are still erators and are not presented as validators already applied to this engineering contract.
 
-Cada resultado debe enlazar con la configuración, versiones, hashes disponibles, métrica, intervalo de incertidumbre, soporte muestral, interpretación y artefactos. Las rutas de almacenamiento serán configurables y los datos locales no se incorporarán a Git.
+Each result must link to the configuration, versions, available hashes, metric, uncertainty interval, sample support, interpretation and artifacts. The storage routes will be configurable and the local data will not be incorporated into Git.

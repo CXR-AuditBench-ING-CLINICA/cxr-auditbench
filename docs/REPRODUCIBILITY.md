@@ -1,70 +1,70 @@
-# Repetibilidad numérica de ejecuciones de ingeniería
+# Numerical repetition of engineering executions
 
-La CLI permite comparar directorios completos sin exponer identificadores:
+The CLI allows you to compare complete directories without exposing identifiers:
 
     uv run --no-sync cxr-auditbench run compare --runs \
       runs/chexzero-valid-engineering-01 \
       runs/chexzero-valid-engineering-02 \
       runs/chexzero-valid-engineering-03
 
-_Contrato descriptivo para repeticiones del mismo protocolo de desarrollo._
+_ Descriptive contract for repetitions of the same development protocol. _
 
 ---
 
-## 🔎 Alcance
+## Scope
 
-`compare_engineering_runs(run_dirs)` acepta una secuencia ordenada de al menos dos directorios de ejecuciones completas. El primer directorio es la referencia y cada directorio posterior constituye una repetición. Los directorios y sus identificadores de ejecución deben ser distintos. La comparación describe las puntuaciones por estudio guardadas por el runner; no produce una conclusión clínica ni intervalos de confianza.
+`compare_engineering_runs(run_dirs)` accepts an orderly sequence of at least two complete execution directories. The first directory is the reference and each subsequent directory constitutes a repetition. The directories and their execution identifiers must be different. The comparison describes the scores per study saved by the runner; it does not produce a clinical conclusion or confidence intervals.
 
-La API está en [reproducibility.py](../src/cxr_auditbench/evaluation/reproducibility.py). El runner actual emite `engineering-run-0.4.0`; el analizador mantiene compatibilidad con manifiestos históricos `0.1.0`–`0.3.0`.
+The API is in [reproducibility.py](../src/cxr_auditbench/evaluation/reproducibility.py). The current runner emits `engineering-run-0.4.0`; the analyzer maintains compatibility with historical manifests `0.1.0` - `0.3.0`.
 
 ## 🔒 Identidad e integridad
 
-Antes de calcular diferencias, todos los manifiestos deben declarar estado `complete`, propósito `development_engineering` e `independent_external_claim: false`. Las siguientes condiciones deben coincidir:
+Before calculating differences, all manifests must declare `complete` state, `development_engineering` purpose and `independent_external_claim: false`. The following conditions must match:
 
 | Grupo | Condiciones comparadas |
 | --- | --- |
-| Configuración | `canonical_configuration_sha256` |
-| Modelo | Diccionario completo: checkpoint, commit de fuente, hashes de archivos y demás campos |
-| Datos | Diccionario completo de identidad del dataset, `cohort_sha256` y recuentos |
-| Tarea | Etiquetas nativas, selección, agregación y política de referencia |
+| Settings | `canonical_configuration_sha256` |
+| Model | Full dictionary: checkpoint, source commit, file hashes and other fields |
+| Data | Full identity dictionary of the dataset, `cohort_sha256` and counts |
+| Tarea | Native Tags, selection, aggregation and reference policy |
 | Entradas | Diccionario completo de preprocesamiento |
-| Ejecución | Dispositivo, versiones de software, semilla, hilos, tamaño de lote y otros campos declarados |
-| Seudónimos | `pseudonym_key_sha256` |
-| Implementación | Diccionario completo `implementation.file_sha256` |
+| Implementation | Device, software versions, seed, threads, batch size and other declared fields |
+| Seudonyms | `pseudonym_key_sha256` |
+| Implementation | Diccionario completo `implementation.file_sha256` |
 
-El commit Git y el indicador de árbol modificado pueden variar: un cambio de documentación puede modificar esos metadatos sin modificar los archivos ejecutados. También pueden variar la representación textual de la configuración, el identificador de ejecución, los tiempos y las fechas; la configuración canónica y los hashes de los archivos de implementación permanecen iguales.
+The compact Git and the modified tree indicator may vary: a change of documentation can modify those metadata without changing the executed files. They can also vary the textual representation of the configuration, the execution identifier, the times and dates; the canonical configuration and the hashes of the implementation files remain the same.
 
-Cada archivo `image-predictions.jsonl` y `study-predictions.jsonl` se lee como una instantánea de bytes y se verifica frente a su propio SHA-256 y tamaño registrados. Ambos se verifican antes de interpretar las predicciones por estudio. Solo se abren esos nombres fijos; las rutas de artefactos suministradas por el manifiesto no se ejecutan ni se recorren. Se rechazan enlaces simbólicos de los archivos leídos.
+Each `image-predictions.jsonl` and `study-predictions.jsonl` file is read as a byte snapshot and verified in front of its own SHA-256 file and registered size. Both are verified before interpreting the predictions per study. Only those fixed names are opened; the artifacts routes provided by the manifesto are not executed or routed. Symbolic links of the read files are rejected.
 
-Las claves `case_id` alinean los estudios en memoria, con independencia del orden de las filas o de las etiquetas. Se rechazan claves duplicadas, etiquetas ausentes o diferentes, puntuaciones ausentes o no finitas y diferencias de metadatos o referencias. La cobertura por estudio, imagen y paciente debe coincidir con los recuentos del manifiesto. Las claves individuales y las rutas no se devuelven ni se incluyen en errores.
+`case_id` keys align the studies in memory, regardless of the order of the rows or labels. Double keys, absent or different tags, absent or non-finite scores, and metadata or reference differences are rejected. The coverage by study, image and patient must match the manifesto counts. Individual keys and routes are not returned or included in errors.
 
-La verificación establece consistencia con el manifiesto suministrado. No autentica un manifiesto de procedencia desconocida, no demuestra que dos directorios se hayan ejecutado de forma independiente y no recalcula las medias de imagen a estudio. La interpretación del JSONL de imágenes queda a cargo del runner. Los límites de lectura son 1 MiB por manifiesto y 256 MiB por artefacto de predicciones.
+The verification establishes consistency with the supplied manifesto. It does not authenticate a manifest of unknown origin, it does not show that two directories have been independently executed and does not recalculate the image media to study. The interpretation of the JSONL of images is in charge of the runner. The reading limits are 1 MiB by manifesto and 256 MiB by object of predictions.
 
 ## 📐 Diferencias calculadas
 
-Para cada repetición se forma el vector de diferencias absolutas entre puntuaciones del mismo estudio y etiqueta respecto a la primera ejecución. **RPD** es la mediana de las diferencias estudio-etiqueta agrupadas sobre todas las repeticiones declaradas; se expresa en unidades de puntuación y no es un porcentaje relativo. El máximo se calcula sobre ese mismo conjunto. Se conserva además el resumen independiente de cada repetición.
+For each repetition the vector of absolute differences between scores of the same study and label is formed with respect to the first execution. **RPD** is the median of the study differences - label grouped on all declared repetitions; it is expressed in units of score and is not a relative percentage. The maximum is calculated on the same set. In addition, the independent summary of each replay is kept.
 
-| Campo por repetición | Definición |
+| Field by repetition | Definition |
 | --- | --- |
-| `rpd_median_absolute_drift` | Mediana de todas las diferencias absolutas; para longitud par, media de los dos valores centrales |
-| `max_absolute_drift` | Mayor diferencia absoluta |
-| `mean_absolute_drift` | Media de las diferencias absolutas |
-| `n_differences` | Número de puntuaciones numéricamente diferentes, sin tolerancia ni redondeo previo |
-| `n_compared_scores` | Número de estudios por número de etiquetas |
+| `rpd_median_absolute_drift` | Median of all absolute differences; for torque length, average of the two central values |
+| `max_absolute_drift` | Greater absolute difference |
+| `mean_absolute_drift` | Average absolute differences |
+| `n_differences` | Number of numerically different scores, no tolerance or previous rounding |
+| `n_compared_scores` | Number of studies per number of labels |
 
-La salida `aggregate` representa conjuntamente todas las diferencias de todos los repeats respecto a la primera ejecución; `comparisons` conserva los resúmenes por repetición. Una diferencia cero describe igualdad numérica en esos artefactos bajo las condiciones comprobadas. Los tiempos de `runtime_manifest` proceden de los manifiestos; el comparador no mide nuevamente la inferencia. El resultado incluye sus hashes y ordinales de ejecución, sin copiar identificadores de observaciones. `uncertainty.status` es `not_estimated`. OTRI no está implementado; requiere una definición y validación separadas para intervenciones contrafactuales.
+The `aggregate` output together represents all the differences of all the repeat with respect to the first execution; `comparisons` retains the replay summaries. A zero difference describes numerical equality in these artifacts under the proven conditions. `runtime_manifest` times come from the manifests; the comparator does not measure the inference again. The result includes its running hashes and ordinals, without copying observation identifiers. `uncertainty.status` is `not_estimated`. OTRI is not implemented; it requires a separate definition and validation for counter-current interventions.
 
 ```mermaid
 flowchart LR
-    accTitle: Comparación de repeticiones de ingeniería
-    accDescr: Las ejecuciones completas con identidad coincidente y artefactos verificados se alinean por estudio y etiqueta para generar diferencias agregadas contra la primera ejecución.
-    manifests["Manifiestos completos"] --> identity["Identidad coincidente"]
-    identity --> hashes["SHA-256 y tamaños"]
-    hashes --> aligned["Estudios y etiquetas alineados"]
-    aligned --> aggregate["Diferencias contra la referencia"]
+    accTitle: Comparison of engineering repetitions
+    accDescr: Complete executions with matching identity and verified artifacts are aligned by study and label to generate aggregate differences against the first execution.
+    manifests["Full Manifesto"] --> identity["Coincident identity"]
+    identity --> hashes["SHA-256 and sizes"]
+    hashes --> aligned["Linked studies and labels"]
+    aligned --> aggregate["Differences against reference"]
 ```
 
-## 🧪 Uso y comprobación
+## ▪ Use and verification
 
 ```python
 from pathlib import Path
@@ -77,7 +77,7 @@ result = compare_engineering_runs([
 ])
 ```
 
-`ReproducibilityError`, subclase de `ValueError`, señala evidencia incompleta o incompatible con un mensaje sin identificadores de observaciones. Las pruebas usan únicamente artefactos sintéticos con hashes exactos:
+`ReproducibilityError`, subclass of `ValueError`, points to incomplete evidence or incompatible with a message without observation identifiers. The tests use only synthetic artifacts with exact hashes:
 
 ```bash
 .venv/bin/python -m unittest tests.test_reproducibility -v

@@ -1,33 +1,33 @@
-# Arquitectura inicial
+# Initial architecture
 
-## Flujo de datos
+## Data flow
 
-Configuración congelada → validación de elegibilidad y linaje → adaptadores de dataset y modelo → predicciones normalizadas → suites de evaluación → objetos de evidencia → tarjeta de auditoría y exportaciones.
+Frozen configuration → eligibility validation and lineage → dataset adapters and model → standard predictions → evaluation suites → evidence objects → audit and export card.
 
-Cada etapa conserva identificadores de versión y referencias a sus entradas. Las predicciones se generan una vez y se reutilizan en métricas, curvas y estratos.
+Each stage retains version identifiers and references to its inputs. Predictions are generated once and reused in metrics, curves and strata.
 
-## Módulos
+## Modules
 
-- **registry/** define qué modelos, datasets, etiquetas y relaciones son conocidos.
-- **adapters/** traduce contratos específicos de cada modelo o dataset a interfaces compartidas.
-- **harmonization/** implementa el mapeo versionado de etiquetas, sin resolver equivalencias por coincidencia de nombres.
-- **inference/** genera una tabla normalizada de resultados a partir de una configuración elegible.
-- **evaluation/** contiene suites; cada suite define cohorte, método, métrica, incertidumbre, evidencia requerida y límites.
-- **evidence/** valida y persiste manifiestos, predicciones, estimaciones y referencias a artefactos.
-- **reporting/** presenta los estados por dimensión y exporta evidencia estructurada.
-- **schemas/** contiene contratos iniciales para que los módulos intercambien datos de forma explícita.
+- ** registry/** defines which models, datasets, labels and relationships are known.
+- ** adapters/** translates specific contracts for each model or dataset to shared interfaces.
+- ** harmonization/** implements the versioned map of labels, without resolving equivalencies by matching names.
+- ** inference/** generates a standardized table of results from an eligible configuration.
+- ** evaluation/** contains suites; each suite defines cohort, method, metric, uncertainty, required evidence and limits.
+- ** evidence/** validates and persists manifests, predictions, estimates and references to artifacts.
+- ** reporting/** presents the states by dimension and exports structured evidence.
+- ** schemas/** contains initial contracts for modules to exchange data explicitly.
 
-## Límites de responsabilidad
+## Separation of responsibilities
 
-- El registro decide elegibilidad; la suite no debe inferir independencia por su cuenta.
-- El adaptador conoce el formato de entrada/salida, pero no decide si una comparación es científicamente válida.
-- La suite calcula evidencia; la tarjeta no vuelve a calcular métricas ni cambia umbrales.
-- Una etiqueta de estado siempre se acompaña de estimación, incertidumbre, soporte, regla y procedencia.
+- The registration decides eligibility; the suite should not infer independence on its own.
+- The adapter knows the entrada/salida format, but does not decide whether a comparison is scientifically valid.
+- The suite calculates evidence; the card does not recalculate metrics or change thresholds.
+- A state label is always accompanied by estimation, uncertainty, support, rule and provenance.
 
-## Versionado
+## Versioning
 
-Se versionan separadamente el benchmark, el protocolo, el mapa de etiquetas, los adaptadores, las métricas y los esquemas. Los resultados guardan hashes de configuración y de entradas disponibles. Un cambio posterior a resultados crea una nueva versión del protocolo.
+The benchmark, protocol, label map, adapters, metrics and schemas are released separately. The results keep set-up and input hashes available. A post-result change creates a new version of the protocol.
 
-## Estado
+## State
 
-Esta arquitectura describe contratos previstos. Aún no hay adaptadores de producción, cálculo de métricas ni generador de tarjetas implementados.
+This architecture describes planned contracts. There are still no production adapters, metric calculation or card generator implemented.
