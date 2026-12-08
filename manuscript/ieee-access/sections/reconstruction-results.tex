@@ -1,0 +1,128 @@
+\section{Comparative baseline results}
+\label{sec:baseline}
+Table~\ref{tab:primary} and Fig.~\ref{fig:rank} present the same primary reference and eligible cohort across the six configurations. The original systems' archived point estimates reproduced within \(2\times10^{-12}\). The two XRV distributions and the language-model scores were aligned by source image and verified to have the same reference and patient partition. Different pseudonym strings were checked for one-to-one grouping equivalence. Figure~\ref{fig:curves} retains the score-threshold patterns for all five findings. The PR baselines reflect image-level prevalence, including the low prevalence of edema. The large AUROC of some configurations for cardiomegaly corresponds to considerably lower AP. This matters for positive yield and is not a contradiction between metrics.
+
+The primary macro AUROC/AP estimates of XRV-CH, XRV-NB, CheXzero single, CheXzero ensemble, MedCLIP and CXR-CLIP were \(0.641/0.142\), \(0.648/0.137\), \(0.761/0.234\), \(0.771/0.245\), \(0.390/0.068\) and \(0.761/0.235\), respectively. Macro averages are summaries over findings, without a combined clinical operating threshold. Pleural effusion provided the largest AP for multiple systems. Cardiomegaly and edema had comparatively fewer positive images and sensitivity to the high-score tail. Accordingly, apparent rank proximity of two systems for one finding does not imply similar precision at a chosen operating point.
+
+MedCLIP's frozen configuration was weak in this benchmark. Its low rank performance is retained with the documented score semantics. Component qualification of the adapter cannot guarantee transfer to these weak-reference targets or equivalence to prompt choices in the originating studies. Archive003 showed \(+0.072\) cardiomegaly AUROC from the published prompt ensemble versus a singleton (99\% interval \(0.029\) to \(0.130\)). Its support is the patient-disjoint holdout, and its scope is one contrast and reference. This is evidence of prompt dependence, not an empirical repair for all five findings. The measured discrimination comparisons concern complete systems including Q95 versus PNG8 acquisition contracts.
+
+\input{tables/reconstruction_primary}
+\begin{figure*}[!t]
+\centering\includegraphics[width=.99\textwidth]{figures/R01_heatmaps.pdf}
+\caption{Image-equal AUROC and AP by finding and configuration. The heatmaps use different color scales to resolve the two metrics. Values use the common weak-reference cohort.}
+\label{fig:rank}
+\end{figure*}
+\begin{figure*}[!t]
+\centering\includegraphics[width=.88\textwidth]{figures/R02_ROC.pdf}
+\includegraphics[width=.88\textwidth]{figures/R03_PR.pdf}
+\caption{ROC (top) and precision--recall (bottom) for all six configurations. Dashed PR lines denote the five finding-specific empirical prevalences. Vertices are a display subset of observed sklearn vertices.}
+\label{fig:curves}
+\end{figure*}
+
+\section{Multidimensional limitation experiments}
+\label{sec:limitations-results}
+\subsection{Paired inference, aggregation and weighting}
+Figure~\ref{fig:contrasts} preserves the specified common-cohort contrasts and their confidence levels. Larger CheXzero ensemble improvements for one endpoint are not universal across findings: the ensemble-minus-single AUROC contrast for edema remained positive with a narrow lower margin, while several of the other AUROC or AP intervals cross zero. In the fixed-score replay the pooled 99.5\% edema interval was \(0.000417\) to \(0.012263\); its Monte Carlo interval for the lower endpoint was \(0.000295\) to \(0.000561\). A lower positive bound that is numerically stable is still a weak-reference cohort-specific result.
+
+The separate aggregation analysis on 7,553 images from 368 patients found that the median rather than arithmetic mean changed atelectasis AUROC by \(-0.00647\) (99.5\% interval \(-0.01080\) to \(-0.00204\)). Nineteen other construction intervals included zero. Single-member omissions spanned \(-0.00520\) to \(+0.00470\) AUROC by finding in the full-test descriptive analysis. Neither experiment preselects an improved ensemble. The performance one would retain or lose after changing a member depends on finding, metric and sampling variability.
+
+In the two XRV variants, the image-equal macro AUROC difference (CH minus NB) was \(-0.0079\) (95\% interval \(-0.0138\) to \(-0.0013\)); patient-equal weighting gave \(-0.0254\) (\(-0.0355\) to \(-0.0150\)). The consolidation contrast changed direction. Weighting determines how patients with different study counts affect the positive-negative comparison; the reversal is a change in estimand on the same cohort. The all-six secondary analysis in Fig.~\ref{fig:weights} reveals additional large within-system changes. CheXzero ensemble macro AUROC rose from 0.771 to 0.870 while its macro AP changed from 0.245 to 0.262; XRV-CH macro AUROC rose from 0.641 to 0.694 while macro AP fell from 0.142 to 0.122. The latter illustrates why the impact on discrimination depends on which statistic is reported. The new intervals describe each estimand rather than testing a post hoc collection of pairwise hypotheses.
+
+\begin{figure*}[!t]
+\centering\includegraphics[width=.96\textwidth]{figures/R04_original_paired.pdf}
+\caption{Historical prespecified paired differences and 99.5\% intervals for AUROC and AP. Positive direction follows the order of the named contrasts.}
+\label{fig:contrasts}
+\end{figure*}
+\begin{figure*}[!t]
+\centering\includegraphics[width=.95\textwidth]{figures/R05_estimands.pdf}
+\caption{Secondary sensitivity of the six macro estimates to patient-equal weighting. The underlying finding-specific intervals and support are available as structured aggregates.}
+\label{fig:weights}
+\end{figure*}
+
+\subsection{Reference effects and subgroup structure}
+The expert panel changed the observed outcome independently of the score. The all-findings expert source had 810 overlapping PA images and 532 patients before audit exclusions, and the scored comparison retained 808 images and 531 patients. Several cases with no weak atelectasis label were positive according to the expert panel; conversely, the panel marked some weak positives negative. Reader-pair disagreement for atelectasis was approximately 31\% on the metadata panel. Such asymmetry can change both prevalence and the arrangement of positive and negative scores. The new all-six secondary analysis in Figure~\ref{fig:reference} applies both references to the exact same scores and observations. Expert-minus-weak atelectasis AUROC was +0.183 for XRV-CH (95\% interval 0.116 to 0.249), +0.109 for CheXzero single (0.056 to 0.171) and -0.060 for MedCLIP (-0.132 to 0.011). For edema, 22 expert-positive patients and only eight weak-positive patients allowed descriptive estimates but no admitted interval under the ten-per-class rule. A selected PA expert panel remains a limited reference. Full audit metadata and both source panels belong in the supplement.
+
+Projection-specific estimation on all six configurations uses actual metadata with cluster-resampled uncertainty. For edema, CheXzero ensemble AUROC was 0.741 on AP (\(0.716\) to \(0.766\)) and 0.827 on PA (\(0.778\) to \(0.870\)); the PA interval is wider under its reference-specific support. Figure~\ref{fig:subgroup} also shows examples where intervals overlap. These are descriptive strata with different case mix and repeated patients. Comparing interval endpoints across projections does not provide a paired effect interval. The secondary recorded-age and sex analysis extends edema and effusion to all six configurations; 39 patients with a positive edema image were present in the oldest recorded age stratum. A patient can contribute to multiple recorded age strata. No fairness claim is made from subgroup intervals in one cohort.
+
+\begin{figure*}[!t]
+\centering\includegraphics[width=.93\textwidth]{figures/R06_six_reference.pdf}
+\caption{Expert-minus-weak AUROC for all six systems on identical scores and admitted observations. Open markers denote estimates without admitted intervals.}
+\label{fig:reference}
+\end{figure*}
+\begin{figure*}[!t]
+\centering\includegraphics[width=.97\textwidth]{figures/R07_projection_strata.pdf}
+\caption{Secondary AP/PA stratification for edema and effusion. Intervals are marginal cluster-percentile intervals. Projection-specific positive and negative supports are supplied in the aggregate JSON.}
+\label{fig:subgroup}
+\end{figure*}
+
+\subsection{Calibration and selective prediction}
+We ask whether instantiated score configurations supply useful individual variation beyond fitting prevalence. In the new shared calibration split, the CheXzero ensemble attained edema Brier skill of \(0.0610\) (95\% interval \(0.0473\) to \(0.0731\)); CXR-CLIP attained \(0.0439\) (\(0.0325\) to \(0.0550\)). MedCLIP had \(0.000626\) (\(-0.000541\) to \(0.001831\)), compatible with little or no gain under this fixed-fit weak reference. Figure~\ref{fig:calresult} shows why probability agreement should be read with occupied-bin support and a simple prevalence comparator. Very similar probability estimates can be numerically well aligned while offering little individual resolution. This is a case of calibration and discrimination yielding different operational information.
+
+For abstention, the score-to-threshold conversion imposes a particular decision and confidence order. We therefore compare balanced error at achieved coverage and preserve low or undefined support. Tight confidence ranges can retain more cases than requested when tying observations are kept. A flat or rising selective-risk trajectory at lower coverage is informative: selecting confident cases does not necessarily improve the error measure or preserve clinically important positive cases. Coverage patterns here are within NIH and tied to the selected probability and reference. The historical XRV refitting experiment increased Brier-skill interval width by 0.06\% to 25.0\% after resampling both partitions. That finding concerns calibrator uncertainty; the new fixed-fit six-system results do not re-estimate it.
+
+\begin{figure*}[!t]
+\centering\includegraphics[width=.99\textwidth]{figures/R08_R10_calibration.pdf}
+\caption{Edema reliability on occupied bins, Brier skill against fit prevalence, and balanced error versus achieved coverage. Brier intervals condition on fixed calibration fits. Missing balanced-error values are not interpolated.}
+\label{fig:calresult}
+\end{figure*}
+
+\subsection{Acquisition sensitivity and shortcut controls}
+Matched AP/PA experiments address whether recorded acquisition captures a systematic score difference even after restricting patient and weak findings. In 4,223 pairs from 959 patients, the observed AP mean exceeded PA by \(0.212\) for XRV-CH cardiomegaly (99.5\% interval \(0.198\) to \(0.226\)) and by \(0.251\) for XRV-NB edema (\(0.234\) to \(0.269\)). The all-six secondary matched results in Figure~\ref{fig:matched} retain directions in each system's native score units. For edema, CXR-CLIP changed by +0.0119 and the CheXzero ensemble by +0.00613, whereas MedCLIP changed by +0.165. These magnitudes do not define a pooled cross-model effect, because the score scales differ. The experiment is observational within NIH; projection may correlate with disease severity, positioning, portable equipment, timing or unmeasured care context. It cannot isolate any of these effects.
+
+For the standardized marker experiment, the paired comparator is the other corner of the same image under the same encoding route. In 96 radiographs from 47 patients, the CXR-CLIP atelectasis difference between perturbation locations was \(+0.00151\) (95\% interval \(0.00135\) to \(0.00171\)). This small but measurable effect demonstrates sensitivity to a controlled signal. It does not establish that the unedited model relies on a clinically irrelevant natural feature. XRV intensity response and the separate archive003 acquisition derivatives have their own supports and remain available for comparison. Comparative inference against harmonized real-feature intervention or external OOD inputs remains unexecuted.
+
+\begin{figure*}[!t]
+\centering\includegraphics[width=.93\textwidth]{figures/R12_six_matched.pdf}
+\caption{Secondary matched AP-minus-PA score contrasts, with 95\% marginal intervals on native score scales. The historical adjusted XRV analyses remain separate.}
+\label{fig:matched}
+\end{figure*}
+
+\subsection{Spatial plausibility versus classifier fidelity}
+The expanded box study considered 49 patients across three compatible findings, with 18 patients within each finding and overlap across findings. Image gradients from both XRV models concentrated more in anatomical boxes than in equal-area in-frame translations. However, the fidelity contrast evaluates what changes after resetting the final classifier. For cardiomegaly the trained-minus-reset enrichment was \(+0.057\) (95\% interval \(0.033\) to \(0.085\)) and \(+0.072\) (\(0.046\) to \(0.093\)); for pleural effusion both reset-control intervals included zero. A plausible hotspot may be anatomically concentrated regardless of whether its signal is specific to the trained classifier. Hence the area-control evidence and reset evidence must be reported separately. These are localization measurements for classification outputs. They are not validated segmentation or explanations of clinical judgments.
+
+\begin{figure*}[!t]
+\centering\includegraphics[width=.96\textwidth]{figures/R16_spatial.pdf}
+\caption{Expanded attribution mass against translated boxes and reset classifiers. Patient support is 18 within each reported finding; intervals describe those cohorts.}
+\label{fig:spatialresult}
+\end{figure*}
+
+\section{Validation of the evaluation framework}
+\label{sec:validity}
+The 2,600-cohort assurance experiment used seven scenarios involving rare labels, sample sizes and observation mechanisms. Figure~\ref{fig:simulation} shows their different interval-yield and coverage implications. At 0.5\% prevalence, 61 of 1,000 cohorts yielded intervals, with 50 covers (82.0\% of estimable cohorts, 5.0\% unconditional). At 1.0\% prevalence with 80 patients, all 21 estimable intervals covered, but only 2.1\% of all 1,000 repetitions did so. These examples expose selection from conditioning on enough support. They do not order methods or infer the prevalence effect in isolation, because other scenario conditions vary. The critical contribution is carrying denominators, invalid replicates and lack of evidence through reporting.
+
+Separately, the empirical bootstrap stability check retained the zero-relative interpretation of all 20 prespecified intervals across 2,000 and two independent 20,000-draw streams. The largest difference between the independent runs at an endpoint was 0.000832. The distribution of a fixed-data interval estimate across seeds is not coverage under new data. The two analyses address complementary statistical reproducibility questions.
+
+In the integrity harness (Fig.~\ref{fig:faultresults}), the earlier pipeline produced expected outcomes for eight induced faults, with six inconclusive cases overall and no evaluable accepted clean control. The audited revision handled twelve induced faults and accepted two clean controls without inconclusive cases. Within the interpretable cases, there was no observed invalid acceptance in either revision. Denominators make this interpretation different from claiming that an earlier revision had no faults. In the separate arithmetic oracle, positional alignment changed an otherwise plausible synthetic paired delta by \(+0.25\); key alignment recovered zero distortion. A third engineering check compared 40 label-level AUROC/AP calculations with scikit-learn over fixed inputs, with maximum absolute difference \(1.11\times10^{-16}\). These validate specific contracts and their implementation. They cannot detect every unseen provenance failure.
+
+\begin{figure*}[!t]
+\centering\includegraphics[width=.95\textwidth]{figures/R17_statistical_assurance.pdf}
+\caption{Interval yield, coverage conditional on estimability, and unconditional success in the seven historical scenarios. The two rare settings each have 1,000 cohorts; the others each have 120.}
+\label{fig:simulation}
+\end{figure*}
+\begin{figure*}[!t]
+\centering\includegraphics[width=.95\textwidth]{figures/R18_integrity_challenge.pdf}
+\caption{Integrity harness outcomes by distinct case. The earlier revision lacks a denominator for improper clean blocking. Each case had three repeated executions.}
+\label{fig:faultresults}
+\end{figure*}
+
+\section{Computational reproducibility and efficiency}
+Figure~\ref{fig:runtime} connects compute cost to the matched profile rather than earlier archived per-phase timings from different routes. In three A100 trials, ten-minus-nine elapsed time was \(-12.77\), \(+6.38\), and \(+5.74\) seconds. Conditions shared the allocation and timing boundary. Order and cache effects can still vary; inference about consistently faster latency requires additional homogeneous repetitions. Both allocations had the same recorded peak tensor allocation in the matched profile. That is an allocator measure and does not establish equal total resource consumption.
+
+The strict off-configuration replay exceeded the \(10^{-5}\) per-member absolute tolerance (\(2.49\times10^{-5}\), SLURM 39775). The historical runtime diagnosis (39777), using original batch size and module-default numerical settings, reproduced member and aggregate scores exactly for 128 images from 54 patients. The two technical results are retained as a failed and a successful experiment. Batch configuration and TF32 settings varied together. The diagnostic cannot isolate the causal contribution of either, and the full cohort remains outside the clean replay claim.
+
+\begin{figure*}[!t]
+\centering\includegraphics[width=.94\textwidth]{figures/R15_R19_runtime.pdf}
+\caption{Matched A100 time differences and distinct fresh replay results. Job 39775 exceeded the predefined tolerance; job 39777 matched the bounded subset under historical settings.}
+\label{fig:runtime}
+\end{figure*}
+
+\section{Observatory and dissemination}
+The scientific register and cards retain available measurement, statistical support and decision eligibility separately (Fig.~\ref{fig:dissemination}). Aggregate JSON, figures, tables and portable claim locators have verified identities. The evidence states distinguish observed measurements, unavailable source or reference and incompatible task. A hash-verifiable demonstration supports reproducibility of the presentation. It does not imply that replaying a clinical study from independently admitted data has occurred. Table~\ref{tab:coverage} identifies where there is comparable six-configuration evidence and where follow-up remains specific to a route or subset.
+
+\begin{figure*}[!t]
+\centering\includegraphics[width=.98\textwidth]{figures/M11.pdf}
+\caption{Measurement, support and eligibility bind to the signed release artifacts and appear as distinct fields in the cards and inspector.}
+\label{fig:dissemination}
+\end{figure*}
+\input{tables/reconstruction_coverage}
+\FloatBarrier

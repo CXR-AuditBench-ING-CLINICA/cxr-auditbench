@@ -1,0 +1,194 @@
+source,element,title_or_metric,classification_or_support,disposition_or_estimate
+sections/article.tex,1,Three approved phases and the path from eligibility to verified claims.,SUPPORTING_DOCUMENTATION,Replace overview figure with verified flow and concise dissemination subsection
+sections/article.tex,2,Within-NIH AP/PA recognition and matched-pair entropy concordance.,SECONDARY_SCIENTIFIC_EVIDENCE,Synthesize with a related result panel and move detail to supplement
+sections/extended.tex,1,"Five common NIH findings, scored with release-specific model contracts.",SECONDARY_SCIENTIFIC_EVIDENCE,Synthesize with a related result panel and move detail to supplement
+sections/extended.tex,2,Average precision for the eligible common findings and configurations under NIH weak labels.,SECONDARY_SCIENTIFIC_EVIDENCE,Synthesize with a related result panel and move detail to supplement
+sections/extended.tex,3,Historical and independent endpoint stability for the edema CheXzero ensemble-minus-single AUROC contrast.,SECONDARY_SCIENTIFIC_EVIDENCE,Synthesize with a related result panel and move detail to supplement
+sections/extended.tex,4,"Box localization against spatial and classifier-reset controls, with patient-cluster intervals.",SECONDARY_SCIENTIFIC_EVIDENCE,Synthesize with a related result panel and move detail to supplement
+sections/extended.tex,5,Weak-reference calibration evidence with reported cohort and model support.,SECONDARY_SCIENTIFIC_EVIDENCE,Synthesize with a related result panel and move detail to supplement
+sections/extended.tex,6,Edema selective risk versus coverage in the reported within-NIH evaluation.,SECONDARY_SCIENTIFIC_EVIDENCE,Synthesize with a related result panel and move detail to supplement
+sections/extended.tex,7,"Observed browser output from the final aggregate build, with cohort, model, and evidence navigation.",SUPPORTING_DOCUMENTATION,Replace overview figure with verified flow and concise dissemination subsection
+sections/extended.tex,8,Evidence inspector showing the successful historical-runtime replay artifact and distinct scientific eligibility.,SUPPORTING_DOCUMENTATION,Replace overview figure with verified flow and concise dissemination subsection
+sections/supplement.tex,1,Paired 99.5 percent AUROC intervals and 95 percent computational endpoint bands for edema.,SECONDARY_SCIENTIFIC_EVIDENCE,Synthesize with a related result panel and move detail to supplement
+sections/supplement.tex,2,Spatial translation and classifier-reset controls in the independent archive001 patient exclusion analysis.,SECONDARY_SCIENTIFIC_EVIDENCE,Synthesize with a related result panel and move detail to supplement
+sections/supplement.tex,3,ROC and precision--recall traces for edema from the admitted two XRV variants. Display points are the aggregate curves included in the evidence register.,SECONDARY_SCIENTIFIC_EVIDENCE,Synthesize with a related result panel and move detail to supplement
+tables/comprehensive.tex,1,"Primary test estimates by finding and configuration, panel 1. n denotes patients; C is interval confidence in percent.",REDUNDANT_PRESENTATION,Detailed historical supplement; cite only synthesized results in main
+tables/comprehensive.tex,2,"Primary test estimates by finding and configuration, panel 2. n denotes patients; C is interval confidence in percent.",REDUNDANT_PRESENTATION,Detailed historical supplement; cite only synthesized results in main
+tables/comprehensive.tex,3,"Primary test estimates by finding and configuration, panel 3. n denotes patients; C is interval confidence in percent.",REDUNDANT_PRESENTATION,Detailed historical supplement; cite only synthesized results in main
+tables/comprehensive.tex,4,"Archive002 original-model and CheXzero-shard comparison, panel 1. n denotes patients; C is interval confidence in percent.",REDUNDANT_PRESENTATION,Detailed historical supplement; cite only synthesized results in main
+tables/comprehensive.tex,5,"Patient-equal sensitivity, panel 1. n denotes patients; C is interval confidence in percent.",REDUNDANT_PRESENTATION,Detailed historical supplement; cite only synthesized results in main
+tables/comprehensive.tex,6,"Patient-equal sensitivity, panel 2. n denotes patients; C is interval confidence in percent.",REDUNDANT_PRESENTATION,Detailed historical supplement; cite only synthesized results in main
+tables/comprehensive.tex,7,"Expert reference and weak-reference sensitivity, panel 1. n denotes patients; C is interval confidence in percent.",REDUNDANT_PRESENTATION,Detailed historical supplement; cite only synthesized results in main
+tables/comprehensive.tex,8,"Expert reference and weak-reference sensitivity, panel 2. n denotes patients; C is interval confidence in percent.",REDUNDANT_PRESENTATION,Detailed historical supplement; cite only synthesized results in main
+tables/comprehensive.tex,9,"Subgroup heterogeneity and projection contrasts, panel 1. n denotes patients; C is interval confidence in percent.",REDUNDANT_PRESENTATION,Detailed historical supplement; cite only synthesized results in main
+tables/comprehensive.tex,10,"Subgroup heterogeneity and projection contrasts, panel 2. n denotes patients; C is interval confidence in percent.",REDUNDANT_PRESENTATION,Detailed historical supplement; cite only synthesized results in main
+tables/comprehensive.tex,11,"Subgroup heterogeneity and projection contrasts, panel 3. n denotes patients; C is interval confidence in percent.",REDUNDANT_PRESENTATION,Detailed historical supplement; cite only synthesized results in main
+tables/comprehensive.tex,12,"Bootstrap numerical stability and endpoint noise, panel 1. n denotes patients; C is interval confidence in percent.",REDUNDANT_PRESENTATION,Detailed historical supplement; cite only synthesized results in main
+tables/comprehensive.tex,13,"Bootstrap numerical stability and endpoint noise, panel 2. n denotes patients; C is interval confidence in percent.",REDUNDANT_PRESENTATION,Detailed historical supplement; cite only synthesized results in main
+tables/comprehensive.tex,14,"Bootstrap numerical stability and endpoint noise, panel 3. n denotes patients; C is interval confidence in percent.",REDUNDANT_PRESENTATION,Detailed historical supplement; cite only synthesized results in main
+tables/comprehensive.tex,15,"Bootstrap numerical stability and endpoint noise, panel 4. n denotes patients; C is interval confidence in percent.",REDUNDANT_PRESENTATION,Detailed historical supplement; cite only synthesized results in main
+tables/comprehensive.tex,16,"Calibration against weak references, panel 1. n denotes patients; C is interval confidence in percent.",REDUNDANT_PRESENTATION,Detailed historical supplement; cite only synthesized results in main
+tables/comprehensive.tex,17,"Calibration against weak references, panel 2. n denotes patients; C is interval confidence in percent.",REDUNDANT_PRESENTATION,Detailed historical supplement; cite only synthesized results in main
+tables/comprehensive.tex,18,"Calibration against weak references, panel 3. n denotes patients; C is interval confidence in percent.",REDUNDANT_PRESENTATION,Detailed historical supplement; cite only synthesized results in main
+tables/comprehensive.tex,19,"Conditional selective risk and coverage, panel 1. n denotes patients; C is interval confidence in percent.",REDUNDANT_PRESENTATION,Detailed historical supplement; cite only synthesized results in main
+tables/comprehensive.tex,20,"Holdout prompts, score semantics and acquisition, panel 1. n denotes patients; C is interval confidence in percent.",REDUNDANT_PRESENTATION,Detailed historical supplement; cite only synthesized results in main
+tables/comprehensive.tex,21,"Holdout prompts, score semantics and acquisition, panel 2. n denotes patients; C is interval confidence in percent.",REDUNDANT_PRESENTATION,Detailed historical supplement; cite only synthesized results in main
+tables/comprehensive.tex,22,"Holdout prompts, score semantics and acquisition, panel 3. n denotes patients; C is interval confidence in percent.",REDUNDANT_PRESENTATION,Detailed historical supplement; cite only synthesized results in main
+tables/comprehensive.tex,23,"Real acquisition projection and artifact recognition, panel 1. n denotes patients; C is interval confidence in percent.",REDUNDANT_PRESENTATION,Detailed historical supplement; cite only synthesized results in main
+tables/comprehensive.tex,24,"Real acquisition projection and artifact recognition, panel 2. n denotes patients; C is interval confidence in percent.",REDUNDANT_PRESENTATION,Detailed historical supplement; cite only synthesized results in main
+tables/comprehensive.tex,25,"Border marker controls and spatial fidelity, panel 1. n denotes patients; C is interval confidence in percent.",REDUNDANT_PRESENTATION,Detailed historical supplement; cite only synthesized results in main
+tables/comprehensive.tex,26,"Border marker controls and spatial fidelity, panel 2. n denotes patients; C is interval confidence in percent.",REDUNDANT_PRESENTATION,Detailed historical supplement; cite only synthesized results in main
+tables/comprehensive.tex,27,"Border marker controls and spatial fidelity, panel 3. n denotes patients; C is interval confidence in percent.",REDUNDANT_PRESENTATION,Detailed historical supplement; cite only synthesized results in main
+tables/comprehensive.tex,28,"Border marker controls and spatial fidelity, panel 4. n denotes patients; C is interval confidence in percent.",REDUNDANT_PRESENTATION,Detailed historical supplement; cite only synthesized results in main
+tables/comprehensive.tex,29,"Border marker controls and spatial fidelity, panel 5. n denotes patients; C is interval confidence in percent.",REDUNDANT_PRESENTATION,Detailed historical supplement; cite only synthesized results in main
+tables/comprehensive.tex,30,"Alternative ensemble aggregation and member omission, panel 1. n denotes patients; C is interval confidence in percent.",REDUNDANT_PRESENTATION,Detailed historical supplement; cite only synthesized results in main
+tables/comprehensive.tex,31,"Alternative ensemble aggregation and member omission, panel 2. n denotes patients; C is interval confidence in percent.",REDUNDANT_PRESENTATION,Detailed historical supplement; cite only synthesized results in main
+tables/comprehensive.tex,32,"Alternative ensemble aggregation and member omission, panel 3. n denotes patients; C is interval confidence in percent.",REDUNDANT_PRESENTATION,Detailed historical supplement; cite only synthesized results in main
+tables/comprehensive.tex,33,"Alternative ensemble aggregation and member omission, panel 4. n denotes patients; C is interval confidence in percent.",REDUNDANT_PRESENTATION,Detailed historical supplement; cite only synthesized results in main
+tables/comprehensive.tex,34,"Matched GPU profile, clean replay and metric oracle, panel 1. n denotes patients; C is interval confidence in percent.",REDUNDANT_PRESENTATION,Detailed historical supplement; cite only synthesized results in main
+tables/comprehensive.tex,35,"Matched GPU profile, clean replay and metric oracle, panel 2. n denotes patients; C is interval confidence in percent.",REDUNDANT_PRESENTATION,Detailed historical supplement; cite only synthesized results in main
+tables/comprehensive.tex,36,"Matched GPU profile, clean replay and metric oracle, panel 3. n denotes patients; C is interval confidence in percent.",REDUNDANT_PRESENTATION,Detailed historical supplement; cite only synthesized results in main
+tables/comprehensive.tex,37,"Matched GPU profile, clean replay and metric oracle, panel 4. n denotes patients; C is interval confidence in percent.",REDUNDANT_PRESENTATION,Detailed historical supplement; cite only synthesized results in main
+tables/comprehensive.tex,38,"Device drift and throughput, panel 1. n denotes patients; C is interval confidence in percent.",REDUNDANT_PRESENTATION,Detailed historical supplement; cite only synthesized results in main
+tables/comprehensive.tex,39,"Device drift and throughput, panel 2. n denotes patients; C is interval confidence in percent.",REDUNDANT_PRESENTATION,Detailed historical supplement; cite only synthesized results in main
+tables/model_inventory.tex,1,Exact registered checkpoint or ensemble manifest identities. The ensemble membership is separately pinned by its ten recorded member identities.,SECONDARY_SCIENTIFIC_EVIDENCE,Synthesize with a related result panel and move detail to supplement
+tables/primary.tex,1,Official NIH test. AUROC / AP. P and N are patients with a positive or negative image; they can overlap.,PRIMARY_SCIENTIFIC_EVIDENCE,Replace with integrated table or forest retaining original contrast identity
+tables/primary.tex,2,Closest related-work capabilities and limits of the comparison.,SUPPORTING_DOCUMENTATION,Replace overview figure with verified flow and concise dissemination subsection
+tables/primary.tex,3,Common-cohort paired estimates. Intervals retain their original confidence levels.,PRIMARY_SCIENTIFIC_EVIDENCE,Replace with integrated table or forest retaining original contrast identity
+tables/supplementary.tex,1,"Archive002 original-model and CheXzero-shard comparison, panel 1. n denotes patients; C is interval confidence in percent.",SUPPORTING_DOCUMENTATION,Preserve in archival supplement
+tables/supplementary.tex,2,"Expert reference and weak-reference sensitivity, panel 1. n denotes patients; C is interval confidence in percent.",SUPPORTING_DOCUMENTATION,Preserve in archival supplement
+tables/supplementary.tex,3,"Expert reference and weak-reference sensitivity, panel 2. n denotes patients; C is interval confidence in percent.",SUPPORTING_DOCUMENTATION,Preserve in archival supplement
+tables/supplementary.tex,4,"Bootstrap numerical stability and endpoint noise, panel 1. n denotes patients; C is interval confidence in percent.",SUPPORTING_DOCUMENTATION,Preserve in archival supplement
+tables/supplementary.tex,5,"Bootstrap numerical stability and endpoint noise, panel 2. n denotes patients; C is interval confidence in percent.",SUPPORTING_DOCUMENTATION,Preserve in archival supplement
+tables/supplementary.tex,6,"Bootstrap numerical stability and endpoint noise, panel 3. n denotes patients; C is interval confidence in percent.",SUPPORTING_DOCUMENTATION,Preserve in archival supplement
+tables/supplementary.tex,7,"Bootstrap numerical stability and endpoint noise, panel 4. n denotes patients; C is interval confidence in percent.",SUPPORTING_DOCUMENTATION,Preserve in archival supplement
+tables/supplementary.tex,8,"Border marker controls and spatial fidelity, panel 1. n denotes patients; C is interval confidence in percent.",SUPPORTING_DOCUMENTATION,Preserve in archival supplement
+tables/supplementary.tex,9,"Border marker controls and spatial fidelity, panel 2. n denotes patients; C is interval confidence in percent.",SUPPORTING_DOCUMENTATION,Preserve in archival supplement
+tables/supplementary.tex,10,"Border marker controls and spatial fidelity, panel 3. n denotes patients; C is interval confidence in percent.",SUPPORTING_DOCUMENTATION,Preserve in archival supplement
+tables/supplementary.tex,11,"Border marker controls and spatial fidelity, panel 4. n denotes patients; C is interval confidence in percent.",SUPPORTING_DOCUMENTATION,Preserve in archival supplement
+tables/supplementary.tex,12,"Border marker controls and spatial fidelity, panel 5. n denotes patients; C is interval confidence in percent.",SUPPORTING_DOCUMENTATION,Preserve in archival supplement
+tables/supplementary.tex,13,"Alternative ensemble aggregation and member omission, panel 1. n denotes patients; C is interval confidence in percent.",SUPPORTING_DOCUMENTATION,Preserve in archival supplement
+tables/supplementary.tex,14,"Alternative ensemble aggregation and member omission, panel 2. n denotes patients; C is interval confidence in percent.",SUPPORTING_DOCUMENTATION,Preserve in archival supplement
+tables/supplementary.tex,15,"Alternative ensemble aggregation and member omission, panel 3. n denotes patients; C is interval confidence in percent.",SUPPORTING_DOCUMENTATION,Preserve in archival supplement
+tables/supplementary.tex,16,"Alternative ensemble aggregation and member omission, panel 4. n denotes patients; C is interval confidence in percent.",SUPPORTING_DOCUMENTATION,Preserve in archival supplement
+tables/supplementary.tex,17,"Matched GPU profile, clean replay and metric oracle, panel 1. n denotes patients; C is interval confidence in percent.",SUPPORTING_DOCUMENTATION,Preserve in archival supplement
+tables/supplementary.tex,18,"Matched GPU profile, clean replay and metric oracle, panel 2. n denotes patients; C is interval confidence in percent.",SUPPORTING_DOCUMENTATION,Preserve in archival supplement
+tables/supplementary.tex,19,"Matched GPU profile, clean replay and metric oracle, panel 3. n denotes patients; C is interval confidence in percent.",SUPPORTING_DOCUMENTATION,Preserve in archival supplement
+tables/supplementary.tex,20,"Matched GPU profile, clean replay and metric oracle, panel 4. n denotes patients; C is interval confidence in percent.",SUPPORTING_DOCUMENTATION,Preserve in archival supplement
+tables/supplementary.tex,21,"Device drift and throughput, panel 1. n denotes patients; C is interval confidence in percent.",SUPPORTING_DOCUMENTATION,Preserve in archival supplement
+tables/supplementary.tex,22,"Device drift and throughput, panel 2. n denotes patients; C is interval confidence in percent.",SUPPORTING_DOCUMENTATION,Preserve in archival supplement
+register,archive002/archive002_cohorts,archive002 / abstention (2 records),SUPPORTING_DOCUMENTATION,Retain original result bytes; summarize when relevant to the research question
+register,archive002/archive002_cohorts,archive002 / acquisition (2 records),SUPPORTING_DOCUMENTATION,Retain original result bytes; summarize when relevant to the research question
+register,archive002/archive002_cohorts,archive002 / adversarial (2 records),SUPPORTING_DOCUMENTATION,Retain original result bytes; summarize when relevant to the research question
+register,archive002/archive002_cohorts,archive002 / attribution (2 records),SUPPORTING_DOCUMENTATION,Retain original result bytes; summarize when relevant to the research question
+register,archive002/archive002_cohorts,archive002 / calibration (2 records),SUPPORTING_DOCUMENTATION,Retain original result bytes; summarize when relevant to the research question
+register,archive002/archive002_cohorts,archive002 / counterfactual (2 records),SUPPORTING_DOCUMENTATION,Retain original result bytes; summarize when relevant to the research question
+register,archive002/archive002_cohorts,archive002 / efficiency (2 records),ENGINEERING_REPRODUCIBILITY,Retain original result bytes; summarize when relevant to the research question
+register,archive002/archive002_cohorts,archive002 / estimand (2 records),SUPPORTING_DOCUMENTATION,Retain original result bytes; summarize when relevant to the research question
+register,archive002/archive002_cohorts,archive002 / generalization (2 records),SUPPORTING_DOCUMENTATION,Retain original result bytes; summarize when relevant to the research question
+register,archive002/archive002_cohorts,archive002 / ood (2 records),SUPPORTING_DOCUMENTATION,Retain original result bytes; summarize when relevant to the research question
+register,archive002/archive002_cohorts,archive002 / prompts (2 records),SUPPORTING_DOCUMENTATION,Retain original result bytes; summarize when relevant to the research question
+register,archive002/archive002_cohorts,archive002 / reference (2 records),SUPPORTING_DOCUMENTATION,Retain original result bytes; summarize when relevant to the research question
+register,archive002/archive002_cohorts,archive002 / reproducibility (2 records),ENGINEERING_REPRODUCIBILITY,Retain original result bytes; summarize when relevant to the research question
+register,archive002/archive002_cohorts,archive002 / shortcuts (2 records),SUPPORTING_DOCUMENTATION,Retain original result bytes; summarize when relevant to the research question
+register,archive002/archive002_cohorts,archive002 / subgroups (2 records),SUPPORTING_DOCUMENTATION,Retain original result bytes; summarize when relevant to the research question
+register,archive002/archive002_cohorts,archive002 / uncertainty (1 records),SUPPORTING_DOCUMENTATION,Retain original result bytes; summarize when relevant to the research question
+register,archive002/common,archive002 / discrimination (20 records),SECONDARY_SCIENTIFIC_EVIDENCE,Retain original result bytes; summarize when relevant to the research question
+register,archive002/common,archive002 / uncertainty (10 records),SECONDARY_SCIENTIFIC_EVIDENCE,Retain original result bytes; summarize when relevant to the research question
+register,archive002_chex_shard/archive002_cohorts,archive002_chex_shard / abstention (2 records),SUPPORTING_DOCUMENTATION,Retain original result bytes; summarize when relevant to the research question
+register,archive002_chex_shard/archive002_cohorts,archive002_chex_shard / acquisition (2 records),SUPPORTING_DOCUMENTATION,Retain original result bytes; summarize when relevant to the research question
+register,archive002_chex_shard/archive002_cohorts,archive002_chex_shard / adversarial (2 records),SUPPORTING_DOCUMENTATION,Retain original result bytes; summarize when relevant to the research question
+register,archive002_chex_shard/archive002_cohorts,archive002_chex_shard / attribution (2 records),SUPPORTING_DOCUMENTATION,Retain original result bytes; summarize when relevant to the research question
+register,archive002_chex_shard/archive002_cohorts,archive002_chex_shard / calibration (2 records),SUPPORTING_DOCUMENTATION,Retain original result bytes; summarize when relevant to the research question
+register,archive002_chex_shard/archive002_cohorts,archive002_chex_shard / counterfactual (2 records),SUPPORTING_DOCUMENTATION,Retain original result bytes; summarize when relevant to the research question
+register,archive002_chex_shard/archive002_cohorts,archive002_chex_shard / efficiency (2 records),ENGINEERING_REPRODUCIBILITY,Retain original result bytes; summarize when relevant to the research question
+register,archive002_chex_shard/archive002_cohorts,archive002_chex_shard / estimand (2 records),SUPPORTING_DOCUMENTATION,Retain original result bytes; summarize when relevant to the research question
+register,archive002_chex_shard/archive002_cohorts,archive002_chex_shard / generalization (2 records),SUPPORTING_DOCUMENTATION,Retain original result bytes; summarize when relevant to the research question
+register,archive002_chex_shard/archive002_cohorts,archive002_chex_shard / ood (2 records),SUPPORTING_DOCUMENTATION,Retain original result bytes; summarize when relevant to the research question
+register,archive002_chex_shard/archive002_cohorts,archive002_chex_shard / prompts (2 records),SUPPORTING_DOCUMENTATION,Retain original result bytes; summarize when relevant to the research question
+register,archive002_chex_shard/archive002_cohorts,archive002_chex_shard / reference (2 records),SUPPORTING_DOCUMENTATION,Retain original result bytes; summarize when relevant to the research question
+register,archive002_chex_shard/archive002_cohorts,archive002_chex_shard / reproducibility (2 records),ENGINEERING_REPRODUCIBILITY,Retain original result bytes; summarize when relevant to the research question
+register,archive002_chex_shard/archive002_cohorts,archive002_chex_shard / shortcuts (2 records),SUPPORTING_DOCUMENTATION,Retain original result bytes; summarize when relevant to the research question
+register,archive002_chex_shard/archive002_cohorts,archive002_chex_shard / subgroups (2 records),SUPPORTING_DOCUMENTATION,Retain original result bytes; summarize when relevant to the research question
+register,archive002_chex_shard/archive002_cohorts,archive002_chex_shard / uncertainty (1 records),SUPPORTING_DOCUMENTATION,Retain original result bytes; summarize when relevant to the research question
+register,archive002_chex_shard/common,archive002_chex_shard / discrimination (20 records),SECONDARY_SCIENTIFIC_EVIDENCE,Retain original result bytes; summarize when relevant to the research question
+register,archive002_chex_shard/common,archive002_chex_shard / uncertainty (10 records),SECONDARY_SCIENTIFIC_EVIDENCE,Retain original result bytes; summarize when relevant to the research question
+register,border_control/border_control,border_control / shortcuts (30 records),EXPLORATORY_EVIDENCE,Retain original result bytes; summarize when relevant to the research question
+register,expanded/calibration,expanded / calibration (30 records),SECONDARY_SCIENTIFIC_EVIDENCE,Retain original result bytes; summarize when relevant to the research question
+register,expanded/calibration_secondary,expanded / calibration (90 records),SECONDARY_SCIENTIFIC_EVIDENCE,Retain original result bytes; summarize when relevant to the research question
+register,expanded/common_full,expanded / discrimination (40 records),PRIMARY_SCIENTIFIC_EVIDENCE,Retain original result bytes; summarize when relevant to the research question
+register,expanded/common_full,expanded / uncertainty (20 records),PRIMARY_SCIENTIFIC_EVIDENCE,Retain original result bytes; summarize when relevant to the research question
+register,expanded/expanded,expanded / abstention (45 records),SECONDARY_SCIENTIFIC_EVIDENCE,Retain original result bytes; summarize when relevant to the research question
+register,expanded/expanded,expanded / acquisition (6 records),SUPPORTING_DOCUMENTATION,Retain original result bytes; summarize when relevant to the research question
+register,expanded/expanded,expanded / adversarial (6 records),SUPPORTING_DOCUMENTATION,Retain original result bytes; summarize when relevant to the research question
+register,expanded/expanded,expanded / attribution (6 records),SUPPORTING_DOCUMENTATION,Retain original result bytes; summarize when relevant to the research question
+register,expanded/expanded,expanded / calibration (4 records),SUPPORTING_DOCUMENTATION,Retain original result bytes; summarize when relevant to the research question
+register,expanded/expanded,expanded / counterfactual (6 records),SUPPORTING_DOCUMENTATION,Retain original result bytes; summarize when relevant to the research question
+register,expanded/expanded,expanded / discrimination (20 records),PRIMARY_SCIENTIFIC_EVIDENCE,Retain original result bytes; summarize when relevant to the research question
+register,expanded/expanded,expanded / estimand (25 records),SECONDARY_SCIENTIFIC_EVIDENCE,Retain original result bytes; summarize when relevant to the research question
+register,expanded/expanded,expanded / generalization (6 records),SUPPORTING_DOCUMENTATION,Retain original result bytes; summarize when relevant to the research question
+register,expanded/expanded,expanded / ood (6 records),SUPPORTING_DOCUMENTATION,Retain original result bytes; summarize when relevant to the research question
+register,expanded/expanded,expanded / prompts (6 records),SUPPORTING_DOCUMENTATION,Retain original result bytes; summarize when relevant to the research question
+register,expanded/expanded,expanded / reference (35 records),SECONDARY_SCIENTIFIC_EVIDENCE,Retain original result bytes; summarize when relevant to the research question
+register,expanded/expanded,expanded / reproducibility (6 records),ENGINEERING_REPRODUCIBILITY,Retain original result bytes; summarize when relevant to the research question
+register,expanded/expanded,expanded / shortcuts (6 records),SUPPORTING_DOCUMENTATION,Retain original result bytes; summarize when relevant to the research question
+register,expanded/expanded,expanded / subgroups (231 records),EXPLORATORY_EVIDENCE,Retain original result bytes; summarize when relevant to the research question
+register,expanded/expanded,expanded / uncertainty (14 records),PRIMARY_SCIENTIFIC_EVIDENCE,Retain original result bytes; summarize when relevant to the research question
+register,expanded/expert,expanded / reference (105 records),SECONDARY_SCIENTIFIC_EVIDENCE,Retain original result bytes; summarize when relevant to the research question
+register,expanded/full_telemetry,expanded / efficiency (4 records),ENGINEERING_REPRODUCIBILITY,Retain original result bytes; summarize when relevant to the research question
+register,expanded/repro,expanded / efficiency (10 records),ENGINEERING_REPRODUCIBILITY,Retain original result bytes; summarize when relevant to the research question
+register,expanded/rows_mimic_ch,expanded / discrimination (10 records),PRIMARY_SCIENTIFIC_EVIDENCE,Retain original result bytes; summarize when relevant to the research question
+register,expanded/rows_mimic_nb,expanded / discrimination (10 records),PRIMARY_SCIENTIFIC_EVIDENCE,Retain original result bytes; summarize when relevant to the research question
+register,expanded/weighted,expanded / estimand (10 records),SECONDARY_SCIENTIFIC_EVIDENCE,Retain original result bytes; summarize when relevant to the research question
+register,fixture/drift_actual,fixture / reproducibility (12 records),ENGINEERING_REPRODUCIBILITY,Retain original result bytes; summarize when relevant to the research question
+register,nih_bootstrap_mc/validation_bootstrap,nih_bootstrap_mc / uncertainty (240 records),METHODOLOGICAL_VALIDATION,Retain original result bytes; summarize when relevant to the research question
+register,nih_border_replication/validation_border,nih_border_replication / shortcuts (60 records),EXPLORATORY_EVIDENCE,Retain original result bytes; summarize when relevant to the research question
+register,nih_box_controls/validation_spatial,nih_box_controls / attribution (18 records),SECONDARY_SCIENTIFIC_EVIDENCE,Retain original result bytes; summarize when relevant to the research question
+register,nih_calibration_refit/validation_calibration,nih_calibration_refit / calibration (60 records),SECONDARY_SCIENTIFIC_EVIDENCE,Retain original result bytes; summarize when relevant to the research question
+register,nih_ensemble_construction/validation_ensemble,nih_ensemble_construction / prompts (20 records),SECONDARY_SCIENTIFIC_EVIDENCE,Retain original result bytes; summarize when relevant to the research question
+register,nih_ensemble_omission/validation_ensemble,nih_ensemble_omission / efficiency (100 records),ENGINEERING_REPRODUCIBILITY,Retain original result bytes; summarize when relevant to the research question
+register,nih_expanded_box_controls/validation_spatial_expanded,nih_expanded_box_controls / attribution (18 records),SECONDARY_SCIENTIFIC_EVIDENCE,Retain original result bytes; summarize when relevant to the research question
+register,nih_gpu_historical_runtime/validation_gpu_diagnostic,nih_gpu_historical_runtime / efficiency (2 records),ENGINEERING_REPRODUCIBILITY,Retain original result bytes; summarize when relevant to the research question
+register,nih_gpu_historical_runtime/validation_gpu_diagnostic,nih_gpu_historical_runtime / reproducibility (2 records),ENGINEERING_REPRODUCIBILITY,Retain original result bytes; summarize when relevant to the research question
+register,nih_gpu_replay_profile/validation_gpu_profile,nih_gpu_replay_profile / efficiency (15 records),ENGINEERING_REPRODUCIBILITY,Retain original result bytes; summarize when relevant to the research question
+register,nih_gpu_replay_profile/validation_gpu_profile,nih_gpu_replay_profile / reproducibility (12 records),ENGINEERING_REPRODUCIBILITY,Retain original result bytes; summarize when relevant to the research question
+register,nih_matched_projection_scores/validation_projection_scores,nih_matched_projection_scores / acquisition (20 records),SECONDARY_SCIENTIFIC_EVIDENCE,Retain original result bytes; summarize when relevant to the research question
+register,nih_metric_oracle/validation_metric_oracle,nih_metric_oracle / reproducibility (40 records),METHODOLOGICAL_VALIDATION,Retain original result bytes; summarize when relevant to the research question
+register,nih_projection_full/validation_projection,nih_projection_full / ood (2 records),EXPLORATORY_EVIDENCE,Retain original result bytes; summarize when relevant to the research question
+register,nih_projection_matched/validation_projection,nih_projection_matched / ood (2 records),EXPLORATORY_EVIDENCE,Retain original result bytes; summarize when relevant to the research question
+register,pilot/attribution_controls,pilot / attribution (12 records),SECONDARY_SCIENTIFIC_EVIDENCE,Retain original result bytes; summarize when relevant to the research question
+register,pilot/chexzero_published_ensemble_10,pilot / discrimination (10 records),SECONDARY_SCIENTIFIC_EVIDENCE,Retain original result bytes; summarize when relevant to the research question
+register,pilot/chexzero_single,pilot / discrimination (10 records),SECONDARY_SCIENTIFIC_EVIDENCE,Retain original result bytes; summarize when relevant to the research question
+register,pilot/chexzero_single,pilot / efficiency (1 records),ENGINEERING_REPRODUCIBILITY,Retain original result bytes; summarize when relevant to the research question
+register,pilot/cxr_clip,pilot / discrimination (10 records),SECONDARY_SCIENTIFIC_EVIDENCE,Retain original result bytes; summarize when relevant to the research question
+register,pilot/cxr_clip,pilot / efficiency (1 records),ENGINEERING_REPRODUCIBILITY,Retain original result bytes; summarize when relevant to the research question
+register,pilot/medclip,pilot / discrimination (10 records),SECONDARY_SCIENTIFIC_EVIDENCE,Retain original result bytes; summarize when relevant to the research question
+register,pilot/medclip,pilot / efficiency (1 records),ENGINEERING_REPRODUCIBILITY,Retain original result bytes; summarize when relevant to the research question
+register,pilot/pilot,pilot / abstention (44 records),SECONDARY_SCIENTIFIC_EVIDENCE,Retain original result bytes; summarize when relevant to the research question
+register,pilot/pilot,pilot / acquisition (4 records),SUPPORTING_DOCUMENTATION,Retain original result bytes; summarize when relevant to the research question
+register,pilot/pilot,pilot / adversarial (6 records),SUPPORTING_DOCUMENTATION,Retain original result bytes; summarize when relevant to the research question
+register,pilot/pilot,pilot / attribution (4 records),SUPPORTING_DOCUMENTATION,Retain original result bytes; summarize when relevant to the research question
+register,pilot/pilot,pilot / calibration (6 records),SUPPORTING_DOCUMENTATION,Retain original result bytes; summarize when relevant to the research question
+register,pilot/pilot,pilot / counterfactual (6 records),SUPPORTING_DOCUMENTATION,Retain original result bytes; summarize when relevant to the research question
+register,pilot/pilot,pilot / discrimination (20 records),SECONDARY_SCIENTIFIC_EVIDENCE,Retain original result bytes; summarize when relevant to the research question
+register,pilot/pilot,pilot / efficiency (1 records),ENGINEERING_REPRODUCIBILITY,Retain original result bytes; summarize when relevant to the research question
+register,pilot/pilot,pilot / estimand (35 records),SECONDARY_SCIENTIFIC_EVIDENCE,Retain original result bytes; summarize when relevant to the research question
+register,pilot/pilot,pilot / generalization (6 records),SUPPORTING_DOCUMENTATION,Retain original result bytes; summarize when relevant to the research question
+register,pilot/pilot,pilot / ood (6 records),SUPPORTING_DOCUMENTATION,Retain original result bytes; summarize when relevant to the research question
+register,pilot/pilot,pilot / prompts (5 records),SUPPORTING_DOCUMENTATION,Retain original result bytes; summarize when relevant to the research question
+register,pilot/pilot,pilot / reference (35 records),SECONDARY_SCIENTIFIC_EVIDENCE,Retain original result bytes; summarize when relevant to the research question
+register,pilot/pilot,pilot / reproducibility (4 records),ENGINEERING_REPRODUCIBILITY,Retain original result bytes; summarize when relevant to the research question
+register,pilot/pilot,pilot / shortcuts (6 records),SUPPORTING_DOCUMENTATION,Retain original result bytes; summarize when relevant to the research question
+register,pilot/pilot,pilot / subgroups (76 records),EXPLORATORY_EVIDENCE,Retain original result bytes; summarize when relevant to the research question
+register,pilot/pilot,pilot / uncertainty (16 records),SECONDARY_SCIENTIFIC_EVIDENCE,Retain original result bytes; summarize when relevant to the research question
+register,pilot/pilot_repro,pilot / efficiency (2 records),ENGINEERING_REPRODUCIBILITY,Retain original result bytes; summarize when relevant to the research question
+register,pilot/pilot_rows_mimic_ch,pilot / discrimination (10 records),SECONDARY_SCIENTIFIC_EVIDENCE,Retain original result bytes; summarize when relevant to the research question
+register,pilot/pilot_rows_mimic_nb,pilot / discrimination (10 records),SECONDARY_SCIENTIFIC_EVIDENCE,Retain original result bytes; summarize when relevant to the research question
+register,pilot/prompt_diagnostic,pilot / prompts (3 records),SECONDARY_SCIENTIFIC_EVIDENCE,Retain original result bytes; summarize when relevant to the research question
+register,pilot/repro,pilot / reproducibility (2 records),ENGINEERING_REPRODUCIBILITY,Retain original result bytes; summarize when relevant to the research question
+register,pilot/robust,pilot / acquisition (120 records),SECONDARY_SCIENTIFIC_EVIDENCE,Retain original result bytes; summarize when relevant to the research question
+register,pilot/robust,pilot / attribution (12 records),SECONDARY_SCIENTIFIC_EVIDENCE,Retain original result bytes; summarize when relevant to the research question
+register,prompt_holdout/chexzero_holdout,prompt_holdout / acquisition (30 records),SECONDARY_SCIENTIFIC_EVIDENCE,Retain original result bytes; summarize when relevant to the research question
+register,prompt_holdout/chexzero_holdout,prompt_holdout / prompts (30 records),SECONDARY_SCIENTIFIC_EVIDENCE,Retain original result bytes; summarize when relevant to the research question
+register,prompt_holdout/prompt_holdout,prompt_holdout / acquisition (30 records),SECONDARY_SCIENTIFIC_EVIDENCE,Retain original result bytes; summarize when relevant to the research question
+register,prompt_holdout/prompt_holdout,prompt_holdout / prompts (65 records),SECONDARY_SCIENTIFIC_EVIDENCE,Retain original result bytes; summarize when relevant to the research question

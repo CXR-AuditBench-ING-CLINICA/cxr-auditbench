@@ -1,0 +1,7 @@
+# Comparative manuscript reconstruction
+
+The main paper now places methods before results and discusses the findings before its references. The narrow empirical claims are linked to the original scientific release and to two secondary reanalyses of six verified score matrices. The prespecified analysis was preserved.
+
+The secondary studies cover overall image- and patient-equal AUROC and AP with 1,500 cluster resamples; macro metrics; empirical ROC and PR curves for all six configurations and five findings; AP/PA strata; calibration to weak labels with a shared fitting/evaluation split; and selective coverage and balanced error. A separate analysis uses the exact matched NIH expert panel, recorded age and sex strata, and AP/PA within-patient score contrasts. Patient-cluster support remains explicit. The relative evidence inventory distinguishes these from the older original analyses.
+
+No new model inference was needed for these comparisons because the six exact, digest-verified score arrays were available. Historical admitted perturbation, prompt, spatial, timing and replay experiments are retained with their original support. Harmonized fresh image interventions across six configurations, calibration refitting across six configurations, independent clinical validation and external OOD remain unexecuted. The editorial review moved archived panels to supplementary evidence and left the frozen evidence intact.

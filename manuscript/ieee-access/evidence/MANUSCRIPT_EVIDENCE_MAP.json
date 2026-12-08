@@ -1,0 +1,137 @@
+{
+  "schema": "cxr-reconstruction-claim-map-1",
+  "historical_release": "v0.1.0-evidence.3",
+  "known_figure_source_inventory": "results/FIGURE_TABLE_SOURCE_INVENTORY.csv",
+  "claims": {
+    "Q1/M1-M2": {
+      "question": "Can identity-aware benchmarking bind methods to estimates?",
+      "experiment": "Artifact and cohort contract",
+      "observation": "Pinned configured-system routes; common weak reference",
+      "comparator": "Shared keys, six configurations",
+      "support": "All files are subject to the prior manifest.",
+      "contribution": "Mechanism versus earlier frameworks",
+      "source": {
+        "sha256": "011829c6379d012f90badc8834d180246af6839d9db6e5f10f6abaaf71d3844a",
+        "artifact_id": "sha256:011829c6379d012f90badc8834d180246af6839d9db6e5f10f6abaaf71d3844a",
+        "path": "prior-aggregate/evidence/APPROVED_SCOPE_ALIGNMENT.md"
+      }
+    },
+    "Q1/M3-M5": {
+      "question": "How does pairing generate an interpretable comparison?",
+      "experiment": "NIH official test and patient resampling",
+      "observation": "Same images, patient partition and reference",
+      "comparator": "Image-equal vs patient-equal weighting",
+      "support": "25,530 images and 2,792 patients",
+      "contribution": "Defines target population, resampling and selection",
+      "source": {
+        "sha256": "4bc353b40e413a40ced30b7006569a12496b6e1a154028b1db2c307eeaf1f3e5",
+        "artifact_id": "sha256:4bc353b40e413a40ced30b7006569a12496b6e1a154028b1db2c307eeaf1f3e5",
+        "path": "prior-aggregate/evidence/COMMON_COHORT_BENCHMARK_RESULTS.json"
+      }
+    },
+    "Q2/R01-R05": {
+      "question": "Which findings and estimands change comparative performance?",
+      "experiment": "Common NIH and secondary estimands",
+      "observation": "Macro and per-label discrimination; image/patient contrasts",
+      "comparator": "Six fully configured systems",
+      "support": "97.5% marginal secondary; historical adjusted contrasts are separate.",
+      "contribution": "Outcome and estimand dependence",
+      "source": {
+        "sha256": "2ccef60fb2e01ec1407282da903250211d44e73839d0549599d3ab1091fb0856",
+        "artifact_id": "sha256:2ccef60fb2e01ec1407282da903250211d44e73839d0549599d3ab1091fb0856",
+        "path": "results/NIH_SIX_CONFIGURATION_SECONDARY.json"
+      }
+    },
+    "Q2/R06-R07": {
+      "question": "How do reference and strata change inference?",
+      "experiment": "Matched expert PA panel and recorded NIH metadata",
+      "observation": "Exact shared scores, weak versus adjudicated refs",
+      "comparator": "Expert vs weak; age/sex and AP/PA strata",
+      "support": "808 images, 531 patients; positive counts and 95% marginal intervals.",
+      "contribution": "Reference perturbation holds scores fixed",
+      "source": {
+        "sha256": "5983dac96ba518211c919559dbd537f0c9704b521c02702cafda1c3f4494abe2",
+        "artifact_id": "sha256:5983dac96ba518211c919559dbd537f0c9704b521c02702cafda1c3f4494abe2",
+        "path": "results/NIH_SIX_CONFIGURATION_REFERENCE_SUBGROUP.json"
+      }
+    },
+    "Q2/R08-R10": {
+      "question": "Do fitted scores improve on prevalence and retain useful cases?",
+      "experiment": "Patient-disjoint six-system probability experiment",
+      "observation": "Brier skill, occupied bins, achieved coverage and risk",
+      "comparator": "Fit-prevalence baseline and coverage thresholds",
+      "support": "1,117/1,675 patients, marginal fixed-fit intervals.",
+      "contribution": "Calibration and usefulness diverge",
+      "source": {
+        "sha256": "2ccef60fb2e01ec1407282da903250211d44e73839d0549599d3ab1091fb0856",
+        "artifact_id": "sha256:2ccef60fb2e01ec1407282da903250211d44e73839d0549599d3ab1091fb0856",
+        "path": "results/NIH_SIX_CONFIGURATION_SECONDARY.json"
+      }
+    },
+    "Q2/R11-R14": {
+      "question": "Which controlled or observational conditions change behavior?",
+      "experiment": "NIH matched AP/PA, distinct border and prompt controls and ensemble alternative protocols",
+      "observation": "Native paired effects, prompt and aggregation differences",
+      "comparator": "Matched views, corners, prompts and arithmetic aggregation",
+      "support": "Separate support and intervals per source.",
+      "contribution": "Interprets measured limitations without causal extrapolation",
+      "source": {
+        "sha256": "abb48667b57e84620f606169e037f5e12ec4b26a41633321d8d138b12b9cf906",
+        "artifact_id": "sha256:abb48667b57e84620f606169e037f5e12ec4b26a41633321d8d138b12b9cf906",
+        "path": "prior-aggregate/evidence/NIH_MATCHED_PROJECTION_SCORE_CHANGE.json"
+      }
+    },
+    "Q2/R16": {
+      "question": "Does localization imply classifier dependence?",
+      "experiment": "Expanded NIH box controls",
+      "observation": "Cardiomegaly positive reset contrast, effusion uncertain",
+      "comparator": "Translations and reset classifier",
+      "support": "49 unique patients, 18 per compatible finding, marginal 95% CIs.",
+      "contribution": "Anatomy and model fidelity are distinct",
+      "source": {
+        "sha256": "3560eaeef5ec77026e14414d89b1070f60d9a4f357d3847a37188027bc1c42ed",
+        "artifact_id": "sha256:3560eaeef5ec77026e14414d89b1070f60d9a4f357d3847a37188027bc1c42ed",
+        "path": "prior-aggregate/evidence/NIH_SPATIAL_EXPANSION.json"
+      }
+    },
+    "Q3/R17-R18": {
+      "question": "Can the process deal with sparse evidence and alignment faults?",
+      "experiment": "Seven scenario simulation and controlled WSL2 harness",
+      "observation": "Conditional coverage plus interval yield, four integrity outcomes",
+      "comparator": "Earlier and audited revision; distinct arithmetic oracle",
+      "support": "2,600 cohorts; 12 faults and two clean controls repeated three times.",
+      "contribution": "Validation of workflow and evidence sufficiency",
+      "source": {
+        "sha256": "24d0e28e6c8fdb4b8b7f9a69324a5432e8aec7368a493d12968081b4a279bc17",
+        "artifact_id": "sha256:24d0e28e6c8fdb4b8b7f9a69324a5432e8aec7368a493d12968081b4a279bc17",
+        "path": "prior-aggregate/evidence/STATISTICAL_ASSURANCE_EXPANDED.md"
+      }
+    },
+    "Q3/R15-R19": {
+      "question": "Are image-to-score results reproducible and latency differences stable?",
+      "experiment": "CEDIA SLURM 39775 and 39777",
+      "observation": "Off-configuration tolerance fails; exact selected historical replay",
+      "comparator": "Same subset, distinct runtime profiles",
+      "support": "128 images, 54 patients; three timing pairs and one diagnostic.",
+      "contribution": "Supports scope-limited reproducibility",
+      "source": {
+        "sha256": "a6842cb4dad673fc357b41cf2aa9bc20dd22c4f406520768b51a3b39b2b6bd27",
+        "artifact_id": "sha256:a6842cb4dad673fc357b41cf2aa9bc20dd22c4f406520768b51a3b39b2b6bd27",
+        "path": "prior-aggregate/evidence/NIH_GPU_REPLAY_DIAGNOSTIC.json"
+      }
+    },
+    "Q3/M11/R20": {
+      "question": "How is evidence disseminated and scoped?",
+      "experiment": "Prior v0.1.0-evidence.3 and new comparative package",
+      "observation": "Portable artifacts and model–test coverage",
+      "comparator": "Measured, partial, insufficient, unexecuted, incompatible",
+      "support": "Historic register verified independently.",
+      "contribution": "Separates availability, support and scientific decisions",
+      "source": {
+        "sha256": "327782505db930b801e3c773efa1ed5adda11634396bfe2b63d3d823ac87b2bf",
+        "artifact_id": "sha256:327782505db930b801e3c773efa1ed5adda11634396bfe2b63d3d823ac87b2bf",
+        "path": "prior-aggregate/evidence/FINAL_RELEASE_EVIDENCE_VERIFICATION.json"
+      }
+    }
+  }
+}

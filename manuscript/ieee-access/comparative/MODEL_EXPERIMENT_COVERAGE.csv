@@ -1,0 +1,115 @@
+model,experiment,applicable,status,source
+mimic_ch,Common discrimination (image and patient),True,MEASURED,NIH_SIX_CONFIGURATION_SECONDARY.json
+mimic_nb,Common discrimination (image and patient),True,MEASURED,NIH_SIX_CONFIGURATION_SECONDARY.json
+chexzero_single,Common discrimination (image and patient),True,MEASURED,NIH_SIX_CONFIGURATION_SECONDARY.json
+chexzero_published_ensemble_10,Common discrimination (image and patient),True,MEASURED,NIH_SIX_CONFIGURATION_SECONDARY.json
+medclip,Common discrimination (image and patient),True,MEASURED,NIH_SIX_CONFIGURATION_SECONDARY.json
+cxr_clip,Common discrimination (image and patient),True,MEASURED,NIH_SIX_CONFIGURATION_SECONDARY.json
+mimic_ch,Prespecified paired contrasts,True,MEASURED,COMMON_COHORT_BENCHMARK_RESULTS.json; NIH_EXPANDED_BENCHMARK_RESULTS.json
+mimic_nb,Prespecified paired contrasts,True,MEASURED,COMMON_COHORT_BENCHMARK_RESULTS.json; NIH_EXPANDED_BENCHMARK_RESULTS.json
+chexzero_single,Prespecified paired contrasts,True,MEASURED,COMMON_COHORT_BENCHMARK_RESULTS.json; NIH_EXPANDED_BENCHMARK_RESULTS.json
+chexzero_published_ensemble_10,Prespecified paired contrasts,True,MEASURED,COMMON_COHORT_BENCHMARK_RESULTS.json; NIH_EXPANDED_BENCHMARK_RESULTS.json
+medclip,Prespecified paired contrasts,True,MEASURED,COMMON_COHORT_BENCHMARK_RESULTS.json; NIH_EXPANDED_BENCHMARK_RESULTS.json
+cxr_clip,Prespecified paired contrasts,True,MEASURED,COMMON_COHORT_BENCHMARK_RESULTS.json; NIH_EXPANDED_BENCHMARK_RESULTS.json
+mimic_ch,Matched weak versus expert,True,MEASURED,NIH_SIX_CONFIGURATION_REFERENCE_SUBGROUP.json
+mimic_nb,Matched weak versus expert,True,MEASURED,NIH_SIX_CONFIGURATION_REFERENCE_SUBGROUP.json
+chexzero_single,Matched weak versus expert,True,MEASURED,NIH_SIX_CONFIGURATION_REFERENCE_SUBGROUP.json
+chexzero_published_ensemble_10,Matched weak versus expert,True,MEASURED,NIH_SIX_CONFIGURATION_REFERENCE_SUBGROUP.json
+medclip,Matched weak versus expert,True,MEASURED,NIH_SIX_CONFIGURATION_REFERENCE_SUBGROUP.json
+cxr_clip,Matched weak versus expert,True,MEASURED,NIH_SIX_CONFIGURATION_REFERENCE_SUBGROUP.json
+mimic_ch,AP and PA strata,True,MEASURED,NIH_SIX_CONFIGURATION_SECONDARY.json
+mimic_nb,AP and PA strata,True,MEASURED,NIH_SIX_CONFIGURATION_SECONDARY.json
+chexzero_single,AP and PA strata,True,MEASURED,NIH_SIX_CONFIGURATION_SECONDARY.json
+chexzero_published_ensemble_10,AP and PA strata,True,MEASURED,NIH_SIX_CONFIGURATION_SECONDARY.json
+medclip,AP and PA strata,True,MEASURED,NIH_SIX_CONFIGURATION_SECONDARY.json
+cxr_clip,AP and PA strata,True,MEASURED,NIH_SIX_CONFIGURATION_SECONDARY.json
+mimic_ch,Age and sex strata (edema and effusion),True,PARTIAL,NIH_SIX_CONFIGURATION_REFERENCE_SUBGROUP.json
+mimic_nb,Age and sex strata (edema and effusion),True,PARTIAL,NIH_SIX_CONFIGURATION_REFERENCE_SUBGROUP.json
+chexzero_single,Age and sex strata (edema and effusion),True,PARTIAL,NIH_SIX_CONFIGURATION_REFERENCE_SUBGROUP.json
+chexzero_published_ensemble_10,Age and sex strata (edema and effusion),True,PARTIAL,NIH_SIX_CONFIGURATION_REFERENCE_SUBGROUP.json
+medclip,Age and sex strata (edema and effusion),True,PARTIAL,NIH_SIX_CONFIGURATION_REFERENCE_SUBGROUP.json
+cxr_clip,Age and sex strata (edema and effusion),True,PARTIAL,NIH_SIX_CONFIGURATION_REFERENCE_SUBGROUP.json
+mimic_ch,Matched AP/PA change,True,MEASURED,NIH_SIX_CONFIGURATION_REFERENCE_SUBGROUP.json
+mimic_nb,Matched AP/PA change,True,MEASURED,NIH_SIX_CONFIGURATION_REFERENCE_SUBGROUP.json
+chexzero_single,Matched AP/PA change,True,MEASURED,NIH_SIX_CONFIGURATION_REFERENCE_SUBGROUP.json
+chexzero_published_ensemble_10,Matched AP/PA change,True,MEASURED,NIH_SIX_CONFIGURATION_REFERENCE_SUBGROUP.json
+medclip,Matched AP/PA change,True,MEASURED,NIH_SIX_CONFIGURATION_REFERENCE_SUBGROUP.json
+cxr_clip,Matched AP/PA change,True,MEASURED,NIH_SIX_CONFIGURATION_REFERENCE_SUBGROUP.json
+mimic_ch,Projection recognition inside NIH,True,MEASURED,NIH_PROJECTION_SHIFT_RECOGNITION.json
+mimic_nb,Projection recognition inside NIH,True,MEASURED,NIH_PROJECTION_SHIFT_RECOGNITION.json
+chexzero_single,Projection recognition inside NIH,True,NOT_EXECUTED,NIH_PROJECTION_SHIFT_RECOGNITION.json
+chexzero_published_ensemble_10,Projection recognition inside NIH,True,NOT_EXECUTED,NIH_PROJECTION_SHIFT_RECOGNITION.json
+medclip,Projection recognition inside NIH,True,NOT_EXECUTED,NIH_PROJECTION_SHIFT_RECOGNITION.json
+cxr_clip,Projection recognition inside NIH,True,NOT_EXECUTED,NIH_PROJECTION_SHIFT_RECOGNITION.json
+mimic_ch,Fixed-fit probability and abstention,True,MEASURED,NIH_SIX_CONFIGURATION_SECONDARY.json
+mimic_nb,Fixed-fit probability and abstention,True,MEASURED,NIH_SIX_CONFIGURATION_SECONDARY.json
+chexzero_single,Fixed-fit probability and abstention,True,MEASURED,NIH_SIX_CONFIGURATION_SECONDARY.json
+chexzero_published_ensemble_10,Fixed-fit probability and abstention,True,MEASURED,NIH_SIX_CONFIGURATION_SECONDARY.json
+medclip,Fixed-fit probability and abstention,True,MEASURED,NIH_SIX_CONFIGURATION_SECONDARY.json
+cxr_clip,Fixed-fit probability and abstention,True,MEASURED,NIH_SIX_CONFIGURATION_SECONDARY.json
+mimic_ch,Calibration refit uncertainty,True,MEASURED,NIH_CALIBRATION_REFIT_UNCERTAINTY.json
+mimic_nb,Calibration refit uncertainty,True,MEASURED,NIH_CALIBRATION_REFIT_UNCERTAINTY.json
+chexzero_single,Calibration refit uncertainty,True,NOT_EXECUTED,NIH_CALIBRATION_REFIT_UNCERTAINTY.json
+chexzero_published_ensemble_10,Calibration refit uncertainty,True,NOT_EXECUTED,NIH_CALIBRATION_REFIT_UNCERTAINTY.json
+medclip,Calibration refit uncertainty,True,NOT_EXECUTED,NIH_CALIBRATION_REFIT_UNCERTAINTY.json
+cxr_clip,Calibration refit uncertainty,True,NOT_EXECUTED,NIH_CALIBRATION_REFIT_UNCERTAINTY.json
+mimic_ch,Attenuation and native-codec comparisons,True,PARTIAL,Archive001 attenuation and archive003 prompt-acquisition; distinct protocols
+mimic_nb,Attenuation and native-codec comparisons,True,PARTIAL,Archive001 attenuation and archive003 prompt-acquisition; distinct protocols
+chexzero_single,Attenuation and native-codec comparisons,True,PARTIAL,Archive001 attenuation and archive003 prompt-acquisition; distinct protocols
+chexzero_published_ensemble_10,Attenuation and native-codec comparisons,True,PARTIAL,Archive001 attenuation and archive003 prompt-acquisition; distinct protocols
+medclip,Attenuation and native-codec comparisons,True,PARTIAL,Archive001 attenuation and archive003 prompt-acquisition; distinct protocols
+cxr_clip,Attenuation and native-codec comparisons,True,PARTIAL,Archive001 attenuation and archive003 prompt-acquisition; distinct protocols
+mimic_ch,Controlled border intervention,True,NOT_EXECUTED,NIH_BORDER_CONTROL_REPLICATION.json
+mimic_nb,Controlled border intervention,True,NOT_EXECUTED,NIH_BORDER_CONTROL_REPLICATION.json
+chexzero_single,Controlled border intervention,True,NOT_EXECUTED,NIH_BORDER_CONTROL_REPLICATION.json
+chexzero_published_ensemble_10,Controlled border intervention,True,NOT_EXECUTED,NIH_BORDER_CONTROL_REPLICATION.json
+medclip,Controlled border intervention,True,MEASURED,NIH_BORDER_CONTROL_REPLICATION.json
+cxr_clip,Controlled border intervention,True,MEASURED,NIH_BORDER_CONTROL_REPLICATION.json
+mimic_ch,Prompt sensitivity,False,NOT_APPLICABLE,prompt-acquisition-holdout.json; chexzero-ensemble-acquisition.json
+mimic_nb,Prompt sensitivity,False,NOT_APPLICABLE,prompt-acquisition-holdout.json; chexzero-ensemble-acquisition.json
+chexzero_single,Prompt sensitivity,True,MEASURED,prompt-acquisition-holdout.json; chexzero-ensemble-acquisition.json
+chexzero_published_ensemble_10,Prompt sensitivity,True,MEASURED,prompt-acquisition-holdout.json; chexzero-ensemble-acquisition.json
+medclip,Prompt sensitivity,True,MEASURED,prompt-acquisition-holdout.json; chexzero-ensemble-acquisition.json
+cxr_clip,Prompt sensitivity,True,MEASURED,prompt-acquisition-holdout.json; chexzero-ensemble-acquisition.json
+mimic_ch,Ensemble construction and member effects,False,NOT_APPLICABLE,NIH_ENSEMBLE_BENEFIT_COST.json
+mimic_nb,Ensemble construction and member effects,False,NOT_APPLICABLE,NIH_ENSEMBLE_BENEFIT_COST.json
+chexzero_single,Ensemble construction and member effects,False,NOT_APPLICABLE,NIH_ENSEMBLE_BENEFIT_COST.json
+chexzero_published_ensemble_10,Ensemble construction and member effects,True,MEASURED,NIH_ENSEMBLE_BENEFIT_COST.json
+medclip,Ensemble construction and member effects,False,NOT_APPLICABLE,NIH_ENSEMBLE_BENEFIT_COST.json
+cxr_clip,Ensemble construction and member effects,False,NOT_APPLICABLE,NIH_ENSEMBLE_BENEFIT_COST.json
+mimic_ch,Spatial localization and classifier reset,True,PARTIAL,NIH_SPATIAL_EXPANSION.json; unavailable labels and inconclusive intervals remain visible
+mimic_nb,Spatial localization and classifier reset,True,PARTIAL,NIH_SPATIAL_EXPANSION.json; unavailable labels and inconclusive intervals remain visible
+chexzero_single,Spatial localization and classifier reset,True,NOT_EXECUTED,NIH_SPATIAL_EXPANSION.json; unavailable labels and inconclusive intervals remain visible
+chexzero_published_ensemble_10,Spatial localization and classifier reset,True,NOT_EXECUTED,NIH_SPATIAL_EXPANSION.json; unavailable labels and inconclusive intervals remain visible
+medclip,Spatial localization and classifier reset,True,NOT_EXECUTED,NIH_SPATIAL_EXPANSION.json; unavailable labels and inconclusive intervals remain visible
+cxr_clip,Spatial localization and classifier reset,True,NOT_EXECUTED,NIH_SPATIAL_EXPANSION.json; unavailable labels and inconclusive intervals remain visible
+mimic_ch,"Pleural effusion box support, original pilot",True,INSUFFICIENT_STATISTICAL_EVIDENCE,NIH_ATTRIBUTION_LOCALIZATION.json; one patient per model
+mimic_nb,"Pleural effusion box support, original pilot",True,INSUFFICIENT_STATISTICAL_EVIDENCE,NIH_ATTRIBUTION_LOCALIZATION.json; one patient per model
+chexzero_single,"Pleural effusion box support, original pilot",True,NOT_EXECUTED,NIH_ATTRIBUTION_LOCALIZATION.json; one patient per model
+chexzero_published_ensemble_10,"Pleural effusion box support, original pilot",True,NOT_EXECUTED,NIH_ATTRIBUTION_LOCALIZATION.json; one patient per model
+medclip,"Pleural effusion box support, original pilot",True,NOT_EXECUTED,NIH_ATTRIBUTION_LOCALIZATION.json; one patient per model
+cxr_clip,"Pleural effusion box support, original pilot",True,NOT_EXECUTED,NIH_ATTRIBUTION_LOCALIZATION.json; one patient per model
+mimic_ch,Matched nine/ten time and historical replay,False,NOT_APPLICABLE,NIH_GPU_REPLAY_PROFILE.json; NIH_GPU_REPLAY_DIAGNOSTIC.json
+mimic_nb,Matched nine/ten time and historical replay,False,NOT_APPLICABLE,NIH_GPU_REPLAY_PROFILE.json; NIH_GPU_REPLAY_DIAGNOSTIC.json
+chexzero_single,Matched nine/ten time and historical replay,False,NOT_APPLICABLE,NIH_GPU_REPLAY_PROFILE.json; NIH_GPU_REPLAY_DIAGNOSTIC.json
+chexzero_published_ensemble_10,Matched nine/ten time and historical replay,True,MEASURED,NIH_GPU_REPLAY_PROFILE.json; NIH_GPU_REPLAY_DIAGNOSTIC.json
+medclip,Matched nine/ten time and historical replay,False,NOT_APPLICABLE,NIH_GPU_REPLAY_PROFILE.json; NIH_GPU_REPLAY_DIAGNOSTIC.json
+cxr_clip,Matched nine/ten time and historical replay,False,NOT_APPLICABLE,NIH_GPU_REPLAY_PROFILE.json; NIH_GPU_REPLAY_DIAGNOSTIC.json
+mimic_ch,Independent external validation,True,NOT_EXECUTED,EXTERNAL_ADMISSION.md
+mimic_nb,Independent external validation,True,NOT_EXECUTED,EXTERNAL_ADMISSION.md
+chexzero_single,Independent external validation,True,NOT_EXECUTED,EXTERNAL_ADMISSION.md
+chexzero_published_ensemble_10,Independent external validation,True,NOT_EXECUTED,EXTERNAL_ADMISSION.md
+medclip,Independent external validation,True,NOT_EXECUTED,EXTERNAL_ADMISSION.md
+cxr_clip,Independent external validation,True,NOT_EXECUTED,EXTERNAL_ADMISSION.md
+mimic_ch,Clinical pathology counterfactual,True,NOT_EXECUTED,Unexecuted; semantics and custody unresolved
+mimic_nb,Clinical pathology counterfactual,True,NOT_EXECUTED,Unexecuted; semantics and custody unresolved
+chexzero_single,Clinical pathology counterfactual,True,NOT_EXECUTED,Unexecuted; semantics and custody unresolved
+chexzero_published_ensemble_10,Clinical pathology counterfactual,True,NOT_EXECUTED,Unexecuted; semantics and custody unresolved
+medclip,Clinical pathology counterfactual,True,NOT_EXECUTED,Unexecuted; semantics and custody unresolved
+cxr_clip,Clinical pathology counterfactual,True,NOT_EXECUTED,Unexecuted; semantics and custody unresolved
+mimic_ch,Segmentation for available classification outputs,False,NOT_APPLICABLE,No admitted mask outputs
+mimic_nb,Segmentation for available classification outputs,False,NOT_APPLICABLE,No admitted mask outputs
+chexzero_single,Segmentation for available classification outputs,False,NOT_APPLICABLE,No admitted mask outputs
+chexzero_published_ensemble_10,Segmentation for available classification outputs,False,NOT_APPLICABLE,No admitted mask outputs
+medclip,Segmentation for available classification outputs,False,NOT_APPLICABLE,No admitted mask outputs
+cxr_clip,Segmentation for available classification outputs,False,NOT_APPLICABLE,No admitted mask outputs
