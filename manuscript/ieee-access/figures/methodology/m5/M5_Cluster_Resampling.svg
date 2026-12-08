@@ -1,0 +1,245 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="7.2in" height="4.1040in" viewBox="0 0 1200 684" role="img" aria-labelledby="title desc">
+<title id="title">Resample clusters and preserve multiplicities</title><desc id="desc">Illustrative original patient clusters P1, P2 and P3 are sampled with replacement. P1 is drawn twice, P2 zero times and P3 once. The same draw is applied to all models. Original within-patient weights are 1/n before draw multiplicity is applied. A replicate lacking either class is recorded as invalid.</desc>
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="strokeWidth"><path d="M0 0 L7 3.5 L0 7 Z" fill="#536579"/></marker></defs>
+<rect x="0" y="0" width="1200" height="684" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<text x="24" y="39" font-family="Liberation Sans, Arial, sans-serif" font-size="29" font-weight="700" fill="#173450" text-anchor="start">Resample clusters and preserve multiplicities</text>
+<text x="25" y="67" font-family="Liberation Sans, Arial, sans-serif" font-size="21" font-weight="400" fill="#536579" text-anchor="start">Patient-cluster bootstrap  |  Paired, model-shared resampling</text>
+<rect x="24" y="92" width="322" height="408" rx="12" fill="#EEF3F8" stroke="#C9D7E4" stroke-width="1.4"/>
+<rect x="36" y="105" width="35" height="31" rx="5" fill="#173450" stroke="none" stroke-width="1"/>
+<text x="53.5" y="126" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#FFFFFF" text-anchor="middle">01</text>
+<text x="80" y="126" font-family="Liberation Sans, Arial, sans-serif" font-size="21" font-weight="700" fill="#173450" text-anchor="start">Original cohort</text>
+<line x1="38" y1="146" x2="332" y2="146" stroke="#C9D7E4" stroke-width="1.5" stroke-linecap="round"/>
+<rect x="370" y="92" width="300" height="408" rx="12" fill="#EAF4F3" stroke="#C2DBD8" stroke-width="1.4"/>
+<rect x="382" y="105" width="35" height="31" rx="5" fill="#267A79" stroke="none" stroke-width="1"/>
+<text x="399.5" y="126" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#FFFFFF" text-anchor="middle">02</text>
+<text x="426" y="126" font-family="Liberation Sans, Arial, sans-serif" font-size="21" font-weight="700" fill="#267A79" text-anchor="start">Example patient draw</text>
+<line x1="384" y1="146" x2="656" y2="146" stroke="#C2DBD8" stroke-width="1.5" stroke-linecap="round"/>
+<rect x="694" y="92" width="482" height="408" rx="12" fill="#F2EFF7" stroke="#D8D0E7" stroke-width="1.4"/>
+<rect x="706" y="105" width="35" height="31" rx="5" fill="#66588D" stroke="none" stroke-width="1"/>
+<text x="723.5" y="126" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#FFFFFF" text-anchor="middle">03</text>
+<text x="750" y="126" font-family="Liberation Sans, Arial, sans-serif" font-size="21" font-weight="700" fill="#66588D" text-anchor="start">Model-shared replicate</text>
+<line x1="708" y1="146" x2="1162" y2="146" stroke="#D8D0E7" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="349" y1="296" x2="366" y2="296" stroke="#536579" stroke-width="2.4" stroke-linecap="round" marker-end="url(#arrow)"/>
+<line x1="673" y1="296" x2="690" y2="296" stroke="#536579" stroke-width="2.4" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="39" y="163" width="292" height="82" rx="7" fill="#FFFFFF" stroke="#C9D7E4" stroke-width="1.2"/>
+<rect x="48" y="175" width="54" height="57" rx="6" fill="#E8EFF6" stroke="none" stroke-width="1"/>
+<circle cx="75" cy="187" r="6" fill="#173450" stroke="none" stroke-width="1"/>
+<path d="M64 206 Q64 195 75 195 Q86 195 86 206 Z" fill="#173450" stroke="#173450" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="75" y="223" font-family="Liberation Sans, Arial, sans-serif" font-size="17" font-weight="700" fill="#173450" text-anchor="middle">P1</text>
+<text x="114" y="188" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#173450" text-anchor="start">Original cluster</text>
+<rect x="115" y="200" width="24" height="28" rx="3" fill="#FFFFFF" stroke="#173450" stroke-width="1.3"/>
+<line x1="120" y1="207" x2="134" y2="207" stroke="#173450" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="120" y1="213" x2="134" y2="213" stroke="#173450" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="120" y1="219" x2="130" y2="219" stroke="#173450" stroke-width="1.3" stroke-linecap="round"/>
+<rect x="146" y="200" width="24" height="28" rx="3" fill="#FFFFFF" stroke="#173450" stroke-width="1.3"/>
+<line x1="151" y1="207" x2="165" y2="207" stroke="#173450" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="151" y1="213" x2="165" y2="213" stroke="#173450" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="151" y1="219" x2="161" y2="219" stroke="#173450" stroke-width="1.3" stroke-linecap="round"/>
+<rect x="177" y="200" width="24" height="28" rx="3" fill="#FFFFFF" stroke="#173450" stroke-width="1.3"/>
+<line x1="182" y1="207" x2="196" y2="207" stroke="#173450" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="182" y1="213" x2="196" y2="213" stroke="#173450" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="182" y1="219" x2="192" y2="219" stroke="#173450" stroke-width="1.3" stroke-linecap="round"/>
+<text x="314" y="222" font-family="Liberation Sans, Arial, sans-serif" font-size="17" font-weight="400" fill="#536579" text-anchor="end">n = 3</text>
+<rect x="39" y="256" width="292" height="82" rx="7" fill="#FFFFFF" stroke="#C9D7E4" stroke-width="1.2"/>
+<rect x="48" y="268" width="54" height="57" rx="6" fill="#E8F3F2" stroke="none" stroke-width="1"/>
+<circle cx="75" cy="280" r="6" fill="#267A79" stroke="none" stroke-width="1"/>
+<path d="M64 299 Q64 288 75 288 Q86 288 86 299 Z" fill="#267A79" stroke="#267A79" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="75" y="316" font-family="Liberation Sans, Arial, sans-serif" font-size="17" font-weight="700" fill="#267A79" text-anchor="middle">P2</text>
+<text x="114" y="281" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#267A79" text-anchor="start">Original cluster</text>
+<rect x="115" y="293" width="24" height="28" rx="3" fill="#FFFFFF" stroke="#267A79" stroke-width="1.3"/>
+<line x1="120" y1="300" x2="134" y2="300" stroke="#267A79" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="120" y1="306" x2="134" y2="306" stroke="#267A79" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="120" y1="312" x2="130" y2="312" stroke="#267A79" stroke-width="1.3" stroke-linecap="round"/>
+<rect x="146" y="293" width="24" height="28" rx="3" fill="#FFFFFF" stroke="#267A79" stroke-width="1.3"/>
+<line x1="151" y1="300" x2="165" y2="300" stroke="#267A79" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="151" y1="306" x2="165" y2="306" stroke="#267A79" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="151" y1="312" x2="161" y2="312" stroke="#267A79" stroke-width="1.3" stroke-linecap="round"/>
+<text x="314" y="315" font-family="Liberation Sans, Arial, sans-serif" font-size="17" font-weight="400" fill="#536579" text-anchor="end">n = 2</text>
+<rect x="39" y="349" width="292" height="82" rx="7" fill="#FFFFFF" stroke="#C9D7E4" stroke-width="1.2"/>
+<rect x="48" y="361" width="54" height="57" rx="6" fill="#F0EDF7" stroke="none" stroke-width="1"/>
+<circle cx="75" cy="373" r="6" fill="#66588D" stroke="none" stroke-width="1"/>
+<path d="M64 392 Q64 381 75 381 Q86 381 86 392 Z" fill="#66588D" stroke="#66588D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="75" y="409" font-family="Liberation Sans, Arial, sans-serif" font-size="17" font-weight="700" fill="#66588D" text-anchor="middle">P3</text>
+<text x="114" y="374" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#66588D" text-anchor="start">Original cluster</text>
+<rect x="115" y="386" width="24" height="28" rx="3" fill="#FFFFFF" stroke="#66588D" stroke-width="1.3"/>
+<line x1="120" y1="393" x2="134" y2="393" stroke="#66588D" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="120" y1="399" x2="134" y2="399" stroke="#66588D" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="120" y1="405" x2="130" y2="405" stroke="#66588D" stroke-width="1.3" stroke-linecap="round"/>
+<rect x="146" y="386" width="24" height="28" rx="3" fill="#FFFFFF" stroke="#66588D" stroke-width="1.3"/>
+<line x1="151" y1="393" x2="165" y2="393" stroke="#66588D" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="151" y1="399" x2="165" y2="399" stroke="#66588D" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="151" y1="405" x2="161" y2="405" stroke="#66588D" stroke-width="1.3" stroke-linecap="round"/>
+<text x="314" y="408" font-family="Liberation Sans, Arial, sans-serif" font-size="17" font-weight="400" fill="#536579" text-anchor="end">n = 2</text>
+<text x="185" y="466" font-family="Liberation Sans, Arial, sans-serif" font-size="16" font-weight="400" fill="#536579" text-anchor="middle">Illustrative observation counts</text>
+<rect x="384" y="160" width="272" height="112" rx="7" fill="#FFFFFF" stroke="#C2DBD8" stroke-width="1.2"/>
+<text x="520" y="181" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#267A79" text-anchor="middle">Sample with replacement</text>
+<rect x="398" y="194" width="70" height="43" rx="6" fill="#E8EFF6" stroke="#173450" stroke-width="1.3"/>
+<circle cx="415" cy="207" r="6" fill="#173450" stroke="none" stroke-width="1"/>
+<path d="M404 226 Q404 215 415 215 Q426 215 426 226 Z" fill="#173450" stroke="#173450" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="432" y="222" font-family="Liberation Sans, Arial, sans-serif" font-size="19" font-weight="700" fill="#173450" text-anchor="start">P1</text>
+<rect x="484" y="194" width="70" height="43" rx="6" fill="#E8EFF6" stroke="#173450" stroke-width="1.3"/>
+<circle cx="501" cy="207" r="6" fill="#173450" stroke="none" stroke-width="1"/>
+<path d="M490 226 Q490 215 501 215 Q512 215 512 226 Z" fill="#173450" stroke="#173450" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="518" y="222" font-family="Liberation Sans, Arial, sans-serif" font-size="19" font-weight="700" fill="#173450" text-anchor="start">P1</text>
+<rect x="570" y="194" width="70" height="43" rx="6" fill="#F0EDF7" stroke="#66588D" stroke-width="1.3"/>
+<circle cx="587" cy="207" r="6" fill="#66588D" stroke="none" stroke-width="1"/>
+<path d="M576 226 Q576 215 587 215 Q598 215 598 226 Z" fill="#66588D" stroke="#66588D" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="604" y="222" font-family="Liberation Sans, Arial, sans-serif" font-size="19" font-weight="700" fill="#66588D" text-anchor="start">P3</text>
+<text x="520" y="257" font-family="Liberation Sans, Arial, sans-serif" font-size="17" font-weight="400" fill="#536579" text-anchor="middle">One illustrative draw</text>
+<line x1="520" y1="274" x2="520" y2="288" stroke="#536579" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="384" y="293" width="272" height="43" rx="6" fill="#FFFFFF" stroke="#C2DBD8" stroke-width="1.1"/>
+<rect x="394" y="299" width="44" height="31" rx="4" fill="#E8EFF6" stroke="none" stroke-width="1"/>
+<text x="416" y="321" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#173450" text-anchor="middle">P1</text>
+<text x="450" y="321" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" fill="#23384B" text-anchor="start">Draw twice</text>
+<rect x="596" y="298" width="50" height="33" rx="5" fill="#E8EFF6" stroke="none" stroke-width="1"/>
+<text x="621" y="321" font-family="Liberation Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#173450" text-anchor="middle">×2</text>
+<rect x="384" y="342" width="272" height="43" rx="6" fill="#FFFFFF" stroke="#C2DBD8" stroke-width="1.1"/>
+<rect x="394" y="348" width="44" height="31" rx="4" fill="#E8F3F2" stroke="none" stroke-width="1"/>
+<text x="416" y="370" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#267A79" text-anchor="middle">P2</text>
+<text x="450" y="370" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" fill="#536579" text-anchor="start">Draw zero</text>
+<rect x="596" y="347" width="50" height="33" rx="5" fill="#F7F9FB" stroke="none" stroke-width="1"/>
+<text x="621" y="370" font-family="Liberation Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#536579" text-anchor="middle">×0</text>
+<rect x="384" y="391" width="272" height="43" rx="6" fill="#FFFFFF" stroke="#C2DBD8" stroke-width="1.1"/>
+<rect x="394" y="397" width="44" height="31" rx="4" fill="#F0EDF7" stroke="none" stroke-width="1"/>
+<text x="416" y="419" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#66588D" text-anchor="middle">P3</text>
+<text x="450" y="419" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" fill="#23384B" text-anchor="start">Draw once</text>
+<rect x="596" y="396" width="50" height="33" rx="5" fill="#F0EDF7" stroke="none" stroke-width="1"/>
+<text x="621" y="419" font-family="Liberation Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#66588D" text-anchor="middle">×1</text>
+<text x="520" y="466" font-family="Liberation Sans, Arial, sans-serif" font-size="17" font-weight="700" fill="#267A79" text-anchor="middle">Preserve patient multiplicity (m)</text>
+<rect x="709" y="160" width="452" height="121" rx="7" fill="#FFFFFF" stroke="#D8D0E7" stroke-width="1.2"/>
+<text x="935" y="181" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#66588D" text-anchor="middle">Replicated original clusters</text>
+<rect x="765" y="192" width="106" height="68" rx="6" fill="#E8EFF6" stroke="#173450" stroke-width="1.4"/>
+<text x="818.0" y="213" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#173450" text-anchor="middle">P1</text>
+<rect x="788.5" y="222" width="17" height="25" rx="3" fill="#FFFFFF" stroke="#173450" stroke-width="1.3"/>
+<line x1="793.5" y1="229" x2="800.5" y2="229" stroke="#173450" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="793.5" y1="235" x2="800.5" y2="235" stroke="#173450" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="793.5" y1="241" x2="796.5" y2="241" stroke="#173450" stroke-width="1.3" stroke-linecap="round"/>
+<rect x="809.5" y="222" width="17" height="25" rx="3" fill="#FFFFFF" stroke="#173450" stroke-width="1.3"/>
+<line x1="814.5" y1="229" x2="821.5" y2="229" stroke="#173450" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="814.5" y1="235" x2="821.5" y2="235" stroke="#173450" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="814.5" y1="241" x2="817.5" y2="241" stroke="#173450" stroke-width="1.3" stroke-linecap="round"/>
+<rect x="830.5" y="222" width="17" height="25" rx="3" fill="#FFFFFF" stroke="#173450" stroke-width="1.3"/>
+<line x1="835.5" y1="229" x2="842.5" y2="229" stroke="#173450" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="835.5" y1="235" x2="842.5" y2="235" stroke="#173450" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="835.5" y1="241" x2="838.5" y2="241" stroke="#173450" stroke-width="1.3" stroke-linecap="round"/>
+<rect x="882" y="192" width="106" height="68" rx="6" fill="#E8EFF6" stroke="#173450" stroke-width="1.4"/>
+<text x="935.0" y="213" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#173450" text-anchor="middle">P1</text>
+<rect x="905.5" y="222" width="17" height="25" rx="3" fill="#FFFFFF" stroke="#173450" stroke-width="1.3"/>
+<line x1="910.5" y1="229" x2="917.5" y2="229" stroke="#173450" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="910.5" y1="235" x2="917.5" y2="235" stroke="#173450" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="910.5" y1="241" x2="913.5" y2="241" stroke="#173450" stroke-width="1.3" stroke-linecap="round"/>
+<rect x="926.5" y="222" width="17" height="25" rx="3" fill="#FFFFFF" stroke="#173450" stroke-width="1.3"/>
+<line x1="931.5" y1="229" x2="938.5" y2="229" stroke="#173450" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="931.5" y1="235" x2="938.5" y2="235" stroke="#173450" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="931.5" y1="241" x2="934.5" y2="241" stroke="#173450" stroke-width="1.3" stroke-linecap="round"/>
+<rect x="947.5" y="222" width="17" height="25" rx="3" fill="#FFFFFF" stroke="#173450" stroke-width="1.3"/>
+<line x1="952.5" y1="229" x2="959.5" y2="229" stroke="#173450" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="952.5" y1="235" x2="959.5" y2="235" stroke="#173450" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="952.5" y1="241" x2="955.5" y2="241" stroke="#173450" stroke-width="1.3" stroke-linecap="round"/>
+<rect x="999" y="192" width="106" height="68" rx="6" fill="#F0EDF7" stroke="#66588D" stroke-width="1.4"/>
+<text x="1052.0" y="213" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#66588D" text-anchor="middle">P3</text>
+<rect x="1033.0" y="222" width="17" height="25" rx="3" fill="#FFFFFF" stroke="#66588D" stroke-width="1.3"/>
+<line x1="1038.0" y1="229" x2="1045.0" y2="229" stroke="#66588D" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="1038.0" y1="235" x2="1045.0" y2="235" stroke="#66588D" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="1038.0" y1="241" x2="1041.0" y2="241" stroke="#66588D" stroke-width="1.3" stroke-linecap="round"/>
+<rect x="1054.0" y="222" width="17" height="25" rx="3" fill="#FFFFFF" stroke="#66588D" stroke-width="1.3"/>
+<line x1="1059.0" y1="229" x2="1066.0" y2="229" stroke="#66588D" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="1059.0" y1="235" x2="1066.0" y2="235" stroke="#66588D" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="1059.0" y1="241" x2="1062.0" y2="241" stroke="#66588D" stroke-width="1.3" stroke-linecap="round"/>
+<line x1="935" y1="282" x2="935" y2="299" stroke="#536579" stroke-width="1.8" stroke-linecap="round"/>
+<line x1="784.5" y1="299" x2="1086.5" y2="299" stroke="#536579" stroke-width="1.8" stroke-linecap="round"/>
+<line x1="784.5" y1="299" x2="784.5" y2="319" stroke="#536579" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arrow)"/>
+<line x1="935" y1="299" x2="935" y2="319" stroke="#536579" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arrow)"/>
+<line x1="1086.5" y1="299" x2="1086.5" y2="319" stroke="#536579" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="710" y="322" width="149" height="116" rx="7" fill="#FFFFFF" stroke="#D8D0E7" stroke-width="1.2"/>
+<circle cx="772" cy="337" r="2.7" fill="#66588D" stroke="none" stroke-width="1"/>
+<circle cx="772" cy="347" r="2.7" fill="#66588D" stroke="none" stroke-width="1"/>
+<circle cx="784" cy="337" r="2.7" fill="#66588D" stroke="none" stroke-width="1"/>
+<circle cx="784" cy="347" r="2.7" fill="#66588D" stroke="none" stroke-width="1"/>
+<circle cx="796" cy="337" r="2.7" fill="#66588D" stroke="none" stroke-width="1"/>
+<circle cx="796" cy="347" r="2.7" fill="#66588D" stroke="none" stroke-width="1"/>
+<line x1="772" y1="337" x2="784" y2="337" stroke="#66588D" stroke-width="0.8" stroke-linecap="round"/>
+<line x1="772" y1="337" x2="784" y2="347" stroke="#66588D" stroke-width="0.8" stroke-linecap="round"/>
+<line x1="772" y1="347" x2="784" y2="337" stroke="#66588D" stroke-width="0.8" stroke-linecap="round"/>
+<line x1="772" y1="347" x2="784" y2="347" stroke="#66588D" stroke-width="0.8" stroke-linecap="round"/>
+<line x1="784" y1="337" x2="796" y2="337" stroke="#66588D" stroke-width="0.8" stroke-linecap="round"/>
+<line x1="784" y1="337" x2="796" y2="347" stroke="#66588D" stroke-width="0.8" stroke-linecap="round"/>
+<line x1="784" y1="347" x2="796" y2="337" stroke="#66588D" stroke-width="0.8" stroke-linecap="round"/>
+<line x1="784" y1="347" x2="796" y2="347" stroke="#66588D" stroke-width="0.8" stroke-linecap="round"/>
+<text x="784.5" y="371" font-family="Liberation Sans, Arial, sans-serif" font-size="17" font-weight="700" fill="#66588D" text-anchor="middle">Model A</text>
+<rect x="718" y="388" width="42" height="31" rx="4" fill="#E8EFF6" stroke="#173450" stroke-width="1"/>
+<text x="739" y="409" font-family="Liberation Sans, Arial, sans-serif" font-size="16" font-weight="700" fill="#173450" text-anchor="middle">P1</text>
+<rect x="763" y="388" width="42" height="31" rx="4" fill="#E8EFF6" stroke="#173450" stroke-width="1"/>
+<text x="784" y="409" font-family="Liberation Sans, Arial, sans-serif" font-size="16" font-weight="700" fill="#173450" text-anchor="middle">P1</text>
+<rect x="808" y="388" width="42" height="31" rx="4" fill="#F0EDF7" stroke="#66588D" stroke-width="1"/>
+<text x="829" y="409" font-family="Liberation Sans, Arial, sans-serif" font-size="16" font-weight="700" fill="#66588D" text-anchor="middle">P3</text>
+<rect x="861" y="322" width="149" height="116" rx="7" fill="#FFFFFF" stroke="#D8D0E7" stroke-width="1.2"/>
+<circle cx="923" cy="337" r="2.7" fill="#66588D" stroke="none" stroke-width="1"/>
+<circle cx="923" cy="347" r="2.7" fill="#66588D" stroke="none" stroke-width="1"/>
+<circle cx="935" cy="337" r="2.7" fill="#66588D" stroke="none" stroke-width="1"/>
+<circle cx="935" cy="347" r="2.7" fill="#66588D" stroke="none" stroke-width="1"/>
+<circle cx="947" cy="337" r="2.7" fill="#66588D" stroke="none" stroke-width="1"/>
+<circle cx="947" cy="347" r="2.7" fill="#66588D" stroke="none" stroke-width="1"/>
+<line x1="923" y1="337" x2="935" y2="337" stroke="#66588D" stroke-width="0.8" stroke-linecap="round"/>
+<line x1="923" y1="337" x2="935" y2="347" stroke="#66588D" stroke-width="0.8" stroke-linecap="round"/>
+<line x1="923" y1="347" x2="935" y2="337" stroke="#66588D" stroke-width="0.8" stroke-linecap="round"/>
+<line x1="923" y1="347" x2="935" y2="347" stroke="#66588D" stroke-width="0.8" stroke-linecap="round"/>
+<line x1="935" y1="337" x2="947" y2="337" stroke="#66588D" stroke-width="0.8" stroke-linecap="round"/>
+<line x1="935" y1="337" x2="947" y2="347" stroke="#66588D" stroke-width="0.8" stroke-linecap="round"/>
+<line x1="935" y1="347" x2="947" y2="337" stroke="#66588D" stroke-width="0.8" stroke-linecap="round"/>
+<line x1="935" y1="347" x2="947" y2="347" stroke="#66588D" stroke-width="0.8" stroke-linecap="round"/>
+<text x="935.5" y="371" font-family="Liberation Sans, Arial, sans-serif" font-size="17" font-weight="700" fill="#66588D" text-anchor="middle">Model B</text>
+<rect x="869" y="388" width="42" height="31" rx="4" fill="#E8EFF6" stroke="#173450" stroke-width="1"/>
+<text x="890" y="409" font-family="Liberation Sans, Arial, sans-serif" font-size="16" font-weight="700" fill="#173450" text-anchor="middle">P1</text>
+<rect x="914" y="388" width="42" height="31" rx="4" fill="#E8EFF6" stroke="#173450" stroke-width="1"/>
+<text x="935" y="409" font-family="Liberation Sans, Arial, sans-serif" font-size="16" font-weight="700" fill="#173450" text-anchor="middle">P1</text>
+<rect x="959" y="388" width="42" height="31" rx="4" fill="#F0EDF7" stroke="#66588D" stroke-width="1"/>
+<text x="980" y="409" font-family="Liberation Sans, Arial, sans-serif" font-size="16" font-weight="700" fill="#66588D" text-anchor="middle">P3</text>
+<rect x="1012" y="322" width="149" height="116" rx="7" fill="#FFFFFF" stroke="#D8D0E7" stroke-width="1.2"/>
+<circle cx="1074" cy="337" r="2.7" fill="#66588D" stroke="none" stroke-width="1"/>
+<circle cx="1074" cy="347" r="2.7" fill="#66588D" stroke="none" stroke-width="1"/>
+<circle cx="1086" cy="337" r="2.7" fill="#66588D" stroke="none" stroke-width="1"/>
+<circle cx="1086" cy="347" r="2.7" fill="#66588D" stroke="none" stroke-width="1"/>
+<circle cx="1098" cy="337" r="2.7" fill="#66588D" stroke="none" stroke-width="1"/>
+<circle cx="1098" cy="347" r="2.7" fill="#66588D" stroke="none" stroke-width="1"/>
+<line x1="1074" y1="337" x2="1086" y2="337" stroke="#66588D" stroke-width="0.8" stroke-linecap="round"/>
+<line x1="1074" y1="337" x2="1086" y2="347" stroke="#66588D" stroke-width="0.8" stroke-linecap="round"/>
+<line x1="1074" y1="347" x2="1086" y2="337" stroke="#66588D" stroke-width="0.8" stroke-linecap="round"/>
+<line x1="1074" y1="347" x2="1086" y2="347" stroke="#66588D" stroke-width="0.8" stroke-linecap="round"/>
+<line x1="1086" y1="337" x2="1098" y2="337" stroke="#66588D" stroke-width="0.8" stroke-linecap="round"/>
+<line x1="1086" y1="337" x2="1098" y2="347" stroke="#66588D" stroke-width="0.8" stroke-linecap="round"/>
+<line x1="1086" y1="347" x2="1098" y2="337" stroke="#66588D" stroke-width="0.8" stroke-linecap="round"/>
+<line x1="1086" y1="347" x2="1098" y2="347" stroke="#66588D" stroke-width="0.8" stroke-linecap="round"/>
+<text x="1086.5" y="371" font-family="Liberation Sans, Arial, sans-serif" font-size="17" font-weight="700" fill="#66588D" text-anchor="middle">Other models</text>
+<rect x="1020" y="388" width="42" height="31" rx="4" fill="#E8EFF6" stroke="#173450" stroke-width="1"/>
+<text x="1041" y="409" font-family="Liberation Sans, Arial, sans-serif" font-size="16" font-weight="700" fill="#173450" text-anchor="middle">P1</text>
+<rect x="1065" y="388" width="42" height="31" rx="4" fill="#E8EFF6" stroke="#173450" stroke-width="1"/>
+<text x="1086" y="409" font-family="Liberation Sans, Arial, sans-serif" font-size="16" font-weight="700" fill="#173450" text-anchor="middle">P1</text>
+<rect x="1110" y="388" width="42" height="31" rx="4" fill="#F0EDF7" stroke="#66588D" stroke-width="1"/>
+<text x="1131" y="409" font-family="Liberation Sans, Arial, sans-serif" font-size="16" font-weight="700" fill="#66588D" text-anchor="middle">P3</text>
+<text x="935" y="466" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#66588D" text-anchor="middle">Apply the identical draw to all models</text>
+<rect x="24" y="516" width="742" height="144" rx="10" fill="#F7F9FB" stroke="#C9D7E4" stroke-width="1.4"/>
+<rect x="24" y="516" width="7" height="144" rx="3" fill="#267A79" stroke="none" stroke-width="1"/>
+<text x="43" y="543" font-family="Liberation Sans, Arial, sans-serif" font-size="20" font-weight="700" fill="#267A79" text-anchor="start">Patient-equal weighting</text>
+<text x="43" y="568" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" fill="#23384B" text-anchor="start">Assign 1/n within each original patient cluster before resampling.</text>
+<rect x="43" y="581" width="204" height="55" rx="6" fill="#FFFFFF" stroke="#C2DBD8" stroke-width="1.2"/>
+<text x="145" y="602" font-family="Liberation Sans, Arial, sans-serif" font-size="16" font-weight="400" fill="#536579" text-anchor="middle">Original weight</text>
+<text x="145" y="625" font-family="Liberation Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#173450" text-anchor="middle">1 / n</text>
+<text x="263" y="617" font-family="Liberation Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#536579" text-anchor="middle">×</text>
+<rect x="279" y="581" width="167" height="55" rx="6" fill="#FFFFFF" stroke="#C2DBD8" stroke-width="1.2"/>
+<text x="362.5" y="602" font-family="Liberation Sans, Arial, sans-serif" font-size="16" font-weight="400" fill="#536579" text-anchor="middle">Draw count</text>
+<text x="362.5" y="625" font-family="Liberation Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#267A79" text-anchor="middle">m</text>
+<text x="463" y="617" font-family="Liberation Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#536579" text-anchor="middle">=</text>
+<rect x="480" y="581" width="267" height="55" rx="6" fill="#EAF4F3" stroke="#C2DBD8" stroke-width="1.2"/>
+<text x="613.5" y="602" font-family="Liberation Sans, Arial, sans-serif" font-size="16" font-weight="400" fill="#267A79" text-anchor="middle">Total weight per original record</text>
+<text x="613.5" y="625" font-family="Liberation Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#267A79" text-anchor="middle">m / n</text>
+<rect x="780" y="516" width="396" height="144" rx="10" fill="#F7F9FB" stroke="#D8D0E7" stroke-width="1.4"/>
+<rect x="780" y="516" width="7" height="144" rx="3" fill="#66588D" stroke="none" stroke-width="1"/>
+<path d="M806 534 L819 555 L793 555 Z" fill="#F0EDF7" stroke="#66588D" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="806" y1="541" x2="806" y2="547" stroke="#66588D" stroke-width="2" stroke-linecap="round"/>
+<circle cx="806" cy="551" r="1.3" fill="#66588D" stroke="none" stroke-width="1"/>
+<text x="829" y="549" font-family="Liberation Sans, Arial, sans-serif" font-size="20" font-weight="700" fill="#66588D" text-anchor="start">Replicate validity</text>
+<text x="799" y="579" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" fill="#23384B" text-anchor="start">If either class is absent:</text>
+<rect x="799" y="594" width="357" height="43" rx="6" fill="#F0EDF7" stroke="#D8D0E7" stroke-width="1.2"/>
+<text x="977.5" y="621" font-family="Liberation Sans, Arial, sans-serif" font-size="19" font-weight="700" fill="#66588D" text-anchor="middle">Record invalid replicate</text>
+</svg>

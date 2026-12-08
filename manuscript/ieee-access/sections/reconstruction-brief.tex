@@ -8,6 +8,27 @@ Table~\ref{tab:comparison} locates the related work by the question each system 
 That comparison motivates separate controls for identity, scientific support and correct arithmetic. For example, agreement with a metric implementation establishes arithmetic on common inputs, while provenance controls establish whether the inputs belong to the intended model and cohort.
 
 \section{Methods}
+Figure~\ref{fig:brief-framework} shows the eligibility, measurement and release stages used to make the comparison auditable.
+
+\end{multicols}
+\begin{narrativefigure}
+\includegraphics[width=.91\textwidth]{figures/methodology/m1/M1_CXR_AuditBench.pdf}
+\caption{Audit architecture from admission through comparative estimation to independently verifiable aggregate evidence.}
+\label{fig:brief-framework}
+\end{narrativefigure}
+\begin{multicols}{2}
+
+The registry and admission record identify inputs before execution. Pinned adapters preserve identities for paired estimation. The verifier and Model Audit Cards expose digest-bound aggregate evidence, while raw observations and weights remain in private custody. Figure~\ref{fig:brief-routes} shows where the native model routes converge.
+
+\end{multicols}
+\begin{narrativefigure}
+\includegraphics[width=.93\textwidth]{figures/methodology/m2/M2_route_specific_architectures.pdf}
+\caption{Model-specific preprocessing and score construction before shared observation and reference alignment.}
+\label{fig:brief-routes}
+\end{narrativefigure}
+\begin{multicols}{2}
+
+Native scoring precedes the keyed join. Common evaluation uses the same observation identities, compatible targets and patient clusters. Differences across complete configurations therefore include acquisition and score semantics.
 The registry verifies cohort scope, model artifact, output mapping and scientific admission. Two XRV DenseNet121 variants take PNG8 input; CheXzero single and ten-member ensemble, MedCLIP and CXR-CLIP use deterministic Q95 JPEG derivatives and pinned score semantics. From 25,596 official NIH list entries, 25,530 eligible images in 2,792 patient groups were admitted after excluding 56 incompatible inputs and ten duplicates. The five common weak-label findings are atelectasis, cardiomegaly, consolidation, edema and pleural effusion. Hash joins verify sources and reference, and independently named patient partitions must be equivalent.
 
 The prespecified benchmark evaluates AUROC and average precision with image-equal weights. Secondary analyses use patient-equal weights and 1,500 patient-cluster draws; marginal intervals describe estimates and the historical 99.5\% paired families remain unchanged. The new fixed-fit probability analysis used 1,117 and 1,675 disjoint fitting and evaluation patients. Brier skill compares with fitting prevalence; selective balanced error was reported at achieved coverage. Matched AP/PA comparisons, a corner-marker intervention, calibrated fitting, archive-specific prompt contrasts and box translation/reset experiments preserve independent scientific scopes. Statistical simulations separate interval yield, conditional coverage and unconditional success. Fault and clean-control outcomes are archived separately. Fresh image-to-score replay preserves the exact tolerance and operational conditions.

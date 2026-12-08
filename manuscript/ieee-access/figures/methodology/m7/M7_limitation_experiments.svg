@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="7.16in" height="4.296in" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc"><title id="title">Factors varied by limitation experiment</title><desc id="desc">Controlled contrasts organized by comparison constraints, varied factor and restricted interpretation. Icons are schematic.</desc>
+<rect x="0" y="0" width="1200" height="720" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<text x="20" y="34" font-family="Arial, Liberation Sans, sans-serif" font-size="30" font-weight="700" fill="#18334B" text-anchor="start">Factors varied by limitation experiment</text>
+<text x="20" y="59" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#536579" text-anchor="start">Controlled contrasts  /  Comparison constraints  /  Support-aware interpretation</text>
+<rect x="20" y="77" width="258" height="610" rx="9" fill="#FFFFFF" stroke="#CBD5DF" stroke-width="1.2"/>
+<rect x="296" y="77" width="608" height="610" rx="9" fill="#FFFFFF" stroke="#CBD5DF" stroke-width="1.2"/>
+<rect x="922" y="77" width="258" height="610" rx="9" fill="#FFFFFF" stroke="#CBD5DF" stroke-width="1.2"/>
+<rect x="21" y="78" width="256" height="66" rx="8" fill="#F4F7F9" stroke="none" stroke-width="1"/>
+<rect x="21" y="78" width="5" height="66" rx="2" fill="#18334B" stroke="none" stroke-width="1"/>
+<text x="38" y="104" font-family="Arial, Liberation Sans, sans-serif" font-size="23" font-weight="700" fill="#18334B" text-anchor="start">Hold constant</text>
+<text x="38" y="130" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#536579" text-anchor="start">Comparison constraints</text>
+<rect x="297" y="78" width="606" height="66" rx="8" fill="#F4F7F9" stroke="none" stroke-width="1"/>
+<rect x="297" y="78" width="5" height="66" rx="2" fill="#287D80" stroke="none" stroke-width="1"/>
+<text x="314" y="104" font-family="Arial, Liberation Sans, sans-serif" font-size="23" font-weight="700" fill="#18334B" text-anchor="start">Vary the limitation factor</text>
+<text x="314" y="130" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#536579" text-anchor="start">Separate controlled contrasts</text>
+<rect x="923" y="78" width="256" height="66" rx="8" fill="#F4F7F9" stroke="none" stroke-width="1"/>
+<rect x="923" y="78" width="5" height="66" rx="2" fill="#71648E" stroke="none" stroke-width="1"/>
+<text x="940" y="104" font-family="Arial, Liberation Sans, sans-serif" font-size="23" font-weight="700" fill="#18334B" text-anchor="start">Interpret condition</text>
+<text x="940" y="130" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#536579" text-anchor="start">Restricted conclusions</text>
+<line x1="280" y1="111" x2="287" y2="111" stroke="#536579" stroke-width="1.7" stroke-linecap="round" />
+<path d="M 286 107 L 293 111 L 286 115 Z" fill="#536579" stroke="#536579" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="906" y1="111" x2="913" y2="111" stroke="#536579" stroke-width="1.7" stroke-linecap="round" />
+<path d="M 912 107 L 919 111 L 912 115 Z" fill="#536579" stroke="#536579" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="35" y="158" width="228" height="122" rx="6" fill="#F4F7F9" stroke="none" stroke-width="1"/>
+<rect x="47" y="171" width="28" height="34" rx="3" fill="#FFFFFF" stroke="#18334B" stroke-width="1.5"/>
+<line x1="53" y1="179" x2="69" y2="179" stroke="#18334B" stroke-width="1.6" stroke-linecap="round" />
+<line x1="53" y1="186" x2="69" y2="186" stroke="#18334B" stroke-width="1.6" stroke-linecap="round" />
+<line x1="53" y1="193" x2="64" y2="193" stroke="#18334B" stroke-width="1.6" stroke-linecap="round" />
+<rect x="59" y="177" width="28" height="34" rx="3" fill="#FFFFFF" stroke="#18334B" stroke-width="1.5"/>
+<line x1="65" y1="185" x2="81" y2="185" stroke="#18334B" stroke-width="1.6" stroke-linecap="round" />
+<line x1="65" y1="192" x2="81" y2="192" stroke="#18334B" stroke-width="1.6" stroke-linecap="round" />
+<line x1="65" y1="199" x2="76" y2="199" stroke="#18334B" stroke-width="1.6" stroke-linecap="round" />
+<text x="101" y="186" font-family="Arial, Liberation Sans, sans-serif" font-size="19" font-weight="700" fill="#18334B" text-anchor="start">Same reference</text>
+<text x="101" y="208" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#536579" text-anchor="start">when reference is</text>
+<text x="101" y="228" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#536579" text-anchor="start">not the varied factor</text>
+<line x1="46" y1="241" x2="251" y2="241" stroke="#CBD5DF" stroke-width="1" stroke-linecap="round" />
+<text x="47" y="261" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="700" fill="#18334B" text-anchor="start">Preserve comparability</text>
+<rect x="35" y="293" width="228" height="126" rx="6" fill="#F4F7F9" stroke="none" stroke-width="1"/>
+<rect x="49" y="306" width="37" height="38" rx="3" fill="#E6EDF2" stroke="#18334B" stroke-width="1.2"/>
+<line x1="67.5" y1="311" x2="67.5" y2="337" stroke="#18334B" stroke-width="1.2" stroke-linecap="round" />
+<path d="M 64 314 C 54 312 52 326 55 335 Q 59 339 64 333 Z" fill="#C3D0DC" stroke="#18334B" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 71 314 C 81 312 83 326 80 335 Q 76 339 71 333 Z" fill="#C3D0DC" stroke="#18334B" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="99" y="320" font-family="Arial, Liberation Sans, sans-serif" font-size="19" font-weight="700" fill="#18334B" text-anchor="start">Fixed image</text>
+<text x="99" y="342" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#536579" text-anchor="start">maintained where</text>
+<text x="99" y="362" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#536579" text-anchor="start">feasible</text>
+<line x1="46" y1="378" x2="251" y2="378" stroke="#CBD5DF" stroke-width="1" stroke-linecap="round" />
+<text x="47" y="398" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="700" fill="#18334B" text-anchor="start">Match material as needed</text>
+<rect x="35" y="432" width="228" height="155" rx="6" fill="#E5F2F1" stroke="none" stroke-width="1"/>
+<circle cx="65" cy="460" r="15" fill="#FFFFFF" stroke="#287D80" stroke-width="1.4"/>
+<path d="M 57 460 L 63 466 L 73 454" fill="none" stroke="#287D80" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="90" y="457" font-family="Arial, Liberation Sans, sans-serif" font-size="19" font-weight="700" fill="#18334B" text-anchor="start">Define contrast</text>
+<text x="48" y="489" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#18334B" text-anchor="start">Specify the estimand</text>
+<text x="48" y="511" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#18334B" text-anchor="start">or reference for each</text>
+<text x="48" y="533" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#18334B" text-anchor="start">comparison.</text>
+<text x="48" y="560" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#536579" text-anchor="start">Controls depend on</text>
+<text x="48" y="580" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#536579" text-anchor="start">the experiment.</text>
+<rect x="310" y="158" width="580" height="92" rx="6" fill="#F4F7F9" stroke="#CBD5DF" stroke-width="0.8"/>
+<rect x="310" y="158" width="105" height="92" rx="6" fill="#E5F2F1" stroke="none" stroke-width="1"/>
+<rect x="409" y="158" width="6" height="92" rx="0" fill="#E5F2F1" stroke="none" stroke-width="1"/>
+<path d="M 320 191 Q 320 187 324 187 H 357 Q 361 187 361 191 V 210 Q 361 214 357 214 H 333 L 325 220 V 214 Q 320 214 320 210 Z" fill="#FFFFFF" stroke="#287D80" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="327" y1="194" x2="353" y2="194" stroke="#287D80" stroke-width="1.4" stroke-linecap="round" />
+<line x1="327" y1="200" x2="346" y2="200" stroke="#287D80" stroke-width="1.4" stroke-linecap="round" />
+<line x1="327" y1="206" x2="353" y2="206" stroke="#287D80" stroke-width="1.4" stroke-linecap="round" />
+<path d="M 364 199 Q 364 195 368 195 H 401 Q 405 195 405 199 V 218 Q 405 222 401 222 H 377 L 369 228 V 222 Q 364 222 364 218 Z" fill="#FFFFFF" stroke="#71648E" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="371" y1="202" x2="397" y2="202" stroke="#71648E" stroke-width="1.4" stroke-linecap="round" />
+<line x1="371" y1="208" x2="390" y2="208" stroke="#71648E" stroke-width="1.4" stroke-linecap="round" />
+<line x1="371" y1="214" x2="397" y2="214" stroke="#71648E" stroke-width="1.4" stroke-linecap="round" />
+<text x="429" y="190" font-family="Arial, Liberation Sans, sans-serif" font-size="21" font-weight="700" fill="#18334B" text-anchor="start">Prompts and score constructions</text>
+<text x="429" y="217" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#536579" text-anchor="start">Compare prompt / score specifications</text>
+<circle cx="866" cy="204" r="11" fill="#FFFFFF" stroke="#287D80" stroke-width="1.2"/>
+<path d="M 860 201 h 12 l -3 -3 M 872 207 h -12 l 3 3" fill="none" stroke="#287D80" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="310" y="260" width="580" height="92" rx="6" fill="#F4F7F9" stroke="#CBD5DF" stroke-width="0.8"/>
+<rect x="310" y="260" width="105" height="92" rx="6" fill="#E5F2F1" stroke="none" stroke-width="1"/>
+<rect x="409" y="260" width="6" height="92" rx="0" fill="#E5F2F1" stroke="none" stroke-width="1"/>
+<rect x="321" y="286" width="37" height="38" rx="3" fill="#E6EDF2" stroke="#18334B" stroke-width="1.2"/>
+<line x1="339.5" y1="291" x2="339.5" y2="317" stroke="#18334B" stroke-width="1.2" stroke-linecap="round" />
+<path d="M 336 294 C 326 292 324 306 327 315 Q 331 319 336 313 Z" fill="#C3D0DC" stroke="#18334B" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 343 294 C 353 292 355 306 352 315 Q 348 319 343 313 Z" fill="#C3D0DC" stroke="#18334B" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="324" y="289" width="6" height="6" rx="0" fill="#71648E" stroke="none" stroke-width="1"/>
+<rect x="367" y="286" width="37" height="38" rx="3" fill="#E6EDF2" stroke="#18334B" stroke-width="1.2"/>
+<line x1="385.5" y1="291" x2="385.5" y2="317" stroke="#18334B" stroke-width="1.2" stroke-linecap="round" />
+<path d="M 382 294 C 372 292 370 306 373 315 Q 377 319 382 313 Z" fill="#C3D0DC" stroke="#18334B" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 389 294 C 399 292 401 306 398 315 Q 394 319 389 313 Z" fill="#C3D0DC" stroke="#18334B" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="395" y="289" width="6" height="6" rx="0" fill="#71648E" stroke="none" stroke-width="1"/>
+<text x="429" y="292" font-family="Arial, Liberation Sans, sans-serif" font-size="21" font-weight="700" fill="#18334B" text-anchor="start">Corner marker</text>
+<text x="429" y="319" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#536579" text-anchor="start">Corner marker vs opposite control</text>
+<circle cx="866" cy="306" r="11" fill="#FFFFFF" stroke="#287D80" stroke-width="1.2"/>
+<path d="M 860 303 h 12 l -3 -3 M 872 309 h -12 l 3 3" fill="none" stroke="#287D80" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="310" y="362" width="580" height="92" rx="6" fill="#F4F7F9" stroke="#CBD5DF" stroke-width="0.8"/>
+<rect x="310" y="362" width="105" height="92" rx="6" fill="#E5F2F1" stroke="none" stroke-width="1"/>
+<rect x="409" y="362" width="6" height="92" rx="0" fill="#E5F2F1" stroke="none" stroke-width="1"/>
+<rect x="319" y="392" width="11" height="15" rx="2" fill="#FFFFFF" stroke="#18334B" stroke-width="1"/>
+<line x1="322" y1="397" x2="327" y2="397" stroke="#18334B" stroke-width="1" stroke-linecap="round" />
+<rect x="332" y="392" width="11" height="15" rx="2" fill="#FFFFFF" stroke="#18334B" stroke-width="1"/>
+<line x1="335" y1="397" x2="340" y2="397" stroke="#18334B" stroke-width="1" stroke-linecap="round" />
+<rect x="345" y="392" width="11" height="15" rx="2" fill="#FFFFFF" stroke="#18334B" stroke-width="1"/>
+<line x1="348" y1="397" x2="353" y2="397" stroke="#18334B" stroke-width="1" stroke-linecap="round" />
+<circle cx="377" cy="397" r="5" fill="#287D80" stroke="none" stroke-width="1"/>
+<path d="M 368 413 Q 368 403 377 403 Q 386 403 386 413 Z" fill="#287D80" stroke="#287D80" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="395" cy="397" r="5" fill="#287D80" stroke="none" stroke-width="1"/>
+<path d="M 386 413 Q 386 403 395 403 Q 404 403 404 413 Z" fill="#287D80" stroke="#287D80" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="338" y="425" font-family="Arial, Liberation Sans, sans-serif" font-size="12" font-weight="700" fill="#18334B" text-anchor="middle">Image</text>
+<text x="386" y="425" font-family="Arial, Liberation Sans, sans-serif" font-size="12" font-weight="700" fill="#287D80" text-anchor="middle">Patient</text>
+<text x="429" y="394" font-family="Arial, Liberation Sans, sans-serif" font-size="21" font-weight="700" fill="#18334B" text-anchor="start">Weighting</text>
+<text x="429" y="421" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#536579" text-anchor="start">Image-equal vs patient-equal</text>
+<circle cx="866" cy="408" r="11" fill="#FFFFFF" stroke="#287D80" stroke-width="1.2"/>
+<path d="M 860 405 h 12 l -3 -3 M 872 411 h -12 l 3 3" fill="none" stroke="#287D80" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="310" y="464" width="580" height="92" rx="6" fill="#F4F7F9" stroke="#CBD5DF" stroke-width="0.8"/>
+<rect x="310" y="464" width="105" height="92" rx="6" fill="#E5F2F1" stroke="none" stroke-width="1"/>
+<rect x="409" y="464" width="6" height="92" rx="0" fill="#E5F2F1" stroke="none" stroke-width="1"/>
+<rect x="325" y="490" width="28" height="34" rx="3" fill="#FFFFFF" stroke="#18334B" stroke-width="1.5"/>
+<line x1="331" y1="498" x2="347" y2="498" stroke="#18334B" stroke-width="1.6" stroke-linecap="round" />
+<line x1="331" y1="505" x2="347" y2="505" stroke="#18334B" stroke-width="1.6" stroke-linecap="round" />
+<line x1="331" y1="512" x2="342" y2="512" stroke="#18334B" stroke-width="1.6" stroke-linecap="round" />
+<rect x="369" y="490" width="28" height="34" rx="3" fill="#FFFFFF" stroke="#71648E" stroke-width="1.5"/>
+<line x1="375" y1="498" x2="391" y2="498" stroke="#71648E" stroke-width="1.6" stroke-linecap="round" />
+<line x1="375" y1="505" x2="391" y2="505" stroke="#71648E" stroke-width="1.6" stroke-linecap="round" />
+<line x1="375" y1="512" x2="386" y2="512" stroke="#71648E" stroke-width="1.6" stroke-linecap="round" />
+<line x1="353" y1="507" x2="369" y2="507" stroke="#287D80" stroke-width="1.6" stroke-linecap="round" />
+<circle cx="361" cy="507" r="3" fill="#FFFFFF" stroke="#287D80" stroke-width="1"/>
+<text x="429" y="496" font-family="Arial, Liberation Sans, sans-serif" font-size="21" font-weight="700" fill="#18334B" text-anchor="start">Reference material</text>
+<text x="429" y="523" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#536579" text-anchor="start">Weak vs expert, matched material</text>
+<circle cx="866" cy="510" r="11" fill="#FFFFFF" stroke="#287D80" stroke-width="1.2"/>
+<path d="M 860 507 h 12 l -3 -3 M 872 513 h -12 l 3 3" fill="none" stroke="#287D80" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="310" y="566" width="580" height="92" rx="6" fill="#F4F7F9" stroke="#CBD5DF" stroke-width="0.8"/>
+<rect x="310" y="566" width="105" height="92" rx="6" fill="#E5F2F1" stroke="none" stroke-width="1"/>
+<rect x="409" y="566" width="6" height="92" rx="0" fill="#E5F2F1" stroke="none" stroke-width="1"/>
+<rect x="321" y="582" width="37" height="38" rx="3" fill="#E6EDF2" stroke="#18334B" stroke-width="1.2"/>
+<line x1="339.5" y1="587" x2="339.5" y2="613" stroke="#18334B" stroke-width="1.2" stroke-linecap="round" />
+<path d="M 336 590 C 326 588 324 602 327 611 Q 331 615 336 609 Z" fill="#C3D0DC" stroke="#18334B" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 343 590 C 353 588 355 602 352 611 Q 348 615 343 609 Z" fill="#C3D0DC" stroke="#18334B" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="339.5" y="633" font-family="Arial, Liberation Sans, sans-serif" font-size="12" font-weight="700" fill="#18334B" text-anchor="middle">AP</text>
+<rect x="367" y="582" width="37" height="38" rx="3" fill="#E6EDF2" stroke="#18334B" stroke-width="1.2"/>
+<line x1="385.5" y1="587" x2="385.5" y2="613" stroke="#18334B" stroke-width="1.2" stroke-linecap="round" />
+<path d="M 382 590 C 372 588 370 602 373 611 Q 377 615 382 609 Z" fill="#C3D0DC" stroke="#18334B" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 389 590 C 399 588 401 602 398 611 Q 394 615 389 609 Z" fill="#C3D0DC" stroke="#18334B" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="385.5" y="633" font-family="Arial, Liberation Sans, sans-serif" font-size="12" font-weight="700" fill="#18334B" text-anchor="middle">PA</text>
+<line x1="358" y1="602" x2="367" y2="602" stroke="#287D80" stroke-width="1.6" stroke-linecap="round" />
+<text x="429" y="598" font-family="Arial, Liberation Sans, sans-serif" font-size="21" font-weight="700" fill="#18334B" text-anchor="start">Projection</text>
+<text x="429" y="625" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#536579" text-anchor="start">AP / PA pairs matched within patient</text>
+<circle cx="866" cy="612" r="11" fill="#FFFFFF" stroke="#287D80" stroke-width="1.2"/>
+<path d="M 860 609 h 12 l -3 -3 M 872 615 h -12 l 3 3" fill="none" stroke="#287D80" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="937" y="158" width="228" height="127" rx="6" fill="#F0EDF6" stroke="none" stroke-width="1"/>
+<line x1="952" y1="181" x2="1027" y2="181" stroke="#71648E" stroke-width="2" stroke-linecap="round" />
+<line x1="952" y1="174" x2="952" y2="188" stroke="#71648E" stroke-width="1.8" stroke-linecap="round" />
+<line x1="1027" y1="174" x2="1027" y2="188" stroke="#71648E" stroke-width="1.8" stroke-linecap="round" />
+<circle cx="995" cy="181" r="4.5" fill="#71648E" stroke="none" stroke-width="1"/>
+<text x="1037" y="187" font-family="Arial, Liberation Sans, sans-serif" font-size="19" font-weight="700" fill="#71648E" text-anchor="start">Delta</text>
+<text x="952" y="221" font-family="Arial, Liberation Sans, sans-serif" font-size="19" font-weight="700" fill="#18334B" text-anchor="start">Uncertainty</text>
+<text x="952" y="246" font-family="Arial, Liberation Sans, sans-serif" font-size="19" font-weight="700" fill="#18334B" text-anchor="start">and support</text>
+<text x="952" y="269" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#536579" text-anchor="start">Evaluate for each contrast</text>
+<rect x="937" y="299" width="228" height="122" rx="6" fill="#F4F7F9" stroke="none" stroke-width="1"/>
+<text x="952" y="325" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="700" fill="#18334B" text-anchor="start">Contextual restrictions</text>
+<circle cx="960" cy="348" r="9" fill="#E5F2F1" stroke="none" stroke-width="1"/>
+<path d="M 956 348 l 3 3 l 5 -6" fill="none" stroke="#71648E" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="976" y="353" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#536579" text-anchor="start">Interpret within the</text>
+<text x="976" y="373" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#536579" text-anchor="start">specified condition</text>
+<text x="952" y="400" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#536579" text-anchor="start">Respect available support</text>
+<rect x="937" y="435" width="228" height="152" rx="6" fill="#FAF2E6" stroke="none" stroke-width="1"/>
+<path d="M 964 451 L 977 474 H 951 Z" fill="#FFFFFF" stroke="#856039" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="964" y1="458" x2="964" y2="466" stroke="#856039" stroke-width="1.6" stroke-linecap="round" />
+<circle cx="964" cy="470" r="1.2" fill="#856039" stroke="none" stroke-width="1"/>
+<text x="987" y="469" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="700" fill="#856039" text-anchor="start">No extrapolation</text>
+<text x="952" y="503" font-family="Arial, Liberation Sans, sans-serif" font-size="19" font-weight="700" fill="#18334B" text-anchor="start">No causal leap.</text>
+<text x="952" y="528" font-family="Arial, Liberation Sans, sans-serif" font-size="19" font-weight="700" fill="#18334B" text-anchor="start">No clinical leap.</text>
+<text x="952" y="561" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#536579" text-anchor="start">Conclusions are limited</text>
+<text x="952" y="580" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#536579" text-anchor="start">to the controlled contrast.</text>
+<text x="149" y="632" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="700" fill="#18334B" text-anchor="middle">Shared constraints</text>
+<text x="149" y="653" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#536579" text-anchor="middle">as applicable</text>
+<text x="1051" y="632" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="700" fill="#71648E" text-anchor="middle">Contrast-specific</text>
+<text x="1051" y="653" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#536579" text-anchor="middle">interpretation</text>
+<text x="20" y="707" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#536579" text-anchor="start">Schematic icons and interval; no empirical effects or numerical results shown.</text>
+</svg>
