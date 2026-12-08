@@ -24,6 +24,20 @@ async (page) => {
  await page.locator("nav a[href='#benchmark']").click();
  await page.locator("#filter-cohort").selectOption("expanded");
  await verify(page.locator("#filter-model option").count().then(x=>x===3||x===7),"Unexpected expanded NIH configurations");
+ if(await page.locator("#filter-cohort option[value='prompt_holdout']").count()){
+   const register=await page.evaluate(async()=>await (await fetch("LIMITATION_EVIDENCE_REGISTER.json")).json());
+   const model="chexzero_published_ensemble_10", cohort="prompt_holdout";
+   await page.locator("#filter-cohort").selectOption(cohort);
+   const options=await page.locator("#filter-model option").evaluateAll(list=>list.map(item=>item.value).filter(Boolean).sort());
+   if(JSON.stringify(options)!==JSON.stringify([...register.cohorts[cohort].models].sort())||!options.includes(model))
+     throw Error("Prompt holdout registry and model filter disagree");
+   await page.locator("#filter-model").selectOption(model);
+   await page.locator("nav a[href='#subgroups']").click();
+   const evidence=register.records.find(r=>r.cohort===cohort&&r.model===model&&r.dimension==="acquisition"&&r.label==="Edema");
+   await page.locator("#content a[href='#inspect/"+evidence.evidence_id+"']").waitFor();
+   await page.locator("#filter-model").selectOption("");
+   await page.locator("#filter-cohort").selectOption("expanded");
+ }
  await page.locator("nav a[href='#uncertainty']").click();
  await page.locator("#filter-model").selectOption("");
  await page.locator("#filter-label").selectOption("");

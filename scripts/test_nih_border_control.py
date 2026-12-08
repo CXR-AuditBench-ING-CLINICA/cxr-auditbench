@@ -20,9 +20,12 @@ cohort=nih/"expanded-analysis-inputs/cohort.jsonl"
 if digest(cohort)!="35157ed38ac7f77d9a720773337515a1557c30d71bd2864448e003c0be5056b8":
     raise ValueError("Frozen NIH cohort differs.")
 all_rows=[json.loads(line) for line in cohort.read_bytes().splitlines()]
-earlier={r["patient_group_id"] for r in all_rows if r["relative_path"].startswith(("archive-001/","archive-002/","archive-003/"))}
-pool=sorted((r for r in all_rows if r["relative_path"].startswith("archive-004/") and r["patient_group_id"] not in earlier),
-            key=lambda r:sha256(("mvp-border-control-v1:"+r["source_image_sha256"]).encode()).digest())
+exclusions=tuple(a+"/" for a in spec.get("excluded_archives",("archive-001","archive-002","archive-003")))
+archives=tuple(a+"/" for a in spec.get("evaluation_archives",("archive-004",)))
+namespace=spec.get("namespace","mvp-border-control-v1:")
+earlier={r["patient_group_id"] for r in all_rows if r["relative_path"].startswith(exclusions)}
+pool=sorted((r for r in all_rows if r["relative_path"].startswith(archives) and r["patient_group_id"] not in earlier),
+            key=lambda r:sha256((namespace+r["source_image_sha256"]).encode()).digest())
 torch.use_deterministic_algorithms(True)
 selected,hashed=[],[]
 outputs={}
@@ -49,7 +52,7 @@ with TemporaryDirectory() as temp:
             jpeg[key][0].append(path)
             jpeg[key][1].append(digest(path))
         selected.append(row)
-        if len(selected)==96:
+        if len(selected)==spec.get("sample_limit",96):
             break
     if not selected:
         raise ValueError("No images meet the strict zero-field inclusion rule.")
